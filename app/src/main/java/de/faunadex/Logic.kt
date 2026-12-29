@@ -1,0 +1,100 @@
+package de.faunadex
+
+import java.text.Normalizer
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneOffset
+import java.util.Locale
+
+const val COLS = 90
+const val ROWS = 45
+
+val GROUPS = linkedMapOf("s" to "Säugetiere", "v" to "Vögel", "r" to "Reptilien", "a" to "Amphibien")
+val CONTINENTS = linkedMapOf(
+    "eu" to "Europa", "as" to "Asien", "af" to "Afrika", "na" to "Nordamerika",
+    "sa" to "Südamerika", "au" to "Australien", "an" to "Antarktis",
+)
+
+data class Species(
+    val id: Int, val nr: Int, val sci: String, val name: String, val grp: String,
+    val continents: List<String>, val photoUrl: String?, val photoCredit: String?,
+) {
+    val searchKey = searchText("$name $sci")
+}
+
+fun searchText(s: String) = Normalizer.normalize(s, Normalizer.Form.NFC).replace("\u00AD", "").lowercase(Locale.GERMAN)
+
+enum class Status(val label: String) { ALL("Alle"), SEEN("Gesehen"), OPEN("Offen") }
+
+data class Filter(
+    val query: String = "",
+    val status: Status = Status.ALL,
+    val groups: Set<String> = emptySet(),
+    val continents: Set<String> = emptySet(),
+)
+
+fun filterSpecies(all: List<Species>, f: Filter, seen: Set<Int>): List<Species> {
+    val q = searchText(f.query.trim())
+    return all.filter { s ->
+        (f.status == Status.ALL || (f.status == Status.SEEN) == (s.id in seen)) &&
+            (f.groups.isEmpty() || s.grp in f.groups) &&
+            (f.continents.isEmpty() || s.continents.any { it in f.continents }) &&
+            (q.isEmpty() || q in s.searchKey)
+    }
+}
+
+/** Counts the visible pixels of one GBIF tile (tileX 0 = west, 1 = east half of the world) into [counts]. */
+fun countTile(argb: IntArray, width: Int, height: Int, tileX: Int, counts: IntArray) {
+    for (y in 0 until height) for (x in 0 until width) {
+        if (argb[y * width + x] ushr 24 > 20) {
+            val col = (tileX * width + x) * COLS / (2 * width)
+            counts[y * ROWS / height * COLS + col]++
+        }
+    }
+}
+
+/** One string of 0/1 per row; a cell is range when at least two pixels fall into it. */
+fun toGrid(counts: IntArray): List<String> =
+    List(ROWS) { r -> String(CharArray(COLS) { c -> if (counts[r * COLS + c] >= 2) '1' else '0' }) }
+
+// Map coordinates of the cropped world map: 360 x 164 units, one unit per degree, top edge 82°N.
+const val MAP_WIDTH = 360f
+const val MAP_HEIGHT = 164f
+const val FIRST_ROW = 2
+
+fun toMap(lat: Double, lon: Double): Pair<Float, Float> =
+    (lon + 180).toFloat().coerceIn(0f, MAP_WIDTH) to (82 - lat).toFloat().coerceIn(0f, MAP_HEIGHT)
+
+fun fromMap(x: Float, y: Float): Pair<Double, Double> =
+    82.0 - y.coerceIn(0f, MAP_HEIGHT) to x.coerceIn(0f, MAP_WIDTH) - 180.0
+
+// A sighting's time is the wall clock on site, encoded as if it were UTC, so a later zone change cannot shift it.
+fun wallMillis(local: LocalDateTime = LocalDateTime.now()): Long = local.toInstant(ZoneOffset.UTC).toEpochMilli()
+fun wallTime(millis: Long): LocalDateTime = LocalDateTime.ofInstant(Instant.ofEpochMilli(millis), ZoneOffset.UTC)
+
+data class Sighting(
+    val speciesId: Int,
+    /** Identifies this marking, so a late location cannot land on a newer one. */
+    val created: Long,
+    /** See [wallMillis]; not a real timestamp. */
+    val time: Long,
+    val lat: Double? = null,
+    val lon: Double? = null,
+    val place: String? = null,
+    val placeEdited: Boolean = false,
+)
+
+data class Place(val lat: Double, val lon: Double, val name: String?)
+
+/** Result of a location arriving for the marking [created]; null = discard it. */
+fun withLocation(current: Sighting?, created: Long, lat: Double, lon: Double): Sighting? =
+    current?.takeIf { it.created == created && !it.placeEdited }?.copy(lat = lat, lon = lon, place = null)
+
+/** Result of a geocoded name for [lat]/[lon]; null = the sighting moved, was deleted or already has a name. */
+fun withName(current: Sighting?, lat: Double, lon: Double, name: String): Sighting? =
+    current?.takeIf { it.lat == lat && it.lon == lon && it.place == null }?.copy(place = name)
+
+/** A user edit; [place] null keeps the stored place (and still lets a pending location arrive). */
+fun edited(current: Sighting, time: Long, place: Place?): Sighting =
+    if (place == null) current.copy(time = time)
+    else current.copy(time = time, lat = place.lat, lon = place.lon, place = place.name, placeEdited = true)

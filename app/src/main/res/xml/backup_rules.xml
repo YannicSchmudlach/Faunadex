@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 8 cannot require encryption, so nothing is backed up: any include limits the backup to it. -->
+<full-backup-content>
+    <include domain="file" path="no-backup-before-android-9" />
+</full-backup-content>
