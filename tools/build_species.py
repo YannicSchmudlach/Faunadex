@@ -1,0 +1,177 @@
+"""Builds app/src/main/assets/species.db from iNaturalist. Re-run: python tools/build_species.py [--cache DIR]"""
+import argparse, hashlib, json, os, re, sqlite3, time, unicodedata, urllib.error, urllib.parse, urllib.request
+
+API = "https://api.inaturalist.org/v1/"
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "..", "app", "src", "main", "assets", "species.db")
+GROUPS = {"s": 40151, "v": 3, "r": 26036, "a": 20978}
+MINIMUM = {"s": 4000, "v": 9500, "r": 8000, "a": 4500}
+REGIONS = {c: {"place_id": p} for c, p in
+           [("eu", 97391), ("as", 97395), ("af", 97392), ("na", 97394), ("sa", 97389), ("au", 97393)]}
+# iNaturalist has no usable Antarctica place, so a bounding box south of 60 degrees
+REGIONS["an"] = {"swlat": -90, "nelat": -60, "swlng": -180, "nelng": 180}
+REGIONS["de"] = {"place_id": 7207}
+
+
+def get(cache, name, url):
+    path = cache and os.path.join(cache, name + ".json")
+    if path and os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    for attempt in range(6):
+        time.sleep(1.1)  # stay below 60 requests per minute
+        try:
+            request = urllib.request.Request(API + url, headers={"User-Agent": "species-dex-builder/0.1"})
+            with urllib.request.urlopen(request, timeout=90) as response:
+                data = json.loads(response.read().decode("utf-8"))
+            break
+        except (OSError, ValueError) as e:  # OSError covers URLError, timeouts, resets
+            code = getattr(e, "code", None)
+            if attempt == 5 or (code and code != 429 and code < 500):
+                raise
+            print("retry", name, e, flush=True)
+            time.sleep(10 * 2 ** attempt)
+    if path:
+        with open(path + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(data, f)
+        os.replace(path + ".tmp", path)
+    return data
+
+
+def query(cache, grp, region, max_pages=None):
+    """All results for one group, worldwide (region None) or in one region, as {id: result}."""
+    params = {"quality_grade": "research", "captive": "false", "locale": "de", "per_page": 500,
+              "taxon_id": GROUPS[grp], **REGIONS.get(region, {})}
+    found, page = {}, 1
+    while True:
+        data = get(cache, "%s_%s_p%d" % (grp, region or "world", page), 
+                   "observations/species_counts?" + urllib.parse.urlencode({**params, "page": page}))
+        found.update((r["taxon"]["id"], r) for r in data["results"])
+        print(grp, region or "world", page, len(found), "/", data["total_results"], flush=True)
+        if not data["results"] or page * 500 >= data["total_results"] or page == max_pages:
+            break
+        page += 1
+    # guards against a paging cap or repeating pages; ties may shift a few between pages
+    assert max_pages or len(found) >= 0.98 * data["total_results"], "pages repeat: %s %s" % (grp, region)
+    return found
+
+
+def credit(photo):
+    """'© creator, licence', or None if the photo is not freely licensed."""
+    code = photo.get("license_code")
+    if not code or not photo.get("medium_url"):
+        return None
+    licence = "gemeinfrei" if code == "pd" else code.upper().replace("CC-", "CC ")
+    text = photo.get("attribution") or ""
+    match = (re.match(r"\(c\) (.*?), (?:some|all|no) rights reserved", text, re.S)
+             or re.search(r"uploaded by (.+)", text))
+    if not match:
+        # only public-domain photos may go without a named creator
+        return licence if code in ("cc0", "pd") else None
+    creator = " ".join(match.group(1).split())
+    if len(creator) > 60:
+        creator = creator[:59].rstrip() + "…"
+    return "© %s, %s" % (creator, licence)
+
+
+def clean(name):
+    """NFC with single plain spaces, so the app's search finds what is typed."""
+    return " ".join(unicodedata.normalize("NFC", name).split())
+
+
+def add_missing_photos(cache, rows):
+    """Where the default photo is not free, takes the first free one from the taxon's other photos."""
+    missing = [row[0] for row in rows if not row[6]]
+    photos = {}
+    for i in range(0, len(missing), 30):
+        ids = ",".join(map(str, missing[i:i + 30]))
+        data = get(cache, "taxa_" + hashlib.md5(ids.encode()).hexdigest(), "taxa/" + ids)
+        for t in data["results"]:
+            assert "taxon_photos" in t, "API no longer returns taxon_photos"
+            for entry in t["taxon_photos"]:
+                by = credit(entry["photo"])
+                if by:
+                    photos[t["id"]] = (entry["photo"]["medium_url"], by)
+                    break
+        print("photos", min(i + 30, len(missing)), "/", len(missing), "found", len(photos), flush=True)
+    return [row[:6] + photos.get(row[0], row[6:]) for row in rows]
+
+
+def collect(cache, max_pages=None):
+    rows = []
+    for grp in GROUPS:
+        world = query(cache, grp, None, max_pages)
+        regions = {region: query(cache, grp, region, max_pages) for region in REGIONS}
+        species = [r for r in world.values() if r["taxon"]["rank"] == "species"]
+        assert max_pages or len(species) >= MINIMUM[grp], "too few species in %s: %d" % (grp, len(species))
+        german = regions.pop("de")
+        species.sort(key=lambda r: (0, -german[r["taxon"]["id"]]["count"], r["taxon"]["id"])
+                     if r["taxon"]["id"] in german else (1, -r["count"], r["taxon"]["id"]))
+        for r in species:
+            t = r["taxon"]
+            name = next(clean(n) for n in (t.get("preferred_common_name"), t.get("english_common_name"), t["name"])
+                        if n and n.strip())
+            photo = t.get("default_photo") or {}
+            by = credit(photo)
+            rows.append((t["id"], len(rows) + 1, t["name"], name[0].upper() + name[1:], grp,
+                         " ".join(c for c, ids in regions.items() if t["id"] in ids),
+                         photo["medium_url"] if by else None, by))
+    return add_missing_photos(cache, rows)
+
+
+def write(path, rows):
+    if os.path.exists(path):
+        os.remove(path)
+    db = sqlite3.connect(path)
+    db.execute("""CREATE TABLE species (
+  id INTEGER PRIMARY KEY,
+  nr INTEGER NOT NULL UNIQUE,
+  sci TEXT NOT NULL,
+  name TEXT NOT NULL,
+  grp TEXT NOT NULL,
+  continents TEXT NOT NULL,
+  photo_url TEXT,
+  photo_credit TEXT
+)""")
+    db.executemany("INSERT INTO species VALUES (?,?,?,?,?,?,?,?)", rows)
+    db.commit()
+    db.execute("VACUUM")
+    db.close()
+
+
+def check(path):
+    db = sqlite3.connect(path)
+    one = lambda sql, *args: db.execute(sql, args).fetchone()
+    counts = dict(db.execute("SELECT grp, COUNT(*) FROM species GROUP BY grp"))
+    assert all(counts.get(g, 0) >= MINIMUM[g] for g in GROUPS), counts
+    total = sum(counts.values())
+    assert one("SELECT MIN(nr), MAX(nr), COUNT(DISTINCT nr) FROM species") == (1, total, total)
+    order = [r[0] for r in db.execute("SELECT grp FROM species ORDER BY nr")]
+    assert order == sorted(order, key="svra".index)
+    first = {r[0] for r in db.execute("SELECT sci FROM species ORDER BY nr LIMIT 30")}
+    assert {"Capreolus capreolus", "Vulpes vulpes", "Sciurus vulgaris", "Erinaceus europaeus"} <= first, first
+    for sci, grp, name in [("Vulpes vulpes", "s", "Rotfuchs"), ("Alcedo atthis", "v", "Eisvogel"),
+                           ("Salamandra salamandra", "a", "Feuersalamander")]:
+        row = one("SELECT grp, name, continents FROM species WHERE sci=?", sci)
+        assert row and row[0] == grp and name in row[1] and "eu" in row[2].split(), (sci, row)
+    assert one("SELECT COUNT(*) FROM species WHERE (photo_url IS NULL) != (photo_credit IS NULL) "
+               "OR photo_credit = ''") == (0,)
+    assert one("SELECT photo_url FROM species WHERE sci='Vulpes vulpes'")[0]
+    unclean = [n for n, in db.execute("SELECT name FROM species") if n != clean(n)]
+    assert not unclean, unclean
+    assert "an" in one("SELECT continents FROM species WHERE sci='Aptenodytes forsteri'")[0].split()
+    db.close()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cache", help="folder for raw API responses; re-runs then need no network")
+    cache = parser.parse_args().cache
+    if cache:
+        os.makedirs(cache, exist_ok=True)
+    tmp = os.path.join(HERE, "species.db.tmp")  # outside assets, so a failed run ships nothing
+    write(tmp, collect(cache))
+    check(tmp)
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    os.replace(tmp, OUT)
+    print("OK", os.path.abspath(OUT), os.path.getsize(OUT), "bytes")
