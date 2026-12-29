@@ -7,6 +7,8 @@ lifecycle = "2.11.1"
 core = "1.20.0"
 coil = "3.7.0"
 junit = "4.13.2"
+sqliteJdbc = "3.55.0.0"
+onnx = "1.32.0"
 
 [libraries]
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
@@ -16,6 +18,8 @@ lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel
 core = { module = "androidx.core:core", version.ref = "core" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 coil-network = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }
+onnxruntime = { module = "com.microsoft.onnxruntime:onnxruntime-android", version.ref = "onnx" }
+sqlite-jdbc = { module = "org.xerial:sqlite-jdbc", version.ref = "sqliteJdbc" }
 junit = { module = "junit:junit", version.ref = "junit" }
 
 [plugins]

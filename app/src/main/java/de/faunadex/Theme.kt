@@ -1,6 +1,18 @@
 package de.faunadex
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.Alignment
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -13,6 +25,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -39,6 +52,10 @@ val Orange = Color(0xFFEA8A4E)
 val LandColor = Color(0xFFCAD4CE)
 val Danger = Color(0xFFB42318)
 val Scrim = Ink.copy(alpha = 0.55f)
+val Placeholder = Color(0xFFE6ECE8)
+val RowLine = Color(0xFFE6ECE8)
+val Selected = Color(0xFFDDEBE2)
+val Dashed = Color(0xFF7C8B83)
 
 val Body = FontFamily(
     Font(R.font.barlow_regular),
@@ -107,5 +124,52 @@ fun BigButton(
             onClick, modifier.heightIn(min = height.dp), enabled, shape,
             colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = textColor),
         ) { label() }
+    }
+}
+
+@Composable
+fun BackButton(onClick: () -> Unit, modifier: Modifier = Modifier, description: String = "Zurück") {
+    FilledIconButton(
+        onClick, modifier.size(48.dp), shape = CircleShape,
+        colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color.White, contentColor = Ink),
+    ) { Icon(painterResource(R.drawable.ic_back), description) }
+}
+
+/** A screen's head line: round back button and title. */
+@Composable
+fun TitleBar(title: String, back: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        BackButton(back)
+        Text(title, style = heading(34, FontWeight.Bold))
+    }
+}
+
+@Composable
+fun Glyph(icon: Int, size: Int = 24, tint: Color = Ink, description: String? = null) {
+    Icon(painterResource(icon), description, Modifier.size(size.dp), tint)
+}
+
+/** The yellow and outlined buttons with a leading icon. */
+@Composable
+fun IconButtonBig(
+    text: String, icon: Int, onClick: () -> Unit, modifier: Modifier = Modifier, color: Color? = Yellow, height: Int = 58,
+    shape: Shape = RoundedCornerShape(14.dp),
+) {
+    val content: @Composable RowScope.() -> Unit = {
+        Glyph(icon, 24)
+        Spacer(Modifier.width(10.dp))
+        Text(text, fontSize = if (height > 52) 19.sp else 17.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+    }
+    if (color == null) {
+        OutlinedButton(
+            onClick, modifier.heightIn(min = height.dp), shape = shape,
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = Ink),
+            border = BorderStroke(1.5.dp, Line), content = content,
+        )
+    } else {
+        Button(
+            onClick, modifier.heightIn(min = height.dp), shape = shape,
+            colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = Ink), content = content,
+        )
     }
 }

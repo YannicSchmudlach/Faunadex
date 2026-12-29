@@ -7,7 +7,9 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import java.io.File
 
-fun loadSpecies(context: Context): List<Species> {
+/** The asset species.db, unpacked once per app version. */
+@Synchronized
+private fun <T> speciesDb(context: Context, use: (SQLiteDatabase) -> T): T {
     // The install time in the name makes every app update unpack its own species.db.
     val stamp = context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime
     val dir = context.noBackupFilesDir
@@ -15,51 +17,79 @@ fun loadSpecies(context: Context): List<Species> {
     if (!file.exists()) {
         dir.listFiles { f -> f.name.startsWith("species-") }?.forEach { it.delete() }
         val tmp = File(dir, "species-tmp")
-        context.assets.open("species.db").use { input -> tmp.outputStream().use(input::copyTo) }
-        check(tmp.renameTo(file))
-    }
-    return SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
-        db.rawQuery(
-            "SELECT id, nr, sci, name, grp, continents, photo_url, photo_credit FROM species ORDER BY nr", null,
-        ).use { c ->
-            List(c.count) {
-                c.moveToNext()
-                Species(
-                    c.getInt(0), c.getInt(1), c.getString(2), c.getString(3), c.getString(4),
-                    c.getString(5).split(' ').filter(String::isNotEmpty), c.getString(6), c.getString(7),
-                )
-            }
+        try {
+            context.assets.open("species.db").use { input -> tmp.outputStream().use(input::copyTo) }
+            check(tmp.renameTo(file))
+        } finally {
+            tmp.delete() // never keep half a copy taking up a full disk
         }
+    }
+    return SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use(use)
+}
+
+private fun <T> SQLiteDatabase.list(sql: String, vararg args: String, row: (Cursor) -> T): List<T> =
+    rawQuery(sql, args).use { c -> buildList(c.count) { while (c.moveToNext()) add(row(c)) } }
+
+fun loadSpecies(context: Context): List<Species> = speciesDb(context) { db ->
+    db.list("SELECT id, nr, sci, name, grp, continents, photo_url, photo_credit FROM species ORDER BY nr") { c ->
+        Species(
+            c.getInt(0), c.getInt(1), c.getString(2), c.getString(3), c.getString(4),
+            c.getString(5).split(' ').filter(String::isNotEmpty), c.getString(6), c.getString(7),
+        )
     }
 }
 
+fun loadRegions(context: Context): List<String> =
+    speciesDb(context) { db -> db.list("SELECT DISTINCT region FROM region") { it.getString(0) } }
+
+/** Species id -> observations in [region]. */
+fun loadCounts(context: Context, region: String): Map<Int, Int> = speciesDb(context) { db ->
+    db.list("SELECT species_id, count FROM region WHERE region = ?", region) { it.getInt(0) to it.getInt(1) }.toMap()
+}
+
+val CREATE_V2 = listOf(
+    // AUTOINCREMENT: an id is never reused.
+    "CREATE TABLE sighting (id INTEGER PRIMARY KEY AUTOINCREMENT, species_id INTEGER NOT NULL, " +
+        "created INTEGER NOT NULL, time INTEGER NOT NULL, lat REAL, lon REAL, place TEXT, place_edited INTEGER NOT NULL)",
+    "CREATE TABLE photo (id INTEGER PRIMARY KEY AUTOINCREMENT, sighting_id INTEGER NOT NULL, file TEXT NOT NULL)",
+)
+
+/** Version 1 had one sighting per species, keyed by the species. */
+val MIGRATE_1_2 = listOf("ALTER TABLE sighting RENAME TO sighting_v1") + CREATE_V2 + listOf(
+    "INSERT INTO sighting (species_id, created, time, lat, lon, place, place_edited) " +
+        "SELECT species_id, created, time, lat, lon, place, place_edited FROM sighting_v1 ORDER BY created",
+    "DROP TABLE sighting_v1",
+)
+
 /** The only data the user cannot get back: separate from species.db, written synchronously. */
-class SightingDb(context: Context) : SQLiteOpenHelper(context, "sightings.db", null, 1) {
-    override fun onCreate(db: SQLiteDatabase) = db.execSQL(
-        "CREATE TABLE sighting (species_id INTEGER PRIMARY KEY, created INTEGER NOT NULL, time INTEGER NOT NULL, " +
-            "lat REAL, lon REAL, place TEXT, place_edited INTEGER NOT NULL)",
-    )
+class SightingDb(context: Context) : SQLiteOpenHelper(context, "sightings.db", null, 2) {
+    override fun onCreate(db: SQLiteDatabase) = CREATE_V2.forEach(db::execSQL)
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+    // SQLiteOpenHelper runs the whole upgrade in one transaction: all or nothing.
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = MIGRATE_1_2.forEach(db::execSQL)
 
-    fun all(): Map<Int, Sighting> = readableDatabase.rawQuery(
-        "SELECT species_id, created, time, lat, lon, place, place_edited FROM sighting", null,
-    ).use { c ->
-        buildMap {
-            while (c.moveToNext()) {
-                put(
-                    c.getInt(0),
-                    Sighting(
-                        c.getInt(0), c.getLong(1), c.getLong(2), c.doubleOrNull(3), c.doubleOrNull(4),
-                        c.getString(5), c.getInt(6) != 0,
-                    ),
-                )
-            }
-        }
+    fun all(): Map<Long, Sighting> {
+        val db = writableDatabase
+        val photos = db.list("SELECT sighting_id, file FROM photo ORDER BY id") { it.getLong(0) to it.getString(1) }
+            .groupBy({ it.first }, { it.second })
+        return db.list("SELECT id, species_id, created, time, lat, lon, place, place_edited FROM sighting") { c ->
+            Sighting(
+                c.getLong(0), c.getInt(1), c.getLong(2), c.getLong(3), c.doubleOrNull(4), c.doubleOrNull(5),
+                c.getString(6), c.getInt(7) != 0, photos[c.getLong(0)].orEmpty(),
+            )
+        }.associateBy { it.id }
     }
 
+    /** The first id never used so far. */
+    fun nextId(): Long = 1 + readableDatabase.list(
+        "SELECT max(ifnull((SELECT seq FROM sqlite_sequence WHERE name = 'sighting'), 0), " +
+            "ifnull((SELECT max(id) FROM sighting), 0))",
+    ) { it.getLong(0) }.first()
+
+    /** The sighting's own row; photos are written by [addPhoto] and [removePhoto]. */
     fun put(s: Sighting) {
         val values = ContentValues().apply {
+            put("id", s.id)
             put("species_id", s.speciesId)
             put("created", s.created)
             put("time", s.time)
@@ -71,8 +101,38 @@ class SightingDb(context: Context) : SQLiteOpenHelper(context, "sightings.db", n
         writableDatabase.insertWithOnConflict("sighting", null, values, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
-    fun delete(speciesId: Int) {
-        writableDatabase.delete("sighting", "species_id = $speciesId", null)
+    fun addPhoto(sighting: Long, file: String) {
+        val values = ContentValues().apply {
+            put("sighting_id", sighting)
+            put("file", file)
+        }
+        writableDatabase.insertOrThrow("photo", null, values)
+    }
+
+    /** A new sighting together with its photo: never one without the other. */
+    fun put(s: Sighting, photo: String) = transaction {
+        put(s)
+        addPhoto(s.id, photo)
+    }
+
+    private fun transaction(work: () -> Unit) {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            work()
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    fun removePhoto(sighting: Long, file: String) {
+        writableDatabase.delete("photo", "sighting_id = $sighting AND file = ?", arrayOf(file))
+    }
+
+    fun delete(id: Long) = transaction {
+        writableDatabase.delete("photo", "sighting_id = $id", null)
+        writableDatabase.delete("sighting", "id = $id", null)
     }
 
     private fun Cursor.doubleOrNull(i: Int) = if (isNull(i)) null else getDouble(i)

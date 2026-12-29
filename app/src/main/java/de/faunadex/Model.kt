@@ -1,38 +1,97 @@
 package de.faunadex
 
 import android.app.Application
+import android.database.sqlite.SQLiteException
+import android.graphics.BitmapFactory
+import android.net.Uri
+import android.os.SystemClock
+import android.util.Log
+import android.widget.Toast
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import coil3.SingletonImageLoader
+import coil3.decode.BlackholeDecoder
+import coil3.request.CachePolicy
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.IOException
+import java.io.Serializable
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.util.concurrent.Executors
 
 sealed interface Cell {
-    data class Header(val grp: String, val total: Int) : Cell
+    data class Header(val grp: String, val total: Int, val seen: Int) : Cell
     data class Animal(val species: Species) : Cell
 }
 
-class Model(app: Application, private val saved: SavedStateHandle) : AndroidViewModel(app) {
+/** A photo just taken, not yet (or just) entered. [matches] null = recognition still running. */
+data class Shot(
+    val photo: String,
+    val time: Long,
+    val lat: Double? = null,
+    val lon: Double? = null,
+    val matches: List<Pair<Int, Float>>? = null,
+    /** The app's copy is written and can be shown. */
+    val ready: Boolean = false,
+) : Serializable
+
+/** Preloaded list pictures of the chosen region. */
+data class Preload(val done: Int, val total: Int)
+
+const val PRELOAD_LIMIT = 3000
+private const val SURE = 0.8f
+
+// One thread for everything that touches sightings.db: writes keep their order and outlive the screen.
+private val diskExecutor = Executors.newSingleThreadExecutor()
+private val disk = diskExecutor.asCoroutineDispatcher()
+private val recognition = Dispatchers.Default.limitedParallelism(1)
+
+class Model(private val app: Application, private val saved: SavedStateHandle) : AndroidViewModel(app) {
     private val db = SightingDb(app)
+    private val prefs = app.prefs()
+    private var nextId = 0L
+    private val recognizer by lazy { Recognizer(app) }
 
     var species by mutableStateOf<Map<Int, Species>?>(null)
         private set
+    var regions by mutableStateOf(emptyList<String>())
+        private set
+    var region by mutableStateOf(prefs.getString("region", "DE")!!)
+        private set
+    var counts by mutableStateOf<Map<Int, Int>>(emptyMap())
+        private set
     var cells by mutableStateOf<List<Cell>?>(null)
         private set
-    var hits by mutableIntStateOf(0)
+    var hits by mutableStateOf(0)
         private set
-    var sightings by mutableStateOf(db.all())
+    var sightings by mutableStateOf<Map<Long, Sighting>>(emptyMap())
+        private set
+    var preload by mutableStateOf<Preload?>(null)
         private set
 
-    /** Sightings (by [Sighting.created]) still waiting for a position. */
+    /** The app's data cannot be read or unpacked, usually for lack of space; tried again until it works. */
+    var loadFailed by mutableStateOf(false)
+        private set
+
+    /** Sightings still waiting for a position. */
     var locating by mutableStateOf(emptySet<Long>())
         private set
 
@@ -41,93 +100,501 @@ class Model(app: Application, private val saved: SavedStateHandle) : AndroidView
             saved["q"] ?: "",
             Status.entries[saved["status"] ?: 0],
             saved.get<Array<String>>("groups")?.toSet() ?: emptySet(),
-            saved.get<Array<String>>("continents")?.toSet() ?: emptySet(),
         ),
     )
         private set
-    var selected by mutableStateOf<Int?>(saved["selected"])
+
+    /** Screens on top of the list; back removes the last one. */
+    var stack by mutableStateOf(saved.get<Array<String>>("stack")?.toList() ?: emptyList())
         private set
 
+    /** The sighting whose sheet is open. */
+    var editing by mutableStateOf<Long?>(saved["editing"])
+        private set
+
+    /** The automatically entered sighting, while "Rückgängig" is offered. */
+    var banner by mutableStateOf<Long?>(saved["banner"])
+        private set
+    var shot by mutableStateOf<Shot?>(saved["shot"])
+        private set
+
+    /** What to do once the permission dialog is answered; survives process death. */
+    var asked: String?
+        get() = saved["asked"]
+        set(value) {
+            saved["asked"] = value
+        }
+
     val grid = LazyGridState()
+    private val ready: Job
+    private var recognizing: Job? = null
+
+    /** When the screen last changed or something was marked or deleted; see [isDoubleTap]. */
+    private var changed = 0L
 
     init {
+        ready = viewModelScope.launch {
+            // Nothing that waits for [ready] may run without the data, so it completes only with it.
+            while (true) {
+                try {
+                    load()
+                    break
+                } catch (e: IOException) {
+                    Log.w("Faunadex", "loading failed", e)
+                } catch (e: SQLiteException) {
+                    Log.w("Faunadex", "loading failed", e)
+                }
+                loadFailed = true
+                delay(3000)
+            }
+        }
         viewModelScope.launch {
-            val all = withContext(Dispatchers.IO) { loadSpecies(app) }
-            species = all.associateBy { it.id }
-            val totals = all.groupingBy { it.grp }.eachCount()
-            var shown: Filter? = null
-            snapshotFlow { filter to sightings.keys.toSet() }.collectLatest { (f, seen) ->
+            ready.join()
+            val all = species!!.values.toList()
+            var shown: Pair<Filter, String>? = null
+            snapshotFlow { Triple(filter, seen(), counts to region) }.collectLatest { (f, seen, inRegion) ->
+                val (ids, name) = inRegion
                 val (list, count) = withContext(Dispatchers.Default) {
-                    val matches = filterSpecies(all, f, seen)
+                    val totals = HashMap<String, Int>()
+                    val known = HashMap<String, Int>()
+                    all.forEach {
+                        if (it.id in ids) {
+                            totals.merge(it.grp, 1, Int::plus)
+                            if (it.id in seen) known.merge(it.grp, 1, Int::plus)
+                        }
+                    }
+                    val matches = filterSpecies(all, f, seen, ids.keys)
                     val grouped = matches.groupBy { it.grp }
                     GROUPS.keys.flatMap { g ->
-                        grouped[g]?.let { listOf(Cell.Header(g, totals.getValue(g))) + it.map(Cell::Animal) }.orEmpty()
+                        grouped[g]?.let { listOf(Cell.Header(g, totals[g] ?: 0, known[g] ?: 0)) + it.map(Cell::Animal) }.orEmpty()
                     } to matches.size
                 }
-                // Only a changed filter jumps to the top; marking and returning keep the position.
-                if (shown != null && shown != f) grid.requestScrollToItem(0)
-                shown = f
+                // Only a changed filter or region jumps to the top; marking and returning keep the position.
+                if (shown != null && shown != f to name) grid.requestScrollToItem(0)
+                shown = f to name
                 cells = list
                 hits = count
             }
         }
     }
 
+    private suspend fun load() {
+        val all = withContext(Dispatchers.IO) { loadSpecies(app) }
+        regions = withContext(Dispatchers.IO) { loadRegions(app) }
+        if (region !in regions) region = if ("DE" in regions) "DE" else "world"
+        counts = withContext(Dispatchers.IO) { loadCounts(app, region) }
+        nextId = withContext(disk) { db.nextId() }
+        sightings = storedSightings()
+        species = all.associateBy { it.id }
+    }
+
+    private suspend fun storedSightings(): Map<Long, Sighting> {
+        val stored = withContext(disk) { db.all() }
+        // after a restore from backup the photo files are missing
+        return withContext(Dispatchers.IO) {
+            stored.mapValues { (_, s) -> s.copy(photos = s.photos.filter { photoFile(app, it).exists() }) }
+        }
+    }
+
+    fun seen(): Set<Int> = sightings.values.mapTo(HashSet()) { it.speciesId }
+
     fun update(f: Filter) {
         filter = f
         saved["q"] = f.query
         saved["status"] = f.status.ordinal
         saved["groups"] = f.groups.toTypedArray()
-        saved["continents"] = f.continents.toTypedArray()
     }
 
-    fun select(id: Int?) {
-        selected = id
-        saved["selected"] = id
+    fun chooseRegion(code: String) {
+        prefs.edit().putString("region", code).apply()
+        show(emptyList())
+        viewModelScope.launch {
+            val loaded = withContext(Dispatchers.IO) { loadCounts(app, code) }
+            region = code
+            counts = loaded
+        }
     }
 
-    // All sighting writes happen on the main thread, so read-then-write cannot interleave.
+    fun setWifiOnlySwitch(on: Boolean) {
+        wifiOnly = on
+        prefs.edit().putBoolean("wifiOnly", on).apply()
+    }
+
+    // Navigation
+
+    private fun show(screens: List<String>) {
+        changed = SystemClock.elapsedRealtime()
+        stack = screens
+        saved["stack"] = screens.toTypedArray()
+    }
+
+    fun open(screen: String) = show(stack + screen)
+
+    fun openSpecies(id: Int) = open("detail:$id")
+
+    private fun doubleTap() = isDoubleTap(changed, SystemClock.elapsedRealtime())
+
+    fun edit(sighting: Long?) {
+        if (sighting == null && editing != null) changed = SystemClock.elapsedRealtime()
+        editing = sighting
+        saved["editing"] = sighting
+        if (sighting != null) keepEntry()
+    }
+
+    fun back() {
+        val top = stack.lastOrNull() ?: return
+        if (top == "shot") {
+            if (doubleTap()) return // the second tap on "back" from the choice must not discard the photo
+            dropShot()
+        }
+        if (top.startsWith("detail:")) {
+            keepEntry()
+            edit(null)
+        }
+        show(stack.dropLast(1))
+    }
+
+    // Sightings. All changes happen on the main thread, so read-then-write cannot interleave.
+
+    /** Every write to the sightings; a failed one (full disk) is reported and the screen shows what is stored. */
+    private fun write(work: () -> Unit) = diskExecutor.execute {
+        try {
+            work()
+        } catch (e: SQLiteException) {
+            Log.w("Faunadex", "saving failed", e)
+            viewModelScope.launch { reload() }
+        }
+    }
+
+    private suspend fun reload() {
+        toast("Speichern nicht möglich. Ist der Speicher voll?")
+        sightings = try {
+            storedSightings()
+        } catch (e: SQLiteException) {
+            return
+        }
+        // the automatic entry did not make it: offer the choice again
+        if (banner != null && banner !in sightings) undo()
+    }
+
     private fun store(s: Sighting) {
-        db.put(s)
-        sightings = sightings + (s.speciesId to s)
+        sightings = sightings + (s.id to s)
+        write { db.put(s) }
     }
 
-    /** Saves the sighting at once; the position follows through [locate]. */
-    fun mark(speciesId: Int): Sighting {
-        return Sighting(speciesId, System.currentTimeMillis(), wallMillis()).also(::store)
+    private fun sighting(speciesId: Int, time: Long, lat: Double? = null, lon: Double? = null) =
+        Sighting(nextId++, speciesId, System.currentTimeMillis(), time, lat, lon)
+
+    /** Saves the sighting at once; the position follows through [locate]. Null = ignored double tap. */
+    fun mark(speciesId: Int): Long? {
+        if (doubleTap()) return null
+        changed = SystemClock.elapsedRealtime()
+        return sighting(speciesId, wallMillis()).also(::store).id
     }
 
-    fun locate(speciesId: Int, created: Long) {
-        locating = locating + created
+    fun locate(id: Long) {
+        locating = locating + id
         viewModelScope.launch {
             try {
-                val fix = currentLocation(getApplication()) ?: return@launch
-                val s = withLocation(sightings[speciesId], created, fix.latitude, fix.longitude) ?: return@launch
-                store(s)
+                val fix = currentLocation(app) ?: return@launch
+                ready.join()
+                withLocation(sightings[id], fix.latitude, fix.longitude)?.let(::store)
             } finally {
-                locating = locating - created
+                locating = locating - id
             }
         }
     }
 
     /** Called by the detail page whenever it shows a position; the only geocoder path. */
-    fun resolveName(speciesId: Int) {
-        val s = sightings[speciesId] ?: return
+    fun resolveName(s: Sighting) {
         val lat = s.lat ?: return
         val lon = s.lon ?: return
         if (s.place != null) return
         viewModelScope.launch {
-            val name = placeName(getApplication(), lat, lon) ?: return@launch
-            withName(sightings[speciesId], lat, lon, name)?.let(::store)
+            val name = placeName(app, lat, lon) ?: return@launch
+            withName(sightings[s.id], lat, lon, name)?.let(::store)
         }
     }
 
-    fun edit(speciesId: Int, time: Long, place: Place?) {
-        store(edited(sightings[speciesId] ?: return, time, place))
+    fun change(id: Long, time: Long? = null, place: Place? = null) {
+        val s = sightings[id] ?: return
+        store(edited(s, time ?: s.time, place))
     }
 
-    fun delete(speciesId: Int) {
-        db.delete(speciesId)
-        sightings = sightings - speciesId
+    private fun attach(id: Long, photo: String) {
+        val s = sightings[id] ?: return
+        sightings = sightings + (id to s.copy(photos = s.photos + photo))
+        write { db.addPhoto(id, photo) }
+    }
+
+    fun removePhoto(id: Long, photo: String) {
+        val s = sightings[id] ?: return
+        sightings = sightings + (id to s.copy(photos = s.photos - photo))
+        write {
+            db.removePhoto(id, photo)
+            photoFile(app, photo).delete()
+        }
+    }
+
+    /** Removes the sighting and the app's copies of its photos; the gallery stays untouched. */
+    fun delete(id: Long, keepPhotos: Boolean = false) {
+        val s = sightings[id] ?: return
+        sightings = sightings - id
+        changed = SystemClock.elapsedRealtime()
+        write {
+            db.delete(id)
+            if (!keepPhotos) s.photos.forEach { photoFile(app, it).delete() }
+        }
+    }
+
+    // Camera and gallery
+
+    /** The file the camera app writes to. Remembered on disk: the process may die while the camera is open. */
+    fun newCapture(addTo: Long?): File {
+        val name = newPhotoName()
+        prefs.edit().putString("capture", name).putLong("captureFor", addTo ?: 0).putBoolean("captured", false).apply()
+        return File(captureDir(app), name)
+    }
+
+    fun captured(ok: Boolean) {
+        val name = prefs.getString("capture", null) ?: return
+        if (ok) {
+            prefs.edit().putBoolean("captured", true).apply()
+            take(name)
+        } else {
+            prefs.edit().remove("capture").apply()
+            File(captureDir(app), name).delete()
+        }
+    }
+
+    private var resumed = false
+
+    /**
+     * Picks up a photo whose handling was cut off. [fresh] = no result can arrive anymore; otherwise the
+     * camera's answer is still on its way.
+     */
+    fun resume(fresh: Boolean) {
+        if (resumed) return
+        resumed = true
+        val pending = prefs.getString("capture", null)
+        if (pending != null && (fresh || prefs.getBoolean("captured", false))) take(pending)
+        else if (shot != null) viewModelScope.launch {
+            ready.join()
+            if (!showEntry() && shot?.matches == null) recognize()
+        }
+        // originals the gallery did not get yet, e.g. for lack of the storage permission
+        viewModelScope.launch(Dispatchers.IO) {
+            captureDir(app).listFiles()?.forEach {
+                if (it.name != prefs.getString("capture", null) && saveToGallery(app, it)) it.delete()
+            }
+        }
+    }
+
+    /** The pending photo already is a sighting: show that animal instead of entering it again. */
+    private fun showEntry(): Boolean {
+        val photo = shot?.photo ?: return false
+        val entry = enteredUnnoticed(sightings.values, photo, banner) ?: return false
+        banner = null
+        saved["banner"] = null
+        keep(null)
+        show(listOf("detail:${entry.speciesId}"))
+        return true
+    }
+
+    private var taking: String? = null
+
+    private fun take(name: String) {
+        if (taking == name) return
+        taking = name
+        val addTo = prefs.getLong("captureFor", 0).takeIf { it != 0L }
+        val file = File(captureDir(app), name)
+        viewModelScope.launch {
+            ready.join()
+            if (file.length() == 0L && !photoFile(app, name).exists()) {
+                file.delete()
+                prefs.edit().remove("capture").apply()
+                return@launch
+            }
+            val taken = file.lastModified().takeIf { it > 0 } ?: System.currentTimeMillis()
+            if (addTo == null) {
+                if (shot?.photo != name) dropShot()
+                keep(Shot(name, wallMillis(LocalDateTime.ofInstant(Instant.ofEpochMilli(taken), ZoneId.systemDefault()))))
+                banner = null
+                saved["banner"] = null
+                edit(null)
+                show(listOf("shot"))
+            }
+            val (copied, error) = withContext(Dispatchers.IO) {
+                val inGallery = !file.exists() || saveToGallery(app, file)
+                val copied = photoFile(app, name).exists() || saveCopy(app, name) { file.inputStream() }
+                val error = when {
+                    !copied -> copyError { file.inputStream() }
+                    !inGallery -> "Das Foto konnte nicht ins Album gespeichert werden. Es bleibt in der App."
+                    else -> null
+                }
+                if (inGallery) file.delete()
+                copied to error
+            }
+            prefs.edit().remove("capture").apply()
+            error?.let(::toast)
+            if (addTo != null) {
+                if (copied && addTo in sightings) attach(addTo, name)
+                return@launch
+            }
+            if (!copied) {
+                if (shot?.photo == name) {
+                    keep(null)
+                    show(stack - "shot")
+                }
+                return@launch
+            }
+            shot?.takeIf { it.photo == name }?.let { keep(it.copy(ready = true)) }
+            // a position fetched much later would not be where the photo was taken
+            if (System.currentTimeMillis() - taken < 120_000) locateShot(name)
+            recognize()
+        }
+    }
+
+    /** The photo whose position is still being looked up. */
+    private var fixing: String? = null
+
+    private fun locateShot(photo: String) {
+        fixing = photo
+        viewModelScope.launch {
+            try {
+                val fix = currentLocation(app) ?: return@launch
+                shot?.takeIf { it.photo == photo }?.let { keep(it.copy(lat = fix.latitude, lon = fix.longitude)) }
+                // already entered while the position was still on its way
+                sightings.values.filter { photo in it.photos && it.lat == null }
+                    .forEach { s -> withLocation(s, fix.latitude, fix.longitude)?.let(::store) }
+            } finally {
+                fixing = null
+                locating = locating - sightings.values.filter { photo in it.photos }.map { it.id }.toSet()
+            }
+        }
+    }
+
+    fun pickedPhoto(uri: Uri?) {
+        val id = editing ?: return
+        if (uri == null) return
+        viewModelScope.launch {
+            ready.join()
+            val name = newPhotoName()
+            val open = { app.contentResolver.openInputStream(uri) }
+            val error = withContext(Dispatchers.IO) { if (saveCopy(app, name, open)) null else copyError(open) }
+            if (error != null) toast(error)
+            else if (id in sightings) attach(id, name)
+        }
+    }
+
+    // Recognition
+
+    private fun keep(s: Shot?) {
+        shot = s
+        saved["shot"] = s
+    }
+
+    private fun recognize() {
+        val photo = shot?.photo ?: return
+        recognizing?.cancel()
+        recognizing = viewModelScope.launch {
+            ready.join()
+            val region = counts
+            val matches = withContext(recognition) {
+                try {
+                    val bitmap = BitmapFactory.decodeFile(photoFile(app, photo).path)!!
+                    recognizer.recognize(bitmap, region).map { it.speciesId to it.confidence }
+                } catch (e: Exception) {
+                    Log.w("Faunadex", "recognition failed", e)
+                    emptyList()
+                } catch (e: OutOfMemoryError) {
+                    emptyList()
+                }
+            }.filter { it.first in species!! }
+            val current = shot?.takeIf { it.photo == photo } ?: return@launch
+            keep(current.copy(matches = matches))
+            val best = matches.firstOrNull()
+            if (best != null && best.second >= SURE) enter(best.first, automatic = true)
+        }
+    }
+
+    /** Creates the sighting for the photo just taken and shows the animal. */
+    fun enter(speciesId: Int, automatic: Boolean = false) {
+        val s = shot ?: return
+        if (!automatic && doubleTap()) return
+        val entry = sighting(speciesId, s.time, s.lat, s.lon).copy(photos = listOf(s.photo))
+        val id = entry.id
+        sightings = sightings + (id to entry)
+        write { db.put(entry, s.photo) }
+        if (fixing == s.photo) locating = locating + id
+        if (automatic) {
+            banner = id
+            saved["banner"] = id
+        } else {
+            keep(null)
+        }
+        show(listOf("detail:$speciesId"))
+    }
+
+    /** "Rückgängig": removes exactly that sighting and offers the choice for the same photo. */
+    fun undo() {
+        val id = banner ?: return
+        banner = null
+        saved["banner"] = null
+        delete(id, keepPhotos = true)
+        show(listOf("shot"))
+    }
+
+    /** The automatic entry stays; the photo belongs to it now. */
+    private fun keepEntry() {
+        if (banner == null) return
+        banner = null
+        saved["banner"] = null
+        keep(null)
+    }
+
+    /** Leaving the result without entering it: the app copy goes, the gallery keeps the original. */
+    private fun dropShot() {
+        val s = shot ?: return
+        recognizing?.cancel()
+        keep(null)
+        if (sightings.values.none { s.photo in it.photos }) write { photoFile(app, s.photo).delete() }
+    }
+
+    fun toast(text: String) = Toast.makeText(app, text, Toast.LENGTH_LONG).show()
+
+    // Pictures
+
+    /** Loads the region's list pictures while on Wi-Fi; cancelled when the app leaves the screen. */
+    @OptIn(coil3.annotation.ExperimentalCoilApi::class) // BlackholeDecoder: fill the cache without decoding
+    suspend fun preloadPictures() {
+        ready.join()
+        val loader = SingletonImageLoader.get(app)
+        snapshotFlow { counts to onWifi }.collectLatest { (ids, wifi) ->
+            preload = null
+            val urls = ids.keys.mapNotNull { smallPhoto(species!![it]?.photoUrl) }
+            if (ids.size > PRELOAD_LIMIT) return@collectLatest
+            val missing = withContext(Dispatchers.IO) {
+                urls.filter { url -> loader.diskCache?.openSnapshot(url)?.use { false } ?: true }
+            }
+            var done = urls.size - missing.size
+            preload = Preload(done, urls.size)
+            if (!wifi) return@collectLatest
+            val gate = Semaphore(4)
+            coroutineScope {
+                missing.forEach { url ->
+                    gate.acquire()
+                    launch {
+                        try {
+                            val request = ImageRequest.Builder(app).data(url)
+                                .memoryCachePolicy(CachePolicy.DISABLED).decoderFactory(BlackholeDecoder.Factory()).build()
+                            if (loader.execute(request) is SuccessResult) preload = Preload(++done, urls.size)
+                        } finally {
+                            gate.release()
+                        }
+                    }
+                }
+            }
+        }
     }
 }

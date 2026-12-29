@@ -12,10 +12,13 @@ android {
         applicationId = "de.faunadex"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "2.0"
+        // Phones are arm64; build the emulator APK with -Pabi=x86.
+        ndk { abiFilters += providers.gradleProperty("abi").getOrElse("arm64-v8a") }
     }
     buildFeatures { compose = true }
+    androidResources { noCompress += "onnx" }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -34,5 +37,7 @@ dependencies {
     implementation(libs.core)
     implementation(libs.coil.compose)
     implementation(libs.coil.network)
+    implementation(libs.onnxruntime)
     testImplementation(libs.junit)
+    testImplementation(libs.sqlite.jdbc) // runs the sightings migration on the JVM
 }

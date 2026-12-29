@@ -1,7 +1,14 @@
 package de.faunadex
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.graphics.BitmapFactory
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -11,7 +18,40 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 
-const val USER_AGENT = "Faunadex/1.0"
+const val USER_AGENT = "Faunadex/2.0"
+
+private const val PREFS = "faunadex"
+fun Context.prefs(): SharedPreferences = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+/** The switch "Nur im WLAN laden" and the current network, observable by the UI. */
+var wifiOnly by mutableStateOf(true)
+var onWifi by mutableStateOf(false)
+    private set
+val imagesAllowed get() = !wifiOnly || onWifi
+
+private fun NetworkCapabilities?.isWifi() =
+    this != null && (hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET))
+
+/** Asked right before every picture request, so a request can never slip onto mobile data. */
+fun mayLoadImages(context: Context): Boolean {
+    val manager = context.getSystemService(ConnectivityManager::class.java)
+    return !wifiOnly || manager.getNetworkCapabilities(manager.activeNetwork).isWifi()
+}
+
+fun watchNetwork(context: Context) {
+    wifiOnly = context.prefs().getBoolean("wifiOnly", true)
+    context.getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(
+        object : ConnectivityManager.NetworkCallback() {
+            override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
+                onWifi = capabilities.isWifi()
+            }
+
+            override fun onLost(network: Network) {
+                onWifi = false
+            }
+        },
+    )
+}
 
 data class Article(val text: String, val url: String)
 

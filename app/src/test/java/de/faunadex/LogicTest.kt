@@ -2,6 +2,8 @@ package de.faunadex
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Test
 import java.time.LocalDateTime
 import java.util.TimeZone
@@ -13,7 +15,7 @@ class LogicTest {
         Species(3, 3, "Iguana iguana", "Grüner Leguan", "r", emptyList(), null, null),
     )
 
-    private fun ids(f: Filter) = filterSpecies(all, f, setOf(2)).map { it.id }
+    private fun ids(f: Filter, region: Set<Int> = setOf(1, 2, 3)) = filterSpecies(all, f, setOf(2), region).map { it.id }
 
     @Test
     fun filters() {
@@ -24,8 +26,14 @@ class LogicTest {
         assertEquals(listOf(2), ids(Filter(status = Status.SEEN)))
         assertEquals(listOf(1, 3), ids(Filter(status = Status.OPEN)))
         assertEquals(listOf(1, 3), ids(Filter(groups = setOf("s", "r"))))
-        assertEquals(listOf(1), ids(Filter(continents = setOf("na", "af"))))
-        assertEquals(emptyList<Int>(), ids(Filter(continents = setOf("eu"), groups = setOf("r"))))
+    }
+
+    @Test
+    fun regionAndSeen() {
+        assertEquals(listOf(1), ids(Filter(), setOf(1)))
+        assertEquals(listOf(1), ids(Filter(status = Status.OPEN), setOf(1, 2)))
+        assertEquals("seen elsewhere stays under Gesehen", listOf(2), ids(Filter(status = Status.SEEN), setOf(1)))
+        assertEquals(emptyList<Int>(), ids(Filter(status = Status.SEEN, groups = setOf("s")), setOf(1)))
     }
 
     @Test
@@ -55,16 +63,30 @@ class LogicTest {
         assertEquals(0f to MAP_HEIGHT, toMap(-90.0, -180.0))
     }
 
+    private fun sighting(id: Long, time: Long = 100) = Sighting(id, 1, created = time, time = time)
+
     @Test
-    fun lateLocation() {
-        val marked = Sighting(1, created = 100, time = 100)
-        assertEquals(52.0, withLocation(marked, 100, 52.0, 13.0)!!.lat!!, 0.0)
-        assertNull("deleted", withLocation(null, 100, 52.0, 13.0))
-        assertNull("marked again", withLocation(marked.copy(created = 200), 100, 52.0, 13.0))
-        assertNull("place edited", withLocation(edited(marked, 90, Place(1.0, 2.0, "Ort")), 100, 52.0, 13.0))
-        val timeOnly = withLocation(edited(marked, 90, null), 100, 52.0, 13.0)!!
+    fun lateLocationAndUndoWithSeveralSightings() {
+        var all = listOf(sighting(1, 100), sighting(2, 300), sighting(3, 200)).associateBy { it.id }
+        assertEquals(listOf(2L, 3L, 1L), newestFirst(all.values, 1).map { it.id })
+        all = all - 2L // undo / delete removes exactly that one
+        assertEquals(listOf(3L, 1L), newestFirst(all.values, 1).map { it.id })
+        assertNull("deleted", withLocation(all[2L], 52.0, 13.0))
+        assertEquals(1L, withLocation(all[1L], 52.0, 13.0)!!.id)
+        assertNull("place chosen", withLocation(edited(all.getValue(3L), 90, Place(1.0, 2.0, "Ort")), 52.0, 13.0))
+        val timeOnly = withLocation(edited(all.getValue(1L), 90, null), 52.0, 13.0)!!
         assertEquals(90L, timeOnly.time)
         assertEquals(13.0, timeOnly.lon!!, 0.0)
+    }
+
+    @Test
+    fun unchangedTimeIsNeverInTheFuture() {
+        val stored = wallMillis(LocalDateTime.of(2026, 5, 1, 12, 30, 45))
+        val earlier = stored - 3_600_000 // travelled west: "now" lies before the stored time
+        assertEquals(stored, pickedTime(stored, LocalDateTime.of(2026, 5, 1, 12, 30), earlier))
+        assertNull(pickedTime(stored, LocalDateTime.of(2026, 5, 1, 12, 31), earlier))
+        val before = LocalDateTime.of(2026, 5, 1, 9, 0)
+        assertEquals(wallMillis(before), pickedTime(stored, before, earlier))
     }
 
     @Test
@@ -83,10 +105,29 @@ class LogicTest {
 
     @Test
     fun lateName() {
-        val s = Sighting(1, 100, 100, 52.0, 13.0)
+        val s = Sighting(1, 1, 100, 100, 52.0, 13.0)
         assertEquals("Berlin", withName(s, 52.0, 13.0, "Berlin")!!.place)
         assertNull(withName(null, 52.0, 13.0, "Berlin"))
         assertNull("moved", withName(s.copy(lat = 1.0), 52.0, 13.0, "Berlin"))
         assertNull("already named", withName(s.copy(place = "Eigener"), 52.0, 13.0, "Berlin"))
+    }
+
+    @Test
+    fun aPhotoIsEnteredOnlyOnce() {
+        val entry = Sighting(3, 42069, 0, 0, photos = listOf("a.jpg"))
+        // not entered yet, e.g. killed during recognition or after "Rückgängig"
+        assertNull(enteredUnnoticed(listOf(entry), "b.jpg", null))
+        // entered, but the restored state still waits for it
+        assertEquals(entry, enteredUnnoticed(listOf(entry), "a.jpg", null))
+        assertEquals(entry, enteredUnnoticed(listOf(entry), "a.jpg", 2))
+        // the automatic entry with "Rückgängig" still offered stays as it is
+        assertNull(enteredUnnoticed(listOf(entry), "a.jpg", 3))
+    }
+
+    @Test
+    fun onlyATapRightAfterAChangeIsADoubleTap() {
+        assertTrue(isDoubleTap(1000, 1150))
+        assertTrue(isDoubleTap(1000, 1450))
+        assertFalse(isDoubleTap(1000, 1500))
     }
 }

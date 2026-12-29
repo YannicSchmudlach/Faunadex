@@ -1,6 +1,18 @@
 package de.faunadex
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.clickable
+import coil3.compose.AsyncImage
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,111 +39,97 @@ import java.time.LocalTime
 
 private fun utcDay(millis: Long) = wallTime(millis).toLocalDate()
 
-/** "Ändern": date, time and place of a sighting. [save] gets place = null when it was not touched. */
+/** One sighting: its photos, date, time and place. Every change is saved at once. */
 @Composable
-fun EditSheet(sighting: Sighting, close: () -> Unit, save: (time: Long, place: Place?) -> Unit) {
+fun SightingSheet(model: Model, species: Species, sighting: Sighting, actions: Actions) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-
-    var time by rememberSaveable { mutableLongStateOf(sighting.time) }
-    var lat by rememberSaveable { mutableStateOf<Double?>(null) }
-    var lon by rememberSaveable { mutableStateOf<Double?>(null) }
-    var name by rememberSaveable { mutableStateOf<String?>(null) }
-    var query by rememberSaveable { mutableStateOf("") }
-    var results by remember { mutableStateOf<List<Place>>(emptyList()) }
-    var message by remember { mutableStateOf<String?>(null) }
-    var picker by rememberSaveable { mutableIntStateOf(0) }  // 1 = date, 2 = time
-
-    val local = wallTime(time)
-    // An untouched time is never "in the future", even after travelling west.
-    val future = time != sighting.time && time > wallMillis()
-    val place = lat?.let { Place(it, lon!!, name) }
-    val shownLat = lat ?: sighting.lat
-    val shownLon = lon ?: sighting.lon
-    val shownName = if (place != null) name else sighting.place
+    var picker by rememberSaveable { mutableIntStateOf(0) }  // 1 = date, 2 = time, 3 = place
+    var confirm by rememberSaveable { mutableStateOf(false) }
+    var shown by rememberSaveable { mutableStateOf<String?>(null) }  // the photo shown large
+    var menu by remember { mutableStateOf(false) }
+    var future by remember { mutableStateOf(false) }
+    val local = wallTime(sighting.time)
 
     fun setTime(value: LocalDateTime) {
-        time = wallMillis(value)
-    }
-
-    fun choose(p: Place) {
-        lat = p.lat
-        lon = p.lon
-        name = p.name
-        results = emptyList()
-        message = null
-    }
-
-    fun search() {
-        if (query.isBlank()) return
-        message = "Suche läuft …"
-        results = emptyList()
-        scope.launch {
-            val found = searchPlaces(context, query.trim())
-            message = when {
-                found == null -> "Ortssuche nicht möglich. Bist du offline?"
-                found.isEmpty() -> "Kein Ort gefunden."
-                else -> null
-            }
-            results = found.orEmpty()
-        }
+        val time = pickedTime(sighting.time, value)
+        future = time == null
+        if (time != null) model.change(sighting.id, time = time)
     }
 
     ModalBottomSheet(
-        close, sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
+        { model.edit(null) }, sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
         containerColor = Background, scrimColor = Scrim, dragHandle = null,
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
     ) {
-        // The sheet is its own window, so its focus manager has to be read in here to close the keyboard.
-        val focus = LocalFocusManager.current
-        fun submit() {
-            focus.clearFocus()
-            search()
-        }
+        val scroll = rememberScrollState()
+        // the question is taller than the button it replaces
+        LaunchedEffect(confirm) { if (confirm) scroll.animateScrollTo(scroll.maxValue) }
         Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 26.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            Modifier.verticalScroll(scroll).padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 22.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text("Sichtung ändern", style = heading(30, FontWeight.Bold))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                BigButton(dateFormat.format(local), { picker = 1 }, Modifier.weight(1.4f), color = Color.White)
-                BigButton(timeFormat.format(local), { picker = 2 }, Modifier.weight(1f), color = Color.White)
+            Column {
+                Text("Sichtung", style = heading(30, FontWeight.Bold))
+                Text(species.name, color = Muted, fontSize = 16.sp)
+            }
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box {
+                    Column(
+                        Modifier.heightIn(min = 96.dp).widthIn(min = 96.dp).clip(RoundedCornerShape(12.dp)).dashedBorder()
+                            .clickable(role = Role.Button) { menu = true }.padding(8.dp),
+                        Arrangement.spacedBy(6.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
+                    ) {
+                        Glyph(R.drawable.ic_camera, 28)
+                        Text("Foto dazu", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+                    }
+                    DropdownMenu(menu, { menu = false }) {
+                        DropdownMenuItem({ Text("Kamera", fontSize = 17.sp) }, { menu = false; actions.camera(sighting.id) })
+                        DropdownMenuItem({ Text("Galerie", fontSize = 17.sp) }, { menu = false; actions.pick() })
+                    }
+                }
+                sighting.photos.forEach { photo ->
+                    AsyncImage(
+                        photoFile(context, photo), "Foto groß ansehen",
+                        Modifier.size(96.dp).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { shown = photo },
+                        contentScale = ContentScale.Crop,
+                    )
+                }
+            }
+            Column(Modifier.clip(RoundedCornerShape(14.dp)).background(Color.White)) {
+                Fact(R.drawable.ic_calendar, "Datum", dateFormat.format(local)) { picker = 1 }
+                HorizontalDivider(color = RowLine)
+                Fact(R.drawable.ic_clock, "Uhrzeit", timeFormat.format(local)) { picker = 2 }
+                HorizontalDivider(color = RowLine)
+                Fact(R.drawable.ic_pin, "Ort", placeText(sighting, sighting.id in model.locating)) { picker = 3 }
             }
             if (future) Text("Der Zeitpunkt liegt in der Zukunft.", color = Danger, fontSize = 15.sp)
-
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedTextField(
-                    query, { query = it }, Modifier.weight(1f), singleLine = true,
-                    label = { Text("Ort suchen") }, shape = RoundedCornerShape(12.dp),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { submit() }),
-                )
-                BigButton("Suchen", ::submit)
-            }
-            message?.let { Text(it, color = MutedDark, fontSize = 15.sp) }
-            results.forEach { found ->
-                BigButton(found.name!!, { choose(found) }, Modifier.fillMaxWidth(), color = null)
-            }
-            Text(
-                "Ort: " + (shownName ?: shownLat?.let { coordinates(it, shownLon!!) } ?: "unbekannt"),
-                fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
-            )
-            Column(Modifier.background(Color.White, RoundedCornerShape(14.dp)).padding(12.dp)) {
-                WorldMap(
-                    "Weltkarte, tippen um den Ort zu setzen", pin = shownLat?.let { it to shownLon!! },
-                    onTap = { tapLat, tapLon ->
-                        focus.clearFocus()
-                        choose(Place(tapLat, tapLon, null))
-                    },
-                )
-            }
-            Text("Oder tippe auf die Karte.", color = Muted, fontSize = 14.sp)
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                BigButton("Abbrechen", close, Modifier.weight(1f), color = null)
-                BigButton("Speichern", { save(time, place) }, Modifier.weight(1f), enabled = !future)
+            BigButton("Fertig", { model.edit(null) }, Modifier.fillMaxWidth(), height = 54)
+            if (!confirm) {
+                TextButton({ confirm = true }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Text("Sichtung löschen", color = Danger, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Datum, Ort und Fotos dieser Sichtung werden aus der App gelöscht.", fontSize = 16.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        BigButton("Behalten", { confirm = false }, Modifier.weight(1f), color = null, height = 52)
+                        BigButton(
+                            "Löschen", { model.edit(null); model.delete(sighting.id) },
+                            Modifier.weight(1f), color = Danger, height = 52,
+                        )
+                    }
+                }
             }
         }
     }
+
+    shown?.takeIf { it in sighting.photos }?.let { photo ->
+        LargePhoto(photo, { shown = null }) {
+            model.removePhoto(sighting.id, photo)
+            shown = null
+        }
+    }
+    if (picker == 3) PlaceSheet(sighting, { picker = 0 }) { model.change(sighting.id, place = it); picker = 0 }
 
     if (picker == 1) {
         val state = rememberDatePickerState(
@@ -172,6 +170,139 @@ fun EditSheet(sighting: Sighting, close: () -> Unit, save: (time: Long, place: P
                         }) { Text("OK") }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Fact(icon: Int, label: String, value: String, change: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 54.dp).clickable(onClickLabel = "$label ändern", role = Role.Button, onClick = change)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Glyph(icon, 24, Blue, label)
+        Text(value, Modifier.weight(1f), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+        Text("Ändern", color = Muted, fontSize = 15.sp)
+    }
+}
+
+private fun Modifier.dashedBorder() = drawBehind {
+    val stroke = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())))
+    drawRoundRect(Dashed, style = stroke, cornerRadius = CornerRadius(12.dp.toPx()))
+}
+
+@Composable
+private fun LargePhoto(photo: String, close: () -> Unit, remove: () -> Unit) {
+    val context = LocalContext.current
+    var ask by rememberSaveable { mutableStateOf(false) }
+    Dialog(close, DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize(), color = Ink) {
+            Column(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                BackButton(close)
+                AsyncImage(photoFile(context, photo), "Dein Foto", Modifier.weight(1f).fillMaxWidth(), contentScale = ContentScale.Fit)
+                BigButton("Foto entfernen", { ask = true }, Modifier.fillMaxWidth(), color = Color.White, textColor = Danger)
+            }
+        }
+    }
+    if (ask) {
+        AlertDialog(
+            { ask = false },
+            confirmButton = { TextButton({ ask = false; remove() }) { Text("Entfernen", color = Danger) } },
+            dismissButton = { TextButton({ ask = false }) { Text("Behalten") } },
+            title = { Text("Foto entfernen?") },
+            text = { Text("Es wird nur aus der App gelöscht, nicht aus deiner Galerie.") },
+        )
+    }
+}
+
+/** Place search and map; nothing changes before "Speichern". */
+@Composable
+private fun PlaceSheet(sighting: Sighting, close: () -> Unit, save: (Place) -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var lat by rememberSaveable { mutableStateOf<Double?>(null) }
+    var lon by rememberSaveable { mutableStateOf<Double?>(null) }
+    var name by rememberSaveable { mutableStateOf<String?>(null) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var results by remember { mutableStateOf<List<Place>>(emptyList()) }
+    var message by remember { mutableStateOf<String?>(null) }
+
+    val place = lat?.let { Place(it, lon!!, name) }
+    val shownLat = lat ?: sighting.lat
+    val shownLon = lon ?: sighting.lon
+    val shownName = if (place != null) name else sighting.place
+
+    fun choose(p: Place) {
+        lat = p.lat
+        lon = p.lon
+        name = p.name
+        results = emptyList()
+        message = null
+    }
+
+    fun search() {
+        if (query.isBlank()) return
+        message = "Suche läuft …"
+        results = emptyList()
+        scope.launch {
+            val found = searchPlaces(context, query.trim())
+            message = when {
+                found == null -> "Ortssuche nicht möglich. Bist du offline?"
+                found.isEmpty() -> "Kein Ort gefunden."
+                else -> null
+            }
+            results = found.orEmpty()
+        }
+    }
+
+    ModalBottomSheet(
+        close, sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
+        containerColor = Background, scrimColor = Scrim, dragHandle = null,
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+    ) {
+        // The sheet is its own window, so its focus manager has to be read in here to close the keyboard.
+        val focus = LocalFocusManager.current
+        fun submit() {
+            focus.clearFocus()
+            search()
+        }
+        Column(
+            Modifier.verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 26.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Text("Ort ändern", style = heading(30, FontWeight.Bold))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(
+                    query, { query = it }, Modifier.weight(1f), singleLine = true,
+                    label = { Text("Ort suchen") }, shape = RoundedCornerShape(12.dp),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { submit() }),
+                )
+                BigButton("Suchen", ::submit)
+            }
+            message?.let { Text(it, color = MutedDark, fontSize = 15.sp) }
+            results.forEach { found ->
+                BigButton(found.name!!, { choose(found) }, Modifier.fillMaxWidth(), color = null)
+            }
+            Text(
+                "Ort: " + (shownName ?: shownLat?.let { coordinates(it, shownLon!!) } ?: "unbekannt"),
+                fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+            )
+            Column(Modifier.background(Color.White, RoundedCornerShape(14.dp)).padding(12.dp)) {
+                WorldMap(
+                    "Weltkarte, tippen um den Ort zu setzen", pins = listOfNotNull(shownLat?.let { it to shownLon!! }),
+                    onTap = { tapLat, tapLon ->
+                        focus.clearFocus()
+                        choose(Place(tapLat, tapLon, null))
+                    },
+                )
+            }
+            Text("Oder tippe auf die Karte.", color = Muted, fontSize = 14.sp)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                BigButton("Abbrechen", close, Modifier.weight(1f), color = null)
+                BigButton("Speichern", { save(place!!) }, Modifier.weight(1f), enabled = place != null)
             }
         }
     }

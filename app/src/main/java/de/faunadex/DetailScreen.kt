@@ -1,8 +1,14 @@
 package de.faunadex
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.clickable
+import coil3.compose.AsyncImage
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -10,7 +16,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,39 +35,23 @@ val dateFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("d. MMMM yyyy", 
 val timeFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm 'Uhr'", Locale.GERMANY)
 
 @Composable
-fun DetailScreen(model: Model, species: Species) {
-    val context = LocalContext.current
-    val sighting = model.sightings[species.id]
-    val seen = sighting != null
-    var confirm by rememberSaveable { mutableStateOf(false) }
-    var editing by rememberSaveable { mutableStateOf(false) }
+fun DetailScreen(model: Model, species: Species, actions: Actions) {
+    val sightings = newestFirst(model.sightings.values, species.id)
+    val seen = sightings.isNotEmpty()
     var retry by remember { mutableIntStateOf(0) }
-    val scroll = rememberScrollState()
-
-    // The launcher result can arrive after a rotation, so the pending marking is saveable.
-    var pending by rememberSaveable { mutableLongStateOf(0L) }
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-        if (hasLocationPermission(context)) model.locate(species.id, pending)
-    }
-    fun mark() {
-        confirm = false
-        val created = model.mark(species.id).created
-        if (hasLocationPermission(context)) model.locate(species.id, created)
-        else {
-            pending = created
-            ask.launch(LOCATION_PERMISSIONS)
-        }
-    }
 
     // Names every new position; also retries when a sighting from an offline moment is opened again.
-    LaunchedEffect(species.id, sighting?.lat, sighting?.lon, retry) { model.resolveName(species.id) }
+    LaunchedEffect(sightings.map { it.lat to it.lon }, retry) { sightings.forEach(model::resolveName) }
 
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             Box(Modifier.fillMaxWidth().background(if (seen) HeroSeen else HeroUnseen).statusBarsPadding()) {
                 Column(Modifier.fillMaxWidth().padding(top = 40.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     key(retry) {
-                        Photo(species.photoUrl, seen, Modifier.size(216.dp).clip(RoundedCornerShape(24.dp)), "Foto: ${species.name}")
+                        Photo(
+                            species.photoUrl, seen, Modifier.size(216.dp).clip(RoundedCornerShape(24.dp)),
+                            "Foto: ${species.name}", fallback = smallPhoto(species.photoUrl),
+                        )
                     }
                     Text(
                         species.photoCredit?.let { "Foto: $it" } ?: "Kein freies Foto vorhanden",
@@ -70,13 +59,11 @@ fun DetailScreen(model: Model, species: Species) {
                         lineHeight = 15.sp, textAlign = TextAlign.Center,
                     )
                 }
-                FilledIconButton(
-                    { model.select(null) }, Modifier.padding(start = 16.dp, top = 8.dp).size(48.dp), shape = CircleShape,
-                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color.White, contentColor = Ink),
-                ) { Icon(painterResource(R.drawable.ic_back), "Zurück zur Liste") }
+                BackButton(model::back, Modifier.padding(start = 16.dp, top = 8.dp), "Zurück zur Liste")
             }
             Column(
-                Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 30.dp).navigationBarsPadding(),
+                Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = if (model.banner != null) 110.dp else 30.dp)
+                    .navigationBarsPadding(),
                 verticalArrangement = Arrangement.spacedBy(18.dp),
             ) {
                 Column {
@@ -84,9 +71,9 @@ fun DetailScreen(model: Model, species: Species) {
                     Text(species.name, style = heading(36, FontWeight.Bold))
                     Text(species.sci, color = Muted, fontSize = 16.sp, fontStyle = FontStyle.Italic)
                 }
-                if (sighting == null) {
+                if (!seen) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        BigButton("Als gesehen markieren", ::mark, Modifier.fillMaxWidth(), color = Yellow, height = 58)
+                        BigButton("Als gesehen markieren", { actions.mark(species.id) }, Modifier.fillMaxWidth(), color = Yellow, height = 58)
                         Text(
                             "Speichert Datum, Uhrzeit und deinen Standort.", Modifier.fillMaxWidth(),
                             color = Muted, fontSize = 15.sp, textAlign = TextAlign.Center,
@@ -100,74 +87,95 @@ fun DetailScreen(model: Model, species: Species) {
                         Text("Farbbild, Weltkarte und Fakten werden frei, sobald du dieses Tier gesehen hast.", color = MutedDark, fontSize = 16.sp)
                     }
                 } else {
-                    SightingCard(sighting, sighting.created in model.locating) { editing = true }
-                    RangeSection(species, sighting, retry) { retry++ }
-                    Facts(species, retry) { retry++ }
-                    if (!confirm) {
-                        BigButton("Doch nicht gesehen", { confirm = true }, Modifier.fillMaxWidth(), color = null)
-                    } else {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Text("Datum, Uhrzeit und Ort dieser Sichtung werden gelöscht.", fontSize = 16.sp)
-                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                BigButton("Abbrechen", { confirm = false }, Modifier.weight(1f), color = null)
-                                BigButton("Löschen", { confirm = false; model.delete(species.id) }, Modifier.weight(1f), color = Danger)
-                            }
+                    Section(if (sightings.size == 1) "Deine Sichtung" else "Deine ${count(sightings.size)} Sichtungen") {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            sightings.forEach { s -> SightingRow(s, s.id in model.locating) { model.edit(s.id) } }
+                            IconButtonBig(
+                                "Wieder gesehen", R.drawable.ic_plus, { actions.mark(species.id) },
+                                Modifier.fillMaxWidth(), color = null, height = 52,
+                            )
                         }
                     }
+                    RangeSection(species, sightings, retry) { retry++ }
+                    Facts(species, retry) { retry++ }
                 }
             }
         }
         // keeps scrolled text from running under the status bar icons
         Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(if (seen) HeroSeen else HeroUnseen))
-    }
-    // Scroll the confirmation buttons into view; they are taller than the button they replace.
-    LaunchedEffect(confirm) { if (confirm) scroll.animateScrollTo(scroll.maxValue) }
-    if (editing && sighting != null) {
-        EditSheet(sighting, { editing = false }) { time, place ->
-            model.edit(species.id, time, place)
-            editing = false
+        if (model.banner != null) {
+            Row(
+                Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 14.dp, end = 14.dp, bottom = 18.dp)
+                    .fillMaxWidth().heightIn(min = 64.dp).background(Ink, RoundedCornerShape(16.dp))
+                    .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp)
+                    .semantics { liveRegion = LiveRegionMode.Polite },
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Glyph(R.drawable.ic_check, 26, Yellow)
+                Text("Erkannt und eingetragen", Modifier.weight(1f), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                TextButton(model::undo, Modifier.heightIn(min = 48.dp)) {
+                    Text("Rückgängig", color = Yellow, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
         }
     }
+    model.editing?.let { id -> model.sightings[id] }?.let { SightingSheet(model, species, it, actions) }
 }
 
 @Composable
-private fun Section(title: String, action: @Composable () -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
+private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(title, Modifier.weight(1f), style = heading(23))
-            action()
-        }
+        Text(title, style = heading(23))
         content()
     }
 }
 
 private val cardShape = RoundedCornerShape(14.dp)
 
+fun placeText(s: Sighting, locating: Boolean) = when {
+    s.place != null -> s.place
+    s.lat != null && s.lon != null -> coordinates(s.lat, s.lon)
+    locating -> "Standort wird ermittelt …"
+    else -> "Ort unbekannt"
+}
+
 @Composable
-private fun SightingCard(sighting: Sighting, locating: Boolean, edit: () -> Unit) {
+private fun SightingRow(sighting: Sighting, locating: Boolean, open: () -> Unit) {
+    val context = LocalContext.current
     val time = wallTime(sighting.time)
-    val place = when {
-        sighting.place != null -> sighting.place
-        sighting.lat != null && sighting.lon != null -> coordinates(sighting.lat, sighting.lon)
-        locating -> "Standort wird ermittelt …"
-        else -> "Ort unbekannt"
-    }
-    Section("Deine Sichtung", {
-        TextButton(edit) { Text("Ändern", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline) }
-    }) {
-        Column(Modifier.fillMaxWidth().background(Color.White, cardShape).padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Icon(painterResource(R.drawable.ic_calendar), "Zeitpunkt", tint = Blue)
-                FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(dateFormat.format(time), Modifier.padding(end = 12.dp), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-                    Text(timeFormat.format(time), fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 84.dp).clip(cardShape).background(Color.White)
+            .clickable(onClickLabel = "Sichtung öffnen", role = Role.Button, onClick = open)
+            .padding(start = 10.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(Modifier.size(64.dp)) {
+            val photo = sighting.photos.firstOrNull()
+            if (photo == null) {
+                Box(Modifier.fillMaxSize().background(Placeholder, RoundedCornerShape(10.dp)), Alignment.Center) {
+                    Glyph(R.drawable.ic_pin, 28, Muted)
                 }
+            } else {
+                AsyncImage(
+                    photoFile(context, photo), "Dein Foto", Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)),
+                    contentScale = ContentScale.Crop,
+                )
             }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Icon(painterResource(R.drawable.ic_pin), "Ort", tint = Blue)
-                Text(place, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            if (sighting.photos.size > 1) {
+                Text(
+                    "${sighting.photos.size}",
+                    Modifier.align(Alignment.BottomEnd).offset(4.dp, 4.dp).background(Ink, RoundedCornerShape(10.dp))
+                        .padding(horizontal = 7.dp, vertical = 1.dp)
+                        .semantics { contentDescription = "${sighting.photos.size} Fotos" },
+                    color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                )
             }
         }
+        Column(Modifier.weight(1f)) {
+            Text(placeText(sighting, locating), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, lineHeight = 22.sp)
+            Text("${dateFormat.format(time)}, ${timeFormat.format(time)}", color = Muted, fontSize = 15.sp, lineHeight = 19.sp)
+        }
+        Glyph(R.drawable.ic_next, 20, Muted)
     }
 }
 
@@ -203,18 +211,18 @@ private fun Pending(state: Load<*>, retry: () -> Unit) {
 }
 
 @Composable
-private fun RangeSection(species: Species, sighting: Sighting, retry: Int, again: () -> Unit) {
+private fun RangeSection(species: Species, sightings: List<Sighting>, retry: Int, again: () -> Unit) {
     val context = LocalContext.current
     val range = load(retry) { loadRange(context, species) }
-    val pin = sighting.lat?.let { lat -> sighting.lon?.let { lat to it } }
+    val pins = sightings.mapNotNull { s -> s.lat?.let { lat -> s.lon?.let { lat to it } } }
     Section("Hier lebt es") {
         Column(Modifier.fillMaxWidth().background(Color.White, cardShape).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             WorldMap(
                 "Weltkarte" + listOfNotNull(
                     "Verbreitungsgebiet".takeIf { range is Load.Done && range.value != null },
-                    "dem Ort deiner Sichtung".takeIf { pin != null },
+                    "den Orten deiner Sichtungen".takeIf { pins.isNotEmpty() },
                 ).joinToString(" und ").let { if (it.isEmpty()) "" else " mit $it" },
-                (range as? Load.Done)?.value, pin,
+                (range as? Load.Done)?.value, pins,
             )
             when {
                 range !is Load.Done -> Pending(range, again)
@@ -222,7 +230,7 @@ private fun RangeSection(species: Species, sighting: Sighting, retry: Int, again
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                 if (range is Load.Done && range.value != null) Legend(Orange, "Verbreitung")
-                if (pin != null) Legend(Blue, "Hier hast du es gesehen")
+                if (pins.isNotEmpty()) Legend(Blue, "Hier hast du es gesehen")
             }
             Text("Kartendaten: GBIF", color = Muted, fontSize = 12.sp)
         }

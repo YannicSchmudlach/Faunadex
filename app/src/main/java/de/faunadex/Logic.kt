@@ -4,6 +4,7 @@ import java.text.Normalizer
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneOffset
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 const val COLS = 90
@@ -12,7 +13,7 @@ const val ROWS = 45
 val GROUPS = linkedMapOf("s" to "Säugetiere", "v" to "Vögel", "r" to "Reptilien", "a" to "Amphibien")
 val CONTINENTS = linkedMapOf(
     "eu" to "Europa", "as" to "Asien", "af" to "Afrika", "na" to "Nordamerika",
-    "sa" to "Südamerika", "au" to "Australien", "an" to "Antarktis",
+    "sa" to "Südamerika", "au" to "Australien und Ozeanien", "an" to "Antarktis",
 )
 
 data class Species(
@@ -30,18 +31,19 @@ data class Filter(
     val query: String = "",
     val status: Status = Status.ALL,
     val groups: Set<String> = emptySet(),
-    val continents: Set<String> = emptySet(),
 )
 
-fun filterSpecies(all: List<Species>, f: Filter, seen: Set<Int>): List<Species> {
+/** [region] = the species of the chosen region; "Gesehen" shows every seen animal, also from elsewhere. */
+fun filterSpecies(all: List<Species>, f: Filter, seen: Set<Int>, region: Set<Int>): List<Species> {
     val q = searchText(f.query.trim())
     return all.filter { s ->
-        (f.status == Status.ALL || (f.status == Status.SEEN) == (s.id in seen)) &&
+        (if (f.status == Status.SEEN) s.id in seen else s.id in region && (f.status == Status.ALL || s.id !in seen)) &&
             (f.groups.isEmpty() || s.grp in f.groups) &&
-            (f.continents.isEmpty() || s.continents.any { it in f.continents }) &&
             (q.isEmpty() || q in s.searchKey)
     }
 }
+
+fun smallPhoto(url: String?) = url?.replace("/medium.", "/small.")
 
 /** Counts the visible pixels of one GBIF tile (tileX 0 = west, 1 = east half of the world) into [counts]. */
 fun countTile(argb: IntArray, width: Int, height: Int, tileX: Int, counts: IntArray) {
@@ -73,8 +75,9 @@ fun wallMillis(local: LocalDateTime = LocalDateTime.now()): Long = local.toInsta
 fun wallTime(millis: Long): LocalDateTime = LocalDateTime.ofInstant(Instant.ofEpochMilli(millis), ZoneOffset.UTC)
 
 data class Sighting(
+    /** Never reused, so a late location or place name cannot land on another sighting. */
+    val id: Long,
     val speciesId: Int,
-    /** Identifies this marking, so a late location cannot land on a newer one. */
     val created: Long,
     /** See [wallMillis]; not a real timestamp. */
     val time: Long,
@@ -82,13 +85,18 @@ data class Sighting(
     val lon: Double? = null,
     val place: String? = null,
     val placeEdited: Boolean = false,
+    /** File names in the app's photo directory. */
+    val photos: List<String> = emptyList(),
 )
 
 data class Place(val lat: Double, val lon: Double, val name: String?)
 
-/** Result of a location arriving for the marking [created]; null = discard it. */
-fun withLocation(current: Sighting?, created: Long, lat: Double, lon: Double): Sighting? =
-    current?.takeIf { it.created == created && !it.placeEdited }?.copy(lat = lat, lon = lon, place = null)
+fun newestFirst(all: Collection<Sighting>, speciesId: Int): List<Sighting> =
+    all.filter { it.speciesId == speciesId }.sortedWith(compareByDescending<Sighting> { it.time }.thenByDescending { it.id })
+
+/** Result of a location arriving; null = the sighting is gone or the user chose a place, so discard it. */
+fun withLocation(current: Sighting?, lat: Double, lon: Double): Sighting? =
+    current?.takeIf { !it.placeEdited }?.copy(lat = lat, lon = lon, place = null)
 
 /** Result of a geocoded name for [lat]/[lon]; null = the sighting moved, was deleted or already has a name. */
 fun withName(current: Sighting?, lat: Double, lon: Double, name: String): Sighting? =
@@ -98,3 +106,20 @@ fun withName(current: Sighting?, lat: Double, lon: Double, name: String): Sighti
 fun edited(current: Sighting, time: Long, place: Place?): Sighting =
     if (place == null) current.copy(time = time)
     else current.copy(time = time, lat = place.lat, lon = place.lon, place = place.name, placeEdited = true)
+
+/** The time after confirming a picker: unchanged minutes keep [old] (never "future"), null = in the future. */
+fun pickedTime(old: Long, picked: LocalDateTime, now: Long = wallMillis()): Long? =
+    if (picked.truncatedTo(ChronoUnit.MINUTES) == wallTime(old).truncatedTo(ChronoUnit.MINUTES)) old
+    else wallMillis(picked).takeIf { it <= now }
+
+/**
+ * The sighting the pending [photo] was already entered as, although the restored screen state does not know it
+ * (the process died after the entry). Null = not entered yet, or it is the automatic entry [banner] still offers to undo.
+ */
+fun enteredUnnoticed(sightings: Collection<Sighting>, photo: String, banner: Long?): Sighting? {
+    val entry = sightings.filter { photo in it.photos }
+    return entry.firstOrNull().takeIf { entry.none { it.id == banner } }
+}
+
+/** A tap this soon after the screen changed was aimed at what stood there before. */
+fun isDoubleTap(changed: Long, now: Long) = now - changed < 500

@@ -3,26 +3,32 @@
 Ein „Pokédex“ für freilebende Tiere als native Android-App. Wer ein Tier draußen sieht, markiert es als gesehen.
 Oberfläche und Texte sind deutsch. Private Nutzung (APK für den Nutzer und Freunde), kein Play Store.
 
-Mockups (verbindlich für Aussehen und Ablauf): https://claude.ai/artifact/2NTFcCKegduMuozsFzc9Mj
+Mockups (verbindlich für Aussehen und Ablauf): https://claude.ai/artifact/2NTFcCKegduMuozsFzc9Mj (Seite „Version 2“ gilt)
 
-## Funktionen (Version 1)
+Leitlinie: Die App bleibt einfach. Im Zweifel weniger Knöpfe, weniger Einstellungen, weniger Code.
 
-- **Liste:** 3 Spalten, nach Tiergruppe gegliedert (Säugetiere, Vögel, Reptilien, Amphibien), feste Nummer pro Tier, Zähler „x von y gesehen“ gesamt und je Gruppe. Reihenfolge je Gruppe: erst in Deutschland beobachtete Arten nach dortiger Häufigkeit, dann der Rest nach weltweiter Häufigkeit.
-- **Suche und Filter:** Name (deutsch und wissenschaftlich), Alle/Gesehen/Offen, Tiergruppe, Kontinent.
+## Funktionen (Version 2)
+
+- **Liste:** 3 Spalten, nach Tiergruppe gegliedert (Säugetiere, Vögel, Reptilien, Amphibien), feste fünfstellige Nummer pro Tier („Nr. 00005“), Zähler „x von y gesehen“ für die Region und je Gruppe. Reihenfolge nach Nummer: erst in Deutschland beobachtete Arten nach dortiger Häufigkeit, dann der Rest nach weltweiter Häufigkeit.
+- **Region:** Land, Kontinent oder ganze Welt, wählbar in der Liste oben und in den Einstellungen, Standard Deutschland. Sie bestimmt, welche Tiere erscheinen und zählen. „Gesehen“ zeigt immer alle gesehenen Tiere, auch von anderswo.
+- **Suche und Filter:** Name (deutsch und wissenschaftlich), Alle/Gesehen/Offen, Tiergruppe. Kein Kontinent-Filter, das macht die Region.
 - **Nicht gesehen:** graues Bild und Name sichtbar. Farbbild, Karte und Fakten sind gesperrt.
-- **Als gesehen markieren:** speichert Datum, Uhrzeit und aktuellen Standort. Ohne Standortfreigabe oder GPS wird trotzdem gespeichert, nur ohne Ort.
-- **Gesehen:** Farbfoto mit Urhebernennung, „Deine Sichtung“ (Datum, Uhrzeit, Ort), Weltkarte, Fakten.
-- **Weltkarte:** Verbreitung orange, eigener Fundort als blauer Punkt, Legende darunter.
-- **Sichtung ändern:** Knopf „Ändern“ bei „Deine Sichtung“ (noch nicht im Mockup). Datum und Uhrzeit wählen, Ort per Ortsname oder Tippen auf die Weltkarte.
-- **Rückgängig:** „Doch nicht gesehen“ fragt nach, bevor die Sichtung gelöscht wird.
-- Eine Sichtung pro Tier.
+- **Tier fotografieren:** öffnet die Kamera-App des Handys. Danach bestimmt die App das Tier auf dem Gerät:
+  - sicher (ab 0,8): sofort als Sichtung mit Foto eintragen, Hinweis „Erkannt und eingetragen“ mit „Rückgängig“ (führt zur Auswahl, das Foto bleibt erhalten)
+  - unsicher: bester Vorschlag plus zwei weitere, ein Tipp trägt ein, oder „Keins davon, selbst suchen“ (Suche über alle Arten, das Foto wird dem gewählten Tier angehängt)
+  - nichts Passendes (z. B. Insekt, Pflanze): „Leider nicht erkannt“
+- **Sichtungen:** beliebig viele pro Tier, jede mit Datum, Uhrzeit, Ort und beliebig vielen Fotos. „Als gesehen markieren“ und „Wieder gesehen“ speichern Zeit und Standort sofort, ohne Standort eben ohne Ort. Alles nachträglich änderbar, Fotos per Kamera oder Galerie ergänzbar. Löschen fragt nach; ohne letzte Sichtung ist das Tier wieder ungesehen.
+- **Weltkarte:** Verbreitung orange, alle eigenen Fundorte als blaue Punkte, Legende darunter.
+- **Eigene Fotos:** jedes in der App aufgenommene Foto liegt im Galerie-Album „Faunadex“, dazu eine verkleinerte Kopie in der App. Löschen in der App lässt die Galerie unberührt.
+- **Artbilder nur im WLAN laden:** Schalter, Standard an. Im WLAN lädt die App die Listenbilder der Region vor. Texte und Karten (wenige KB) laden immer.
+- **Cloud-Backup:** nur Sichtungen (Datum, Zeit, Ort), nur Ende-zu-Ende-verschlüsselt. Eigene Fotos passen nicht hinein (Android-Grenze 25 MB pro App).
 
-Nicht in Version 1: Fische, Insekten, Spinnen, eigene Fotos, automatische Erkennung, Konten, mehrere Sichtungen pro Tier.
+Nicht vorgesehen: Fische, Insekten, Spinnen, Konten, Online-Erkennung.
 
 ## Technik
 
 - Kotlin mit Jetpack Compose und Material 3, jeweils neueste stabile Versionen (Kotlin, Android Gradle Plugin, Compose BOM, compileSdk/targetSdk). Keine Alpha- oder Beta-Versionen, keine XML-Layouts. Versionen stehen in `gradle/libs.versions.toml`.
-- Ein Modul `app`, Paket `de.faunadex`, minSdk 26. Bilder über Coil. Sonst nur Android-Bordmittel (SQLite, `HttpURLConnection`, `org.json`, `LocationManager`, `Geocoder`). Keine Google Play Services, kein Room, kein DI-Framework.
+- Ein Modul `app`, Paket `de.faunadex`, minSdk 26. Bilder über Coil. Sonst nur Android-Bordmittel (SQLite, `HttpURLConnection`, `org.json`, `LocationManager`, `Geocoder`, Kamera-Intent, Photo Picker, `MediaStore`) und ONNX Runtime für die Erkennung. Kein CameraX, kein WorkManager, keine Google Play Services, kein Room, kein DI-Framework.
 - **Offline:** Liste, Suche, Filter und Markieren gehen immer. Bilder, Karten und Texte laden online und bleiben danach auf dem Gerät gespeichert. Ohne Netz erscheint ein Platzhalter, nie ein Absturz.
 
 ### Artendaten: `app/src/main/assets/species.db`
@@ -40,11 +46,23 @@ CREATE TABLE species (
   photo_url TEXT,           -- iNaturalist "medium"; NULL, wenn Foto nicht frei lizenziert
   photo_credit TEXT         -- Urheber und Lizenz, muss beim Foto angezeigt werden
 );
+CREATE TABLE region (       -- in welcher Region wurde welche Art wie oft beobachtet
+  region TEXT NOT NULL,     -- Land: ISO-Code groß (DE). Kontinent klein: eu as af na sa au an. Alles: world
+  species_id INTEGER NOT NULL,
+  count INTEGER NOT NULL,   -- wildlebende, sicher bestimmte Beobachtungen, mindestens 1
+  PRIMARY KEY (region, species_id)
+) WITHOUT ROWID;
 ```
 
 ### Sichtungen: eigene Datenbank
 
-Sichtungen liegen getrennt von `species.db` (Schlüssel: `species.id`), damit neue Artendaten sie nie überschreiben. Sie sind das Einzige, was der Nutzer nicht wiederherstellen kann.
+Sichtungen liegen getrennt von `species.db` (Schlüssel: `species.id`), damit neue Artendaten sie nie überschreiben. Sie sind das Einzige, was der Nutzer nicht wiederherstellen kann. Jede Schemaänderung braucht eine Migration, die vorhandene Sichtungen erhält, und einen Test dafür.
+
+### Erkennung: `Recognizer.kt`
+
+BioCLIP (ViT-B/16, MIT-Lizenz), nur der Bild-Teil, Gewichte als 8 Bit gespeichert, gerechnet wird in Gleitkomma (rund 90 MB; reine 8-Bit-Rechnung liefert je nach Gerät andere Ergebnisse). Läuft komplett auf dem Gerät. `tools/build_recognition.py` erzeugt Modell und Text-Vektoren aller Arten. Bewertung: Mittel aus ganzem Bild und mittigem 60-%-Ausschnitt, Ähnlichkeit x 100, plus 0,6 x ln(Beobachtungen in der Region), dann Softmax über die Arten der Region und Ausschlussbegriffe (Insekt, Pflanze, Person ...). Gemessen mit 600 Fotos aus Deutschland: 74 % erster Vorschlag richtig, 87 % unter den ersten drei, ab 0,8 werden 66 % automatisch eingetragen, davon 91 % richtig. Mit Region „Ganze Welt“ sind es 58 % und 75 %.
+
+ONNX Runtime bringt eine Microsoft-Telemetrie mit, die sich über einen ContentProvider selbst startet. Das Manifest entfernt ihn. Beim Aktualisieren der Bibliothek prüfen, dass das so bleibt.
 
 ### Quellen zur Laufzeit
 
@@ -55,7 +73,7 @@ Sichtungen liegen getrennt von `species.db` (Schlüssel: `species.id`), damit ne
 ## Regeln
 
 - Fotos ohne freie Lizenz (`license_code` leer) nie verwenden. „Nicht kommerziell“ ist nur erlaubt, solange die App privat bleibt.
-- Der Standort bleibt auf dem Gerät. Einzige Ausnahme: der Android-`Geocoder` für den Ortsnamen.
+- Standort und eigene Fotos bleiben auf dem Gerät. Ausnahmen: der Android-`Geocoder` für den Ortsnamen und die Sichtungen im verschlüsselten Cloud-Backup.
 - So wenig Code wie möglich, keine Funktionen auf Vorrat. Nicht triviale Logik bekommt einen kleinen Test.
 - Nicht committen oder pushen, außer der Nutzer sagt es.
 
@@ -65,4 +83,4 @@ Sichtungen liegen getrennt von `species.db` (Schlüssel: `species.id`), damit ne
 .\gradlew.bat test assembleDebug
 ```
 
-SDK: `%LOCALAPPDATA%\Android\Sdk`. Emulator: `Pixel_2_API_30`. APK: `app/build/outputs/apk/debug/app-debug.apk`.
+SDK: `%LOCALAPPDATA%\Android\Sdk`. Emulator: `Pixel_2_API_30`. APK: `app/build/outputs/apk/debug/app-debug.apk`, nur für Handys (arm64). Für den Emulator mit `-Pabi=x86` bauen, das überschreibt dieselbe Datei.

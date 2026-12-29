@@ -21,7 +21,7 @@ def get(cache, name, url):
     for attempt in range(6):
         time.sleep(1.1)  # stay below 60 requests per minute
         try:
-            request = urllib.request.Request(API + url, headers={"User-Agent": "species-dex-builder/0.1"})
+            request = urllib.request.Request(url if url.startswith("https:") else API + url, headers={"User-Agent": "species-dex-builder/0.1"})
             with urllib.request.urlopen(request, timeout=90) as response:
                 data = json.loads(response.read().decode("utf-8"))
             break
@@ -54,6 +54,65 @@ def query(cache, grp, region, max_pages=None):
     # guards against a paging cap or repeating pages; ties may shift a few between pages
     assert max_pages or len(found) >= 0.98 * data["total_results"], "pages repeat: %s %s" % (grp, region)
     return found
+
+
+# ISO 3166 list comes from GBIF; where iNaturalist calls the country differently, the name to look for
+ISO = "https://api.gbif.org/v1/enumeration/country"
+ALIASES = {
+    "AX": "Åland", "BO": "Bolivia", "BN": "Brunei", "CV": "Cape Verde", "CC": "Cocos Islands",
+    "CD": "Democratic Republic of the Congo", "CG": "Republic of Congo", "FK": "Falkland Islands",
+    "GM": "The Gambia", "VA": "Vatican City", "IR": "Iran", "KP": "North Korea", "KR": "South Korea",
+    "LA": "Laos", "FM": "Federated States of Micronesia", "MD": "Moldova",
+    "MP": "Commonwealth of the Northern Mariana Islands", "PS": "Palestine", "PN": "Pitcairn Islands",
+    "RU": "Russia", "SH": "Saint Helena", "MF": "Saint Martin", "SX": "Sint Maarten", "SY": "Syria",
+    "TW": "Taiwan", "TZ": "Tanzania", "TL": "East Timor", "GB": "United Kingdom", "US": "United States",
+    "VE": "Venezuela", "VN": "Vietnam", "VG": "British Virgin Islands", "VI": "United States Virgin Islands",
+}
+
+
+def norm(name):
+    name = unicodedata.normalize("NFKD", name.replace("&", " and ").replace("St.", "Saint"))
+    return "".join(c for c in name.lower() if c.isalnum())
+
+
+def places(cache):
+    """{ISO code: iNaturalist place id}; only a country-level place with exactly the searched name counts."""
+    found = {}
+    for country in get(cache, "iso", ISO):
+        code, name = country["iso2"], ALIASES.get(country["iso2"], country["title"])
+        url = "places/autocomplete?" + urllib.parse.urlencode({"q": name, "per_page": 30})
+        results = get(cache, "place_%s_%s" % (code, norm(name)), url)["results"]
+        ids = [p["id"] for p in results if p.get("admin_level") == 0 and norm(p["name"]) == norm(name)]
+        if code == "DE":
+            assert ids == [REGIONS["de"]["place_id"]], ids
+        if len(ids) == 1:
+            found[code] = ids[0]
+        else:
+            print("no place for", code, name, ids,
+                  [(p["id"], p["name"]) for p in results if p.get("admin_level") == 0], flush=True)
+    assert len(set(found.values())) == len(found), "one place matched two countries"
+    return found
+
+
+def country_counts(cache):
+    """{ISO code: {taxon id: observations}} for every country with data; Germany comes from the main queries."""
+    counts = {}
+    for code, place in places(cache).items():
+        if code != "DE":
+            params = {"quality_grade": "research", "captive": "false", "per_page": 500, "place_id": place,
+                      "taxon_id": ",".join(map(str, GROUPS.values()))}
+            found, page = {}, 1
+            while True:
+                data = get(cache, "country_%s_p%d" % (code, page),
+                           "observations/species_counts?" + urllib.parse.urlencode({**params, "page": page}))
+                found.update((r["taxon"]["id"], r["count"]) for r in data["results"])
+                if not data["results"] or page * 500 >= data["total_results"]:
+                    break
+                page += 1
+            assert len(found) >= 0.98 * data["total_results"], "pages repeat: " + code
+            counts[code] = found
+            print("country", code, len(found), flush=True)
+    return counts
 
 
 def credit(photo):
@@ -98,12 +157,15 @@ def add_missing_photos(cache, rows):
 
 
 def collect(cache, max_pages=None):
-    rows = []
+    rows, counts = [], {}  # counts: {region: {taxon id: observations}}
     for grp in GROUPS:
         world = query(cache, grp, None, max_pages)
         regions = {region: query(cache, grp, region, max_pages) for region in REGIONS}
         species = [r for r in world.values() if r["taxon"]["rank"] == "species"]
         assert max_pages or len(species) >= MINIMUM[grp], "too few species in %s: %d" % (grp, len(species))
+        for region, found in [("world", world), *regions.items()]:
+            counts.setdefault("DE" if region == "de" else region, {}).update(
+                (i, r["count"]) for i, r in found.items())
         german = regions.pop("de")
         species.sort(key=lambda r: (0, -german[r["taxon"]["id"]]["count"], r["taxon"]["id"])
                      if r["taxon"]["id"] in german else (1, -r["count"], r["taxon"]["id"]))
@@ -116,10 +178,13 @@ def collect(cache, max_pages=None):
             rows.append((t["id"], len(rows) + 1, t["name"], name[0].upper() + name[1:], grp,
                          " ".join(c for c, ids in regions.items() if t["id"] in ids),
                          photo["medium_url"] if by else None, by))
-    return add_missing_photos(cache, rows)
+    counts.update(country_counts(cache))
+    ids = {row[0] for row in rows}
+    table = sorted((region, i, n) for region, found in counts.items() for i, n in found.items() if i in ids and n > 0)
+    return add_missing_photos(cache, rows), table
 
 
-def write(path, rows):
+def write(path, rows, regions):
     if os.path.exists(path):
         os.remove(path)
     db = sqlite3.connect(path)
@@ -134,6 +199,13 @@ def write(path, rows):
   photo_credit TEXT
 )""")
     db.executemany("INSERT INTO species VALUES (?,?,?,?,?,?,?,?)", rows)
+    db.execute("""CREATE TABLE region (
+  region TEXT NOT NULL,
+  species_id INTEGER NOT NULL,
+  count INTEGER NOT NULL,
+  PRIMARY KEY (region, species_id)
+) WITHOUT ROWID""")
+    db.executemany("INSERT INTO region VALUES (?,?,?)", regions)
     db.commit()
     db.execute("VACUUM")
     db.close()
@@ -160,6 +232,15 @@ def check(path):
     unclean = [n for n, in db.execute("SELECT name FROM species") if n != clean(n)]
     assert not unclean, unclean
     assert "an" in one("SELECT continents FROM species WHERE sci='Aptenodytes forsteri'")[0].split()
+    have = {r for r, in db.execute("SELECT DISTINCT region FROM region")}
+    assert have >= {"DE", "ES", "AT", "KE", "world", "eu", "as", "af", "na", "sa", "au", "an"}, have
+    assert one("SELECT COUNT(*) FROM region WHERE species_id NOT IN (SELECT id FROM species) OR count < 1") == (0,)
+    de = one("SELECT COUNT(*) FROM region WHERE region='DE'")[0]
+    assert 700 <= de <= 900, de
+    where = lambda sci: {r for r, in db.execute(
+        "SELECT region FROM region JOIN species ON id = species_id WHERE sci = ?", (sci,))}
+    assert {"DE", "ES", "eu", "world"} <= where("Vulpes vulpes")
+    assert "KE" in where("Loxodonta africana") and "DE" not in where("Loxodonta africana")
     db.close()
 
 
@@ -170,7 +251,7 @@ if __name__ == "__main__":
     if cache:
         os.makedirs(cache, exist_ok=True)
     tmp = os.path.join(HERE, "species.db.tmp")  # outside assets, so a failed run ships nothing
-    write(tmp, collect(cache))
+    write(tmp, *collect(cache))
     check(tmp)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     os.replace(tmp, OUT)

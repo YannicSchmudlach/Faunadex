@@ -32,7 +32,7 @@ private fun points(grid: List<String>): List<Offset> = grid.drop(FIRST_ROW).take
 fun WorldMap(
     description: String,
     range: List<String>? = null,
-    pin: Pair<Double, Double>? = null,
+    pins: List<Pair<Double, Double>> = emptyList(),
     onTap: ((lat: Double, lon: Double) -> Unit)? = null,
 ) {
     val context = LocalContext.current
@@ -51,7 +51,7 @@ fun WorldMap(
         scale(size.width / MAP_WIDTH, Offset.Zero) {
             drawPoints(ground, PointMode.Points, LandColor, 3.2f, StrokeCap.Round)
             drawPoints(area, PointMode.Points, Orange, 3.8f, StrokeCap.Round)
-            if (pin != null) {
+            pins.forEach { pin ->
                 val (x, y) = toMap(pin.first, pin.second)
                 drawCircle(Color.White, 6f, Offset(x, y))
                 drawCircle(Blue, 4f, Offset(x, y))
