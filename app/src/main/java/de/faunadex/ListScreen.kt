@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
@@ -95,7 +96,7 @@ fun ListScreen(model: Model, actions: Actions) {
             ) {
                 if (compact) item("head", span = { GridItemSpan(maxLineSpan) }) { header() }
                 if (cells == null) return@LazyVerticalGrid
-                animals(cells, seen, model.filter.status == Status.SEEN, model::openSpecies)
+                animals(cells, seen, model.filter.status == Status.SEEN, model.rarity, model::openSpecies)
                 if (cells.isEmpty()) item("empty", span = { GridItemSpan(maxLineSpan) }) {
                     Text(
                         "Kein Tier passt zu diesen Filtern.", Modifier.fillMaxWidth().padding(vertical = 40.dp),
@@ -115,7 +116,9 @@ fun ListScreen(model: Model, actions: Actions) {
 }
 
 /** Group headers and tiles; [onlyCount] shows the number of tiles instead of "seen / total". */
-fun LazyGridScope.animals(cells: List<Cell>, seen: Set<Int>, onlyCount: Boolean, open: (Int) -> Unit) {
+fun LazyGridScope.animals(
+    cells: List<Cell>, seen: Set<Int>, onlyCount: Boolean, rarity: Map<Int, Rarity> = emptyMap(), open: (Int) -> Unit,
+) {
     items(
         cells,
         key = { if (it is Cell.Animal) it.species.id else (it as Cell.Header).grp },
@@ -131,7 +134,7 @@ fun LazyGridScope.animals(cells: List<Cell>, seen: Set<Int>, onlyCount: Boolean,
                     color = Muted, style = heading(18),
                 )
             }
-            is Cell.Animal -> Tile(cell.species, cell.species.id in seen) { open(cell.species.id) }
+            is Cell.Animal -> Tile(cell.species, cell.species.id in seen, rarity[cell.species.id], if (rarity.isEmpty()) 2 else 3) { open(cell.species.id) }
         }
     }
 }
@@ -168,7 +171,7 @@ private fun Header(model: Model, seen: Int, total: Int, openFilter: () -> Unit) 
         }
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SearchField("Tier suchen", filter.query, { model.update(model.filter.copy(query = it)) }, Modifier.weight(1f))
-            val active = filter.groups.size
+            val active = filter.groups.size + if (model.rarity.isEmpty()) 0 else filter.rarities.size
             Button(
                 { focus.clearFocus(); openFilter() }, Modifier.fillMaxHeight().heightIn(min = 48.dp), shape = RoundedCornerShape(12.dp),
                 contentPadding = PaddingValues(horizontal = 16.dp),
@@ -268,7 +271,7 @@ fun Photo(url: String?, seen: Boolean, modifier: Modifier, description: String? 
 }
 
 @Composable
-private fun Tile(species: Species, seen: Boolean, onClick: () -> Unit) {
+private fun Tile(species: Species, seen: Boolean, rarity: Rarity?, lines: Int, onClick: () -> Unit) {
     val state = if (seen) "gesehen" else "noch nicht gesehen"
     Column(
         Modifier.heightIn(min = 142.dp).clip(RoundedCornerShape(14.dp))
@@ -287,16 +290,24 @@ private fun Tile(species: Species, seen: Boolean, onClick: () -> Unit) {
             smallPhoto(species.photoUrl), seen,
             Modifier.align(Alignment.CenterHorizontally).padding(top = 2.dp, bottom = 6.dp).size(68.dp).clip(RoundedCornerShape(14.dp)),
         )
-        Text(
-            // without the zero width space, hyphenation splits long compounds mid-word instead of at the hyphen
-            species.name.replace("-", "-\u200B"),
-            Modifier.semantics { contentDescription = "${species.name}, $state" },
-            color = if (seen) Ink else Muted, minLines = 2,
-            style = TextStyle(
-                fontFamily = Body, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp,
-                hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph, localeList = LocaleList("de"),
-            ),
-        )
+        Column(Modifier.heightIn(min = with(LocalDensity.current) { (16 * lines).sp.toDp() })) {
+            Text(
+                // without the zero width space, hyphenation splits long compounds mid-word instead of at the hyphen
+                species.name.replace("-", "-\u200B"),
+                Modifier.semantics { contentDescription = "${species.name}, $state" },
+                color = if (seen) Ink else Muted,
+                style = TextStyle(
+                    fontFamily = Body, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp,
+                    hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph, localeList = LocaleList("de"),
+                ),
+            )
+            if (rarity != null) {
+                Text(
+                    rarity.label, color = if (seen && rarity.isRare) Ink else Muted, fontSize = 13.sp, lineHeight = 16.sp,
+                    fontWeight = if (rarity.isRare) FontWeight.SemiBold else FontWeight.Normal,
+                )
+            }
+        }
     }
 }
 
@@ -314,18 +325,21 @@ private fun FilterSheet(model: Model, close: () -> Unit) {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Filter", Modifier.weight(1f), style = heading(30, FontWeight.Bold))
-                TextButton({ model.update(filter.copy(groups = emptySet())) }) {
+                TextButton({ model.update(filter.copy(groups = emptySet(), rarities = emptySet())) }) {
                     Text("Zurücksetzen", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, textDecoration = TextDecoration.Underline)
                 }
             }
             Chips("Tiergruppe", GROUPS, filter.groups) { model.update(filter.copy(groups = it)) }
+            if (model.rarity.isNotEmpty()) {
+                Chips("Seltenheit", Rarity.entries.associateWith { it.label }, filter.rarities) { model.update(filter.copy(rarities = it)) }
+            }
             BigButton("${count(model.hits)} ${if (model.hits == 1) "Tier" else "Tiere"} anzeigen", close, Modifier.fillMaxWidth(), height = 54)
         }
     }
 }
 
 @Composable
-private fun Chips(title: String, options: Map<String, String>, chosen: Set<String>, change: (Set<String>) -> Unit) {
+private fun <T> Chips(title: String, options: Map<T, String>, chosen: Set<T>, change: (Set<T>) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

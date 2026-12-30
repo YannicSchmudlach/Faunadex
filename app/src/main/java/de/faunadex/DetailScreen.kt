@@ -38,6 +38,7 @@ val timeFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm 'Uhr'", L
 fun DetailScreen(model: Model, species: Species, actions: Actions) {
     val sightings = newestFirst(model.sightings.values, species.id)
     val seen = sightings.isNotEmpty()
+    val rarity = model.rarity[species.id]
     var retry by remember { mutableIntStateOf(0) }
 
     // Names every new position; also retries when a sighting from an offline moment is opened again.
@@ -70,6 +71,27 @@ fun DetailScreen(model: Model, species: Species, actions: Actions) {
                     Text("${number(species.nr)} · ${GROUPS[species.grp]}", color = Muted, style = heading(18))
                     Text(species.name, style = heading(36, FontWeight.Bold))
                     Text(species.sci, color = Muted, fontSize = 16.sp, fontStyle = FontStyle.Italic)
+                    FlowRow(
+                        Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (rarity != null) {
+                            Text(
+                                rarity.label,
+                                Modifier.background(if (rarity.isRare) Yellow else Locked, RoundedCornerShape(15.dp))
+                                    .padding(horizontal = 11.dp, vertical = 4.dp),
+                                fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                        // the count explains the word: an animal can be common and still hardly ever be reported
+                        val here = model.counts[species.id]
+                        val reports = here ?: species.worldCount
+                        Text(
+                            "${count(reports)} ${if (reports == 1) "Meldung" else "Meldungen"} · " +
+                                regionName(if (here == null) "world" else model.region),
+                            color = Muted, fontSize = 15.sp,
+                        )
+                    }
                 }
                 if (!seen) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -112,7 +134,9 @@ fun DetailScreen(model: Model, species: Species, actions: Actions) {
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Glyph(R.drawable.ic_check, 26, Yellow)
-                Text("Erkannt und eingetragen", Modifier.weight(1f), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                Text(
+                    if (rarity?.isRare == true) "Seltener Fund eingetragen!" else "Erkannt und eingetragen", Modifier.weight(1f), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
+                )
                 TextButton(model::undo, Modifier.heightIn(min = 48.dp)) {
                     Text("Rückgängig", color = Yellow, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                 }

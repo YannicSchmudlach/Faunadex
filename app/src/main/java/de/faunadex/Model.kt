@@ -78,6 +78,9 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
         private set
     var counts by mutableStateOf<Map<Int, Int>>(emptyMap())
         private set
+    /** Rarity in the chosen region; empty for the whole world, where "häufig" would say nothing. */
+    var rarity by mutableStateOf<Map<Int, Rarity>>(emptyMap())
+        private set
     var cells by mutableStateOf<List<Cell>?>(null)
         private set
     var hits by mutableStateOf(0)
@@ -100,6 +103,7 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
             saved["q"] ?: "",
             Status.entries[saved["status"] ?: 0],
             saved.get<Array<String>>("groups")?.toSet() ?: emptySet(),
+            saved.get<Array<String>>("rarities")?.map(Rarity::valueOf)?.toSet() ?: emptySet(),
         ),
     )
         private set
@@ -152,8 +156,8 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
             ready.join()
             val all = species!!.values.toList()
             var shown: Pair<Filter, String>? = null
-            snapshotFlow { Triple(filter, seen(), counts to region) }.collectLatest { (f, seen, inRegion) ->
-                val (ids, name) = inRegion
+            snapshotFlow { Triple(filter, seen(), Triple(counts, rarity, region)) }.collectLatest { (f, seen, inRegion) ->
+                val (ids, rarity, name) = inRegion
                 val (list, count) = withContext(Dispatchers.Default) {
                     val totals = HashMap<String, Int>()
                     val known = HashMap<String, Int>()
@@ -163,7 +167,7 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
                             if (it.id in seen) known.merge(it.grp, 1, Int::plus)
                         }
                     }
-                    val matches = filterSpecies(all, f, seen, ids.keys)
+                    val matches = filterSpecies(all, f, seen, ids.keys, rarity)
                     val grouped = matches.groupBy { it.grp }
                     GROUPS.keys.flatMap { g ->
                         grouped[g]?.let { listOf(Cell.Header(g, totals[g] ?: 0, known[g] ?: 0)) + it.map(Cell::Animal) }.orEmpty()
@@ -181,11 +185,20 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
     private suspend fun load() {
         val all = withContext(Dispatchers.IO) { loadSpecies(app) }
         regions = withContext(Dispatchers.IO) { loadRegions(app) }
-        if (region !in regions) region = if ("DE" in regions) "DE" else "world"
-        counts = withContext(Dispatchers.IO) { loadCounts(app, region) }
+        useRegion(if (region in regions) region else if ("DE" in regions) "DE" else "world")
         nextId = withContext(disk) { db.nextId() }
         sightings = storedSightings()
         species = all.associateBy { it.id }
+    }
+
+    private suspend fun useRegion(code: String) {
+        val (loaded, rated) = withContext(Dispatchers.IO) {
+            val loaded = loadCounts(app, code)
+            loaded to if (code == "world") emptyMap() else rarities(loaded)
+        }
+        region = code
+        counts = loaded
+        rarity = rated
     }
 
     private suspend fun storedSightings(): Map<Long, Sighting> {
@@ -203,16 +216,13 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
         saved["q"] = f.query
         saved["status"] = f.status.ordinal
         saved["groups"] = f.groups.toTypedArray()
+        saved["rarities"] = f.rarities.map { it.name }.toTypedArray()
     }
 
     fun chooseRegion(code: String) {
         prefs.edit().putString("region", code).apply()
         show(emptyList())
-        viewModelScope.launch {
-            val loaded = withContext(Dispatchers.IO) { loadCounts(app, code) }
-            region = code
-            counts = loaded
-        }
+        viewModelScope.launch { useRegion(code) }
     }
 
     fun setWifiOnlySwitch(on: Boolean) {

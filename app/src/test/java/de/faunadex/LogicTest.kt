@@ -37,6 +37,25 @@ class LogicTest {
     }
 
     @Test
+    fun rarityByFifths() {
+        // ten species: two common, two occasional, two rare, the rest very rare; equal counts share the better one
+        val r = rarities(listOf(900, 800, 70, 60, 50, 5, 5, 2, 1, 1).withIndex().associate { (i, n) -> i to n })
+        assertEquals("0011222333", (0..9).joinToString("") { "${r.getValue(it).ordinal}" })
+        assertEquals("a cat is never rare", Rarity.COMMON, rarities(mapOf(1 to 9, 2 to 8, 3 to 7, 118552 to 1)).getValue(118552))
+        assertEquals(emptyMap<Int, Rarity>(), rarities(emptyMap()))
+    }
+
+    @Test
+    fun rarityFilter() {
+        val rarity = mapOf(1 to Rarity.COMMON, 3 to Rarity.RARE)
+        fun ids(f: Filter, rarity: Map<Int, Rarity>) = filterSpecies(all, f, setOf(2), setOf(1, 3), rarity).map { it.id }
+        val rare = Filter(rarities = setOf(Rarity.RARE, Rarity.VERY_RARE))
+        assertEquals(listOf(3), ids(rare, rarity))
+        assertEquals("seen elsewhere has no rarity here", emptyList<Int>(), ids(rare.copy(status = Status.SEEN), rarity))
+        assertEquals("whole world: no rarity, no filter", listOf(1, 3), ids(rare, emptyMap()))
+    }
+
+    @Test
     fun tileReduction() {
         val counts = IntArray(COLS * ROWS)
         val pixels = IntArray(512 * 512)

@@ -3,7 +3,7 @@
 Ein „Pokédex“ für freilebende Tiere als native Android-App. Wer ein Tier draußen sieht, markiert es als gesehen.
 Oberfläche und Texte sind deutsch. Private Nutzung (APK für den Nutzer und Freunde), kein Play Store.
 
-Mockups (verbindlich für Aussehen und Ablauf): https://claude.ai/artifact/2NTFcCKegduMuozsFzc9Mj (Seite „Version 2“ gilt)
+Mockups (verbindlich für Aussehen und Ablauf): https://claude.ai/artifact/2NTFcCKegduMuozsFzc9Mj (Seite „Version 2“ gilt, dazu Seite „Seltenheit“, Bild 2 bis 6, aber ohne Sterne)
 
 Leitlinie: Die App bleibt einfach. Im Zweifel weniger Knöpfe, weniger Einstellungen, weniger Code.
 
@@ -11,10 +11,11 @@ Leitlinie: Die App bleibt einfach. Im Zweifel weniger Knöpfe, weniger Einstellu
 
 - **Liste:** 3 Spalten, nach Tiergruppe gegliedert (Säugetiere, Vögel, Reptilien, Amphibien), feste fünfstellige Nummer pro Tier („Nr. 00005“), Zähler „x von y gesehen“ für die Region und je Gruppe. Reihenfolge nach Nummer: erst in Deutschland beobachtete Arten nach dortiger Häufigkeit, dann der Rest nach weltweiter Häufigkeit.
 - **Region:** Land, Kontinent oder ganze Welt, wählbar in der Liste oben und in den Einstellungen, Standard Deutschland. Sie bestimmt, welche Tiere erscheinen und zählen. „Gesehen“ zeigt immer alle gesehenen Tiere, auch von anderswo.
-- **Suche und Filter:** Name (deutsch und wissenschaftlich), Alle/Gesehen/Offen, Tiergruppe. Kein Kontinent-Filter, das macht die Region.
-- **Nicht gesehen:** graues Bild und Name sichtbar. Farbbild, Karte und Fakten sind gesperrt.
+- **Suche und Filter:** Name (deutsch und wissenschaftlich), Alle/Gesehen/Offen, Tiergruppe, Seltenheit. Kein Kontinent-Filter, das macht die Region.
+- **Seltenheit:** Wort unter jedem Tiernamen und auf der Tierseite, dort mit Zahl der Meldungen. Die Arten der Region werden nach Meldungen sortiert: erstes Fünftel „Häufig“, zweites „Gelegentlich“, drittes „Selten“, Rest „Sehr selten“. Haustiere und Hausmaus gelten immer als häufig (`EVERYDAY` in `Logic.kt`), weil sie kaum jemand meldet. Bei „Ganze Welt“ und bei Tieren von außerhalb der Region gibt es keine Stufe, nur die weltweite Zahl.
+- **Nicht gesehen:** graues Bild, Name und Seltenheit sichtbar. Farbbild, Karte und Fakten sind gesperrt.
 - **Tier fotografieren:** öffnet die Kamera-App des Handys. Danach bestimmt die App das Tier auf dem Gerät:
-  - sicher (ab 0,8): sofort als Sichtung mit Foto eintragen, Hinweis „Erkannt und eingetragen“ mit „Rückgängig“ (führt zur Auswahl, das Foto bleibt erhalten)
+  - sicher (ab 0,8): sofort als Sichtung mit Foto eintragen, Hinweis „Erkannt und eingetragen“ (bei „Selten“ und „Sehr selten“: „Seltener Fund eingetragen!“) mit „Rückgängig“ (führt zur Auswahl, das Foto bleibt erhalten)
   - unsicher: bester Vorschlag plus zwei weitere, ein Tipp trägt ein, oder „Keins davon, selbst suchen“ (Suche über alle Arten, das Foto wird dem gewählten Tier angehängt)
   - nichts Passendes (z. B. Insekt, Pflanze): „Leider nicht erkannt“
 - **Sichtungen:** beliebig viele pro Tier, jede mit Datum, Uhrzeit, Ort und beliebig vielen Fotos. „Als gesehen markieren“ und „Wieder gesehen“ speichern Zeit und Standort sofort, ohne Standort eben ohne Ort. Alles nachträglich änderbar, Fotos per Kamera oder Galerie ergänzbar. Löschen fragt nach; ohne letzte Sichtung ist das Tier wieder ungesehen.

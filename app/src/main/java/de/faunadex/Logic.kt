@@ -18,7 +18,7 @@ val CONTINENTS = linkedMapOf(
 
 data class Species(
     val id: Int, val nr: Int, val sci: String, val name: String, val grp: String,
-    val continents: List<String>, val photoUrl: String?, val photoCredit: String?,
+    val continents: List<String>, val photoUrl: String?, val photoCredit: String?, val worldCount: Int = 0,
 ) {
     val searchKey = searchText("$name $sci")
 }
@@ -27,18 +27,43 @@ fun searchText(s: String) = Normalizer.normalize(s, Normalizer.Form.NFC).replace
 
 enum class Status(val label: String) { ALL("Alle"), SEEN("Gesehen"), OPEN("Offen") }
 
+enum class Rarity(val label: String) {
+    COMMON("Häufig"), OCCASIONAL("Gelegentlich"), RARE("Selten"), VERY_RARE("Sehr selten");
+
+    val isRare get() = this >= RARE
+}
+
+/** Everyday animals hardly anyone reports: house mouse, dog, cow, cat, sheep, goat, horse (species ids). */
+private val EVERYDAY = setOf(44705, 47144, 74113, 118552, 121578, 123070, 209233)
+
+/** How rare each species of a region is: the most reported fifth is common, and so on; equal counts, equal rarity. */
+fun rarities(counts: Map<Int, Int>): Map<Int, Rarity> {
+    val rank = HashMap<Int, Int>()
+    counts.values.sortedDescending().forEachIndexed { i, n -> rank.putIfAbsent(n, i) }
+    return counts.mapValues { (id, n) ->
+        if (id in EVERYDAY) Rarity.COMMON else Rarity.entries[minOf(rank.getValue(n) * 5 / counts.size, 3)]
+    }
+}
+
 data class Filter(
     val query: String = "",
     val status: Status = Status.ALL,
     val groups: Set<String> = emptySet(),
+    val rarities: Set<Rarity> = emptySet(),
 )
 
-/** [region] = the species of the chosen region; "Gesehen" shows every seen animal, also from elsewhere. */
-fun filterSpecies(all: List<Species>, f: Filter, seen: Set<Int>, region: Set<Int>): List<Species> {
+/**
+ * [region] = the species of the chosen region; "Gesehen" shows every seen animal, also from elsewhere.
+ * [rarity] is empty for the whole world, where the rarity filter does not apply.
+ */
+fun filterSpecies(
+    all: List<Species>, f: Filter, seen: Set<Int>, region: Set<Int>, rarity: Map<Int, Rarity> = emptyMap(),
+): List<Species> {
     val q = searchText(f.query.trim())
     return all.filter { s ->
         (if (f.status == Status.SEEN) s.id in seen else s.id in region && (f.status == Status.ALL || s.id !in seen)) &&
             (f.groups.isEmpty() || s.grp in f.groups) &&
+            (f.rarities.isEmpty() || rarity.isEmpty() || rarity[s.id] in f.rarities) &&
             (q.isEmpty() || q in s.searchKey)
     }
 }
