@@ -36,7 +36,7 @@ Foto und Gesang erkennt das Handy selbst, auch ohne Internet. Ist sich die App s
 
 Du brauchst ein Handy mit Android 8 oder neuer und 64-Bit-ARM-Prozessor. Das haben fast alle aktuellen Geräte.
 
-1. Kopiere die APK (rund 230 MB) aufs Handy und öffne sie.
+1. Kopiere die APK (rund 240 MB) aufs Handy und öffne sie.
 2. Erlaube die Installation aus dieser Quelle, wenn Android danach fragt.
 
 Die App fragt nach dem Standort, um den Ort einer Sichtung zu speichern, und nach dem Mikrofon, wenn du einen Vogel aufnimmst. Ohne Standort bleibt der Ort leer.

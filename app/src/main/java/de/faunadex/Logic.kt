@@ -1,5 +1,6 @@
 package de.faunadex
 
+import java.text.Collator
 import java.text.Normalizer
 import java.time.Instant
 import java.time.LocalDateTime
@@ -252,4 +253,4 @@ fun countryBadges(sightings: Collection<Sighting>): List<Badge> =
             code, regionName(code), "Zählt jede Tierart, die du in diesem Land gesehen hast.", listOf(1, 10, 50),
             there.firstTimes { it.speciesId },
         )
-    }.sortedWith(compareByDescending<Badge> { it.times.size }.thenBy { it.name })
+    }.sortedWith(compareByDescending<Badge> { it.times.size }.thenBy(Collator.getInstance(Locale.GERMANY)) { it.name })

@@ -28,9 +28,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import java.time.format.DateTimeFormatter
@@ -101,7 +104,10 @@ private fun BadgeCell(badge: Badge, state: String, part: Float, open: () -> Unit
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
         Patch(badge, badge.level, 112)
-        Text(badge.name, Modifier.padding(top = 3.dp), style = heading(19), textAlign = TextAlign.Center)
+        Text(
+            badge.name, Modifier.padding(top = 3.dp), textAlign = TextAlign.Center,
+            style = heading(19).copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph, localeList = LocaleList("de")),
+        )
         Bar(part, Modifier.size(84.dp, 6.dp), Green)
         Text(state, color = MutedDark, fontSize = 14.sp, lineHeight = 17.sp)
     }
@@ -115,7 +121,7 @@ private fun Bar(part: Float, modifier: Modifier, color: Color) {
     }
 }
 
-/** The badge's picture at [level]; a country's name is written onto the patch here. */
+/** The badge's picture at [level]; a country's gets its border, fabric and stars laid over it and its name written on. */
 @Composable
 private fun Patch(badge: Badge, level: Int, size: Int, modifier: Modifier = Modifier, filter: ColorFilter? = null) {
     if (badge.id.first().isLowerCase()) return Patch("${badge.id}-$level", size, modifier, filter)
@@ -123,12 +129,13 @@ private fun Patch(badge: Badge, level: Int, size: Int, modifier: Modifier = Modi
     val own = remember(badge.id) { "${badge.id}-1.webp" in assets.list("badges").orEmpty() }
     Box(modifier, Alignment.TopCenter) {
         Patch("${if (own) badge.id else "XX"}-$level", size, filter = filter)
+        Patch("rand-$level", size, filter = filter)
         // dp, not sp: the lettering belongs to the picture
         val largest = with(LocalDensity.current) { (size * 0.12f).dp.toSp() }
         Box(Modifier.padding(top = (size * 0.68f).dp).size((size * 0.74f).dp, (size * 0.135f).dp), Alignment.Center) {
             Text(
-                badge.name.uppercase(Locale.GERMAN), color = if (level == 3) Ink else Color(0xFFF5EFD9), maxLines = 1,
-                style = heading(1, FontWeight.Bold).copy(lineHeight = largest),
+                badge.name.uppercase(Locale.GERMAN), color = if (level == 3) Ink else Color(0xFFF5EFD9), maxLines = 2,
+                style = heading(1, FontWeight.Bold).copy(lineHeight = 1.em), textAlign = TextAlign.Center,
                 autoSize = TextAutoSize.StepBased(2.sp, largest, 0.25.sp),
             )
         }

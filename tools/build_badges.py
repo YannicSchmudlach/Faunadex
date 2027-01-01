@@ -2,7 +2,7 @@
 
 Needs Edge or Chrome (renders the SVGs headless), otherwise only the standard library: python build_badges.py
 <animal theme>-<0 to 3>.webp, 0 = nothing reached yet; <country code>-<1 to 3>.webp; XX = any other country.
-The app writes the country's name on the patch itself. A new country: one line in COUNTRIES and a landmark.
+The app lays rand-<level>.webp over a country's picture and writes its name on it. Countries: badge_countries*.py.
 """
 import base64
 import json
@@ -13,11 +13,19 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+import badge_countries
+import badge_countries_1
+import badge_countries_2
+
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT.parent / "app/src/main/assets/badges"
 FONT = ROOT.parent / "app/src/main/res/font/barlow_condensed_bold.ttf"
 SIZE = 560  # shown at up to 190 dp
 ANIMALS = json.loads((ROOT / "badge_animals.json").read_text(encoding="utf-8"))  # SVG on a 100 x 100 field
+COUNTRIES = {}  # code -> (animal, three colours of the flag or None, its sight)
+for part in (badge_countries, badge_countries_1, badge_countries_2):
+    ANIMALS.update({name: svg for name, (svg, _) in part.ANIMALS.items()})
+    COUNTRIES.update(part.COUNTRIES)
 INK = "#14211B"
 S = 'fill="none" stroke-linecap="round" stroke-linejoin="round"'
 
@@ -27,23 +35,6 @@ THEMES = [
     ("reptil", "REPTILIEN", 27, "eidechse"), ("amphib", "AMPHIBIEN", 27, "laubfrosch"),
     ("selten", "SELTENE FUNDE", 17.5, "luchs"), ("wasser", "AM WASSER", 21, "eisvogel"),
     ("nacht", "BEI NACHT", 24, "uhu"), ("ohren", "GUTE OHREN", 21, "stieglitz"), ("jahr", "GANZES JAHR", 22, "eich"),
-]
-# code, animal, colours of the country
-COUNTRIES = [
-    ("DE", "reh", ("#14211B", "#D2242A", "#FFC61A")),
-    ("AT", "sala", ("#D2242A", "#FFFFFF", "#D2242A")),
-    ("NL", "ente", ("#B3202C", "#FFFFFF", "#23489A")),
-    ("IT", "wolf", ("#23905A", "#FFFFFF", "#D2242A")),
-    ("DK", "seehund", ("#C8202F", "#FFFFFF", "#C8202F")),
-    ("ES", "luchs", ("#C8202F", "#FFC61A", "#C8202F")),
-    ("GR", "schildi", ("#1F6CC0", "#FFFFFF", "#1F6CC0")),
-    ("CH", "gaemse", ("#D2242A", "#FFFFFF", "#D2242A")),
-    ("FR", "flamingo", ("#2A4BA0", "#FFFFFF", "#D2242A")),
-    ("GB", "rotk", ("#23489A", "#FFFFFF", "#C8202F")),
-    ("NO", "papagei", ("#C8202F", "#FFFFFF", "#23489A")),
-    ("SE", "elch", ("#1F6CC0", "#FFC61A", "#1F6CC0")),
-    ("KE", "elefant", ("#14211B", "#C8202F", "#23804A")),
-    ("XX", "pfote", None),
 ]
 # per level (morning, evening, night): sky, sun, hills, front hills, band, lettering
 SCENES = [
@@ -88,29 +79,6 @@ def waves(colour, dy):
         f'<path d="M{100 - r * .72:.1f} {100 - r * .69:.1f} A{r} {r} 0 0 0 {100 - r * .72:.1f} {100 + r * .69:.1f} '
         f'M{100 + r * .72:.1f} {100 - r * .69:.1f} A{r} {r} 0 0 1 {100 + r * .72:.1f} {100 + r * .69:.1f}" '
         f'{S} stroke="{colour}" stroke-width="5.5"/>' for r in (48, 60)) + "</g>"
-
-
-def landmark(k, a, b):
-    """A country's sight on a 100 x 100 field, standing on y = 100; a = wall, b = shade and roof."""
-    R=lambda x,y,w,h,c=a: f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{c}"></rect>'
-    P=lambda d,c=a: f'<path d="{d}" fill="{c}"></path>'
-    L=lambda d,w,c=b: f'<path d="{d}" stroke="{c}" stroke-width="{w}" {S}></path>'
-    return {
-    'DE':lambda:R(4,94,92,6,b)+''.join(R(x,52,8,42) for x in (8,24,40,54,70,84))+R(4,42,92,11,b)+R(12,32,76,10)+P('M36 32 V25 H64 V32Z',b)+L('M42 24 Q46 15 50 24 Q54 15 58 24 M50 20 V10',3.4),
-    'AT':lambda:P('M0 100 L30 30 L46 58 L64 18 L100 100Z',b)+P('M30 30 L21 51 L29 47 L34 53 L39 46Z M64 18 L54 43 L62 38 L68 46 L75 42Z','#FFFFFF')+R(18,76,22,24)+P('M14 78 L29 64 L44 78Z','#8A4A2C')+R(40,58,11,42)+P('M38 60 L45.500 34 L53 60Z','#8A4A2C')+L('M45.500 34 V26 M42 29 H49',2.2,'#8A4A2C'),
-    'CH':lambda:P('M0 100 L26 66 L40 44 Q46 14 56 10 Q60 30 74 54 L100 100Z',b)+P('M40 44 Q46 14 56 10 Q60 30 70 48 L62 44 L57 54 L50 42 L44 52Z','#FFFFFF')+R(8,80,34,20)+P('M2 82 L25 62 L48 82Z','#8A4A2C')+R(21,86,8,14,'#8A4A2C'),
-    'FR':lambda:P('M48 4 H52 V16 L56 46 L62 70 L76 100 H62 Q58 84 50 84 Q42 84 38 100 H24 L38 70 L44 46 L48 16Z',b)+R(38,44,24,5)+R(31,68,38,5),
-    'IT':lambda:f'<g transform="rotate(7 46 100)">'+R(30,14,32,86)+''.join(R(27,y,38,3.5,b) for y in (26,40,54,68,82))+''.join(P(f'M{x} {y+12} V{y+6} Q{x+2.5} {y+2} {x+5} {y+6} V{y+12}Z',b) for y in (28,42,56,70,84) for x in (33,43.5,54))+R(34,6,24,9,b)+'</g>',
-    'ES':lambda:''.join(P(f'M{x} 100 V{y+30} Q{x+1} {y+8} {x+7} {y} Q{x+13} {y+8} {x+14} {y+30} V100Z',c) for x,y,c in ((16,30,b),(66,30,b),(32,12,a),(50,12,a)))+''.join(circle(x,y,3.4,'#E0A313') for x,y in ((23,29),(39,11),(57,11),(73,29)))+''.join(R(x,y,3,9,b) for x in (37.5,55.5) for y in (34,50))+R(10,72,76,28)+P('M40 100 V88 Q48 76 56 88 V100Z',b)+P('M18 100 V90 Q23 82 28 90 V100Z M68 100 V90 Q73 82 78 90 V100Z',b),
-    'GR':lambda:R(2,94,96,6,b)+R(7,89,86,5)+''.join(R(x,54,8,35)+R(x+5.5,54,2.5,35,b) for x in (11,27,43,59,75))+R(7,46,86,8,b)+P('M4 46 L50 24 L96 46Z')+P('M26 42 L50 30 L74 42Z',b),
-    'NL':lambda:P('M36 100 L42 46 H60 L66 100Z')+P('M40 46 Q51 28 62 46Z','#8A4A2C')+R(46,82,10,18,b)+R(30,72,42,4,b)+f'<g transform="rotate(24 51 44)">'+L('M51 4 V84 M11 44 H91',3.2)+P('M53 6 H63 V34 H53Z M61 46 H89 V56 H61Z M49 82 H39 V54 H49Z M41 42 H13 V32 H41Z','#FFF8E6')+L('M53 6 H63 V34 H53 M61 46 H89 V56 H61 M49 82 H39 V54 H49 M41 42 H13 V32 H41',1.6)+'</g>'+circle(51,44,4,b),
-    'DK':lambda:P('M34 100 L39 34 H61 L66 100Z','#FFF8E6')+P('M38 48 L62 48 L63.300 64 H36.700Z M35.500 80 H64.500 L66 100 H34Z','#B8392B')+R(34,30,32,5,b)+R(41,16,18,14,'#FFD45C')+P('M37 17 L50 5 L63 17Z',b)+P('M0 100 Q20 86 50 93 Q80 86 100 100Z',b),
-    'NO':lambda:P('M0 100 V34 L14 18 L40 62 L52 100Z',b)+P('M100 100 V22 L86 8 L62 54 L46 100Z',a)+P('M14 18 L6 27 L10 32 L16 28 L22 32Z M86 8 L76 27 L84 24 L90 31 L97 20Z','#FFFFFF')+P('M30 100 Q50 84 70 100Z','#FFFFFF'),
-    'SE':lambda:R(14,56,62,44,'#A6332B')+P('M6 60 L45 28 L84 60Z',b)+R(58,26,9,18,b)+''.join(R(x,68,13,14,'#FFF8E6')+L(f'M{x+6.5} 68 V82 M{x} 75 H{x+13}',1.5) for x in (20,56))+R(38,70,13,30,'#FFF8E6')+L('M14 56 V100 M76 56 V100',3.5,'#FFF8E6'),
-    'GB':lambda:R(36,30,28,70)+R(33,26,34,5,b)+R(33,54,34,4,b)+P('M36 26 L50 0 L64 26Z',b)+circle(50,42,9.5,'#FFF8E6')+L('M50 42 V36 M50 42 L54 44',2,'#14211B')+''.join(R(x,62,4,34,b) for x in (40,48,56))+R(0,78,36,22)+''.join(P(f'M{x} 78 L{x+4} 68 L{x+8} 78Z',b) for x in (0,14,27))+''.join(R(x,84,5,10,b) for x in (5,15,25)),
-    'KE':lambda:L('M48 100 Q50 78 46 62 M48 74 L28 50 M48 70 L70 48',5.5)+P('M2 50 Q12 32 40 32 Q48 24 66 28 Q96 30 98 46 Q70 54 50 48 Q26 56 2 50Z','#6E8F3C')+P('M20 38 Q40 20 72 32 Q60 40 20 38Z','#87A94E'),
-    'XX':lambda:circle(50,58,38,'#CDE7EE')+P('M22 34 Q36 20 50 26 Q54 36 42 42 Q44 54 34 56 Q20 50 22 34Z M56 42 Q74 30 84 48 Q86 66 74 80 Q64 76 66 62 Q54 58 56 42Z M36 70 Q48 64 50 76 Q46 90 40 92 Q32 82 36 70Z','#6FA36B')+f'<circle cx="50" cy="58" r="38" fill="none" stroke="{b}" stroke-width="4"></circle>',
-    }[k]()
 
 
 def sewn(shape, level, inside):
@@ -162,7 +130,8 @@ def theme(key, name, font, creature, level):
             + stars(level, 164 if shape == SHIELD else 166, 19, 9, "#FFC61A", BORDER[level - 1][0] if level < 3 else INK))
 
 
-def country(code, creature, colours, level):
+def country(creature, colours, sight, level):
+    """Without fabric, border and stars: they are the same for all countries and lie on top, see [trim]."""
     sky, sun, hills, front, band, _ = SCENES[level - 1]
     wall, dark = (("#F3E6C4", "#55756A"), ("#F0CE95", "#8A4A3A"), ("#B9C3DA", "#4D5F8C"))[level - 1]
     o = f'<rect width="200" height="200" fill="{sky}"/>'
@@ -170,12 +139,16 @@ def country(code, creature, colours, level):
     if level == 3:
         o += circle(130, 45, 12.5, sky) + "".join(spark(x, y, r, sun) for x, y, r in ((34, 58, 5), (100, 36, 4), (160, 58, 5), (112, 62, 4)))
     o += f'<path d="M0 112 Q50 92 100 108 Q150 90 200 112 V200 H0Z" fill="{hills}"/>'
-    o += f'<g transform="translate(22 35) scale(.9)">{landmark(code, wall, dark)}</g>'
+    o += f'<g transform="translate(22 35) scale(.9)">{sight.replace("WALL", wall).replace("SHADE", dark)}</g>'
     o += f'<path d="M0 124 Q60 112 110 121 Q160 112 200 122 V200 H0Z" fill="{front}"/>' + animal(creature, 100, 55, 74)
     o += f'<rect y="{135 if colours else 131}" width="200" height="70" fill="{band}"/>'
     o += "".join(f'<rect x="{i * 200 / 3:.2f}" y="128" width="66.8" height="7" fill="{c}"/>' for i, c in enumerate(colours or ()))
+    return f'<clipPath id="c"><path d="{COUNTRY}"/></clipPath><g clip-path="url(#c)">{o}</g>'
+
+
+def trim(level):
     line = BORDER[level - 1][0] if level < 3 else INK
-    return sewn(COUNTRY, level, o) + stars(level, 172, 18, 8, "#FFC61A" if level < 3 else "#FFF8E6", line)
+    return sewn(COUNTRY, level, "") + stars(level, 172, 18, 8, "#FFC61A" if level < 3 else "#FFF8E6", line)
 
 
 def browser():
@@ -190,7 +163,8 @@ def browser():
 
 def main():
     pictures = {f"{t[0]}-{level}": theme(*t, level) for t in THEMES for level in range(4)}
-    pictures.update({f"{c[0]}-{level}": country(*c, level) for c in COUNTRIES for level in (1, 2, 3)})
+    pictures.update({f"{code}-{level}": country(*c, level) for code, c in COUNTRIES.items() for level in (1, 2, 3)})
+    pictures.update({f"rand-{level}": trim(level) for level in (1, 2, 3)})
     font = f"<style>@font-face{{font-family:B;src:url(data:font/ttf;base64,{base64.b64encode(FONT.read_bytes()).decode()})}}</style>"
     svgs = {k: f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="{SIZE}" height="{SIZE}">{font if "<text" in v else ""}{v}</svg>'
             for k, v in pictures.items()}
@@ -203,7 +177,7 @@ for (const [name, svg] of Object.entries(svgs)) {{
   await new Promise((done) => setTimeout(done, svg.includes('<text') ? 60 : 0)); // the embedded font
   const canvas = Object.assign(document.createElement('canvas'), {{ width: {SIZE}, height: {SIZE} }});
   canvas.getContext('2d').drawImage(image, 0, 0);
-  out[name] = canvas.toDataURL('image/webp', 0.9).split(',')[1];
+  out[name] = canvas.toDataURL('image/webp', /^[A-Z]/.test(name) ? 0.75 : 0.9).split(',')[1];
 }}
 document.body.textContent = '@@' + JSON.stringify(out) + '@@';
 </script>"""

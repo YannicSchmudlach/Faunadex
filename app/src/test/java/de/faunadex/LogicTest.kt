@@ -6,6 +6,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.assertFalse
 import org.junit.Test
 import java.io.File
+import java.sql.DriverManager
 import java.time.LocalDateTime
 import java.util.TimeZone
 
@@ -205,6 +206,8 @@ class LogicTest {
             listOf(seen(1, 1, "AT"), seen(2, 1, "AT"), seen(3, 1, "DE"), seen(4, 2, "DE"), seen(5, 3, ""), seen(6, 3, null)),
         )
         assertEquals(listOf("Deutschland" to 2, "Österreich" to 1), badges.map { it.name to it.times.size })
+        val sameSize = countryBadges(listOf(seen(1, 1, "CY"), seen(2, 1, "EG"), seen(3, 1, "AL")))
+        assertEquals(listOf("Ägypten", "Albanien", "Zypern"), sameSize.map { it.name })
         val all = countryBadges((1..50).map { seen(it.toLong(), it, "GB") }).single()
         assertEquals("Großbritannien", all.name)
         assertEquals(3, all.level)
@@ -215,7 +218,13 @@ class LogicTest {
     fun everyBadgeHasItsPictures() {
         val names = File("src/main/assets/badges").list()!!.toSet()
         val themes = animalBadges(emptyList(), emptyMap(), emptyMap())
-        val needed = themes.flatMap { b -> (0..b.goals.size).map { "${b.id}-$it.webp" } } + (1..3).map { "XX-$it.webp" }
+        val countries = DriverManager.getConnection("jdbc:sqlite:src/main/assets/species.db").use { db ->
+            val found = db.createStatement().executeQuery("SELECT DISTINCT region FROM region WHERE region = upper(region)")
+            buildList { while (found.next()) add(found.getString(1)) }
+        }
+        assertTrue(countries.size > 200)
+        val needed = themes.flatMap { b -> (0..b.goals.size).map { "${b.id}-$it.webp" } } +
+            (countries + "XX" + "rand").flatMap { c -> (1..3).map { "$c-$it.webp" } }
         assertEquals(emptySet<String>(), needed.toSet() - names)
     }
 }

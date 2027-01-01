@@ -80,7 +80,7 @@ Sichtungen liegen getrennt von `species.db` (Schlüssel: `species.id`), damit ne
 
 ### Abzeichen-Bilder: `app/src/main/assets/badges`
 
-`tools/build_badges.py` zeichnet sie (braucht Edge oder Chrome), die Tiere stehen in `tools/badge_animals.json`. 13 Länder haben ein eigenes Motiv, alle anderen nutzen `XX`. Den Ländernamen schreibt die App auf den Aufnäher.
+`tools/build_badges.py` zeichnet sie (braucht Edge oder Chrome). Jedes Land aus `species.db` hat ein eigenes Motiv: ein Wahrzeichen und ein Tier, das dort gemeldet wurde, in `tools/badge_countries*.py`. Unbekannte Codes nutzen `XX`. Stoff, Rand und Sterne (`rand-1` bis `rand-3`) legt die App über das Länderbild und schreibt den Namen darauf, das spart rund 10 MB. Kommt durch `build_species.py` ein Land dazu, schlägt `LogicTest` fehl, bis es ein Motiv hat.
 
 ### Erkennung von Fotos: `Recognizer.kt`
 
