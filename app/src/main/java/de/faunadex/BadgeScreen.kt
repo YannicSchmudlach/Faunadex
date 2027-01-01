@@ -82,9 +82,7 @@ fun BadgeScreen(model: Model) {
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             items(if (abroad) countries else animals, key = { it.id }) { badge ->
-                val had = badge.times.size
-                if (abroad) BadgeCell(badge, badge.amount(had), had.toFloat() / countries[0].times.size) { opened = badge.id }
-                else BadgeCell(badge, badge.next?.let { "${count(had)} von $it" } ?: "Alles erreicht", badge.progress()) { opened = badge.id }
+                BadgeCell(badge) { opened = badge.id }
             }
         }
     }
@@ -94,7 +92,7 @@ fun BadgeScreen(model: Model) {
 private fun Badge.progress() = next?.let { times.size.toFloat() / it } ?: 1f
 
 @Composable
-private fun BadgeCell(badge: Badge, state: String, part: Float, open: () -> Unit) {
+private fun BadgeCell(badge: Badge, open: () -> Unit) {
     Column(
         Modifier.clip(RoundedCornerShape(14.dp)).clickable(onClick = open).clearAndSetSemantics {
             contentDescription = "${badge.name}, ${badge.amount(badge.times.size)}, Stufe ${badge.level} von ${badge.goals.size}"
@@ -108,8 +106,8 @@ private fun BadgeCell(badge: Badge, state: String, part: Float, open: () -> Unit
             badge.name, Modifier.padding(top = 3.dp), textAlign = TextAlign.Center,
             style = heading(19).copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph, localeList = LocaleList("de")),
         )
-        Bar(part, Modifier.size(84.dp, 6.dp), Green)
-        Text(state, color = MutedDark, fontSize = 14.sp, lineHeight = 17.sp)
+        Bar(badge.progress(), Modifier.size(84.dp, 6.dp), Green)
+        Text(badge.next?.let { "${count(badge.times.size)} von $it" } ?: "Alles erreicht", color = MutedDark, fontSize = 14.sp, lineHeight = 17.sp)
     }
 }
 
@@ -125,6 +123,7 @@ private fun Bar(part: Float, modifier: Modifier, color: Color) {
 @Composable
 private fun Patch(badge: Badge, level: Int, size: Int, modifier: Modifier = Modifier, filter: ColorFilter? = null) {
     if (badge.id.first().isLowerCase()) return Patch("${badge.id}-$level", size, modifier, filter)
+    if (level == 0) return Patch(badge, 1, size, modifier.alpha(0.4f), grey) // not reached yet, as in the details
     val assets = LocalContext.current.assets
     val own = remember(badge.id) { "${badge.id}-1.webp" in assets.list("badges").orEmpty() }
     Box(modifier, Alignment.TopCenter) {

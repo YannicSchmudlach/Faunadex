@@ -35,7 +35,7 @@ Steckbrief und Karte öffnen sich, sobald du das Tier gesehen hast. Eigene Texte
 
 - 🌍 **Deine Region:** Die Liste zeigt die Tiere aus deinem Land, einem Kontinent oder der ganzen Welt. In Deutschland sind das 1.005 Arten.
 - ⭐ **Seltenheit:** Ein farbiges Schild zeigt, wie oft ein Tier in deiner Region gemeldet wird: häufig, gelegentlich, selten oder sehr selten.
-- 🏅 **Abzeichen:** Sammle Aufnäher in drei Stufen, zum Beispiel für Vögel, seltene Funde oder Tiere bei Nacht. Jedes Land, in dem du Tiere gesehen hast, bekommt einen eigenen.
+- 🏅 **Abzeichen:** Sammle Aufnäher in drei Stufen, für 10, 50 und 100 verschiedene Tiere, zum Beispiel für Vögel, seltene Funde oder Tiere bei Nacht. Jedes Land, in dem du Tiere gesehen hast, hat einen eigenen.
 - 📶 **Wenig Datenverbrauch:** Tierbilder laden auf Wunsch nur im WLAN und sind danach auch offline da.
 
 ## Installieren

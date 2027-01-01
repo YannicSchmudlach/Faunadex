@@ -269,6 +269,9 @@ class Badge(
 private fun <T : Any> Collection<Sighting>.firstTimes(what: (Sighting) -> T?): List<Long> =
     mapNotNull { s -> what(s)?.let { it to s.time } }.groupBy({ it.first }, { it.second }).values.map { it.min() }.sorted()
 
+/** So many different animals for the three levels. */
+private val GOALS = listOf(10, 50, 100)
+
 /** [rarity] = country code -> rarities there: a find is rare where it was made, so one without a country never is. */
 fun animalBadges(
     sightings: Collection<Sighting>, species: Map<Int, Species>, rarity: Map<String, Map<Int, Rarity>>,
@@ -276,25 +279,25 @@ fun animalBadges(
     fun kinds(counts: (Sighting) -> Boolean) = sightings.firstTimes { s -> s.speciesId.takeIf { counts(s) } }
     fun group(grp: String) = kinds { species[it.speciesId]?.grp == grp }
     return listOf(
-        Badge("voegel", "Vögel", "Jede Vogelart zählt einmal.", listOf(10, 50, 150), group("v")),
-        Badge("saeuger", "Säugetiere", "Jede Säugetierart zählt einmal.", listOf(5, 15, 40), group("s")),
-        Badge("reptil", "Reptilien", "Jede Reptilienart zählt einmal.", listOf(2, 5, 12), group("r")),
-        Badge("amphib", "Amphibien", "Jede Amphibienart zählt einmal.", listOf(2, 6, 12), group("a")),
-        Badge("meer", "Meerestiere", "Zählt Quallen, Krebse, Muscheln und andere Meerestiere.", listOf(3, 15, 40), group("m")),
+        Badge("voegel", "Vögel", "Jede Vogelart zählt einmal.", GOALS, group("v")),
+        Badge("saeuger", "Säugetiere", "Jede Säugetierart zählt einmal.", GOALS, group("s")),
+        Badge("reptil", "Reptilien", "Jede Reptilienart zählt einmal.", GOALS, group("r")),
+        Badge("amphib", "Amphibien", "Jede Amphibienart zählt einmal.", GOALS, group("a")),
+        Badge("meer", "Meerestiere", "Zählt Quallen, Krebse, Muscheln und andere Meerestiere.", GOALS, group("m")),
         Badge(
-            "selten", "Seltene Funde", "Zählt Arten, die selten oder sehr selten sind.", listOf(1, 10, 30),
+            "selten", "Seltene Funde", "Zählt Arten, die selten oder sehr selten sind.", GOALS,
             kinds { rarity[it.country]?.get(it.speciesId)?.isRare == true },
         ),
         Badge(
-            "wasser", "Am Wasser", "Zählt Arten, die am Wasser leben.", listOf(5, 25, 60),
+            "wasser", "Am Wasser", "Zählt Arten, die am Wasser leben.", GOALS,
             kinds { "ow" in species[it.speciesId]?.traits.orEmpty() },
         ),
         Badge(
-            "nacht", "Bei Nacht", "Zählt Arten, die du zwischen 22 und 5 Uhr gesehen hast.", listOf(1, 10, 30),
+            "nacht", "Bei Nacht", "Zählt Arten, die du zwischen 22 und 5 Uhr gesehen hast.", GOALS,
             kinds { wallTime(it.time).hour.let { h -> h >= 22 || h < 5 } },
         ),
         Badge(
-            "ohren", "Gute Ohren", "Zählt Vögel, die du am Gesang erkannt hast.", listOf(5, 25, 75),
+            "ohren", "Gute Ohren", "Zählt Vögel, die du am Gesang erkannt hast.", GOALS,
             kinds { it.heard }, "Stimme", "Stimmen",
         ),
         Badge(
@@ -308,7 +311,7 @@ fun animalBadges(
 fun countryBadges(sightings: Collection<Sighting>): List<Badge> =
     sightings.filter { !it.country.isNullOrEmpty() }.groupBy { it.country!! }.map { (code, there) ->
         Badge(
-            code, regionName(code), "Zählt jede Tierart, die du in diesem Land gesehen hast.", listOf(1, 10, 50),
+            code, regionName(code), "Zählt jede Tierart, die du in diesem Land gesehen hast.", GOALS,
             there.firstTimes { it.speciesId },
         )
     }.sortedWith(compareByDescending<Badge> { it.times.size }.thenBy(Collator.getInstance(Locale.GERMANY)) { it.name })

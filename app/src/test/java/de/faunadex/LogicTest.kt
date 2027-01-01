@@ -197,7 +197,7 @@ class LogicTest {
         assertEquals(listOf(at(1, 21, month = 6)), badges.getValue("wasser").times)
         assertEquals(1, badges.getValue("ohren").times.size)
         assertEquals(2, badges.getValue("jahr").times.size)
-        assertEquals("one rare find is enough for level 1", 1 to 10, badges.getValue("selten").let { it.level to it.next })
+        assertEquals("two rare finds are not enough for level 1", 0 to 10, badges.getValue("selten").let { it.level to it.next })
         assertEquals(0 to 10, badges.getValue("voegel").let { it.level to it.next })
     }
 
@@ -210,7 +210,9 @@ class LogicTest {
         assertEquals(listOf("Deutschland" to 2, "Österreich" to 1), badges.map { it.name to it.times.size })
         val sameSize = countryBadges(listOf(seen(1, 1, "CY"), seen(2, 1, "EG"), seen(3, 1, "AL")))
         assertEquals(listOf("Ägypten", "Albanien", "Zypern"), sameSize.map { it.name })
-        val all = countryBadges((1..50).map { seen(it.toLong(), it, "GB") }).single()
+        fun level(n: Int) = countryBadges((1..n).map { seen(it.toLong(), it, "GB") }).single().level
+        assertEquals(listOf(0, 1, 1, 2, 2, 3), listOf(9, 10, 49, 50, 99, 100).map(::level))
+        val all = countryBadges((1..100).map { seen(it.toLong(), it, "GB") }).single()
         assertEquals("Großbritannien", all.name)
         assertEquals(3, all.level)
         assertNull(all.next)
