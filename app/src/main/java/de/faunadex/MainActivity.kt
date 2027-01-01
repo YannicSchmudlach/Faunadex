@@ -177,6 +177,7 @@ class MainActivity : ComponentActivity(), Actions {
                         selected != null -> key(selected.id) { DetailScreen(model, selected, this) }
                         looked != null -> LookScreen(model, looked, this)
                         screen == "find" -> FindScreen(model)
+                        screen == "badges" -> BadgeScreen(model)
                         screen == "settings" -> SettingsScreen(model)
                         screen == "region" -> RegionScreen(model)
                         screen == "sources" -> SourcesScreen(model)

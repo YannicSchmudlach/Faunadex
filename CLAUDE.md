@@ -3,7 +3,7 @@
 Ein „Pokédex“ für freilebende Tiere als native Android-App. Wer ein Tier draußen sieht, markiert es als gesehen.
 Oberfläche und Texte sind deutsch. Private Nutzung (APK für den Nutzer und Freunde), kein Play Store.
 
-Mockups (verbindlich für Aussehen und Ablauf): https://claude.ai/artifact/2NTFcCKegduMuozsFzc9Mj (Seite „Version 2“ gilt, dazu Seite „Seltenheit“, Bild 2 bis 6, aber ohne Sterne, für die Farben Seite „Seltenheit in Farbe“ und für die Bildsuche Seite „Tier am Bild erkennen“, Variante C, mit dem Filter von Seite „Filter je Tiergruppe“, und für die Vogelstimmen Seite „Vogel am Gesang erkennen“, Variante A)
+Mockups (verbindlich für Aussehen und Ablauf): https://claude.ai/artifact/2NTFcCKegduMuozsFzc9Mj (Seite „Version 2“ gilt, dazu Seite „Seltenheit“, Bild 2 bis 6, aber ohne Sterne, für die Farben Seite „Seltenheit in Farbe“ und für die Bildsuche Seite „Tier am Bild erkennen“, Variante C, mit dem Filter von Seite „Filter je Tiergruppe“, und für die Vogelstimmen Seite „Vogel am Gesang erkennen“, Variante A, und für die Abzeichen Seite „Abzeichen-Seite“, aber ohne das Feld „Nächstes Land“)
 
 Leitlinie: Die App bleibt einfach. Im Zweifel weniger Knöpfe, weniger Einstellungen, weniger Code.
 
@@ -22,6 +22,9 @@ Leitlinie: Die App bleibt einfach. Im Zweifel weniger Knöpfe, weniger Einstellu
 - **Am Bild suchen:** dritter Knopf in der Liste, für Tiere ohne Foto. Große Farbbilder der Region, auch von ungesehenen Tieren, häufige zuerst. Name und Filter gelten zusammen. Ein Tipp zeigt das Tier groß („War es dieses Tier?“), „Ja“ trägt die Sichtung ein, „Nein, weiter suchen“ führt an dieselbe Stelle zurück. Die Liste selbst bleibt grau.
 - **Filter bei „Am Bild suchen“:** gezeichnete Kacheln. Eine Tiergruppe, dazu Farbe, „Wo war es?“ und je Gruppe eigene Merkmale (`FEATURES` in `FindFilter.kt`): Größe, Schnabel, Beine, Gefieder / Ohren, Schwanz, Fell, Besonderes / Körper, Länge, Muster, Haut. Gewählte Farben müssen alle passen, bei jedem anderen Merkmal reicht eins. Keine Seltenheit (die kennt man nicht) und bei Amphibien kein Muster (zu unzuverlässig). Merkmale gibt es nur für die Arten Deutschlands, in anderen Regionen filtert nur die Tiergruppe. Beim Öffnen der Bildsuche ist der Filter leer.
 - **Sichtungen:** beliebig viele pro Tier, jede mit Datum, Uhrzeit, Ort und beliebig vielen Fotos. „Als gesehen markieren“ und „Wieder gesehen“ speichern Zeit und Standort sofort, ohne Standort eben ohne Ort. Alles nachträglich änderbar, Fotos per Kamera oder Galerie ergänzbar. Löschen fragt nach; ohne letzte Sichtung ist das Tier wieder ungesehen.
+- **Abzeichen:** Wappen neben dem Zahnrad, Seite mit „Tiere“ und „Länder“ als Aufnäher, je drei Stufen. Ein Tipp zeigt alle Stufen mit dem Datum, an dem sie erreicht wurden. Alles wird aus den Sichtungen berechnet und nirgends gespeichert, Löschen nimmt ein Abzeichen also wieder weg. Regeln und Schwellen stehen in `animalBadges` und `countryBadges` in `Logic.kt`.
+  - „Seltene Funde“ richtet sich nach der Seltenheit im Land der Sichtung, nicht nach der gewählten Region. „Am Wasser“ kennt nur die Arten Deutschlands (Merkmal `ow`).
+  - Länder erscheinen ab der ersten Art, die meisten Arten zuerst. Eine Sichtung ohne Ort zählt für kein Land.
 - **Weltkarte:** Verbreitung orange, alle eigenen Fundorte als blaue Punkte, Legende darunter.
 - **Eigene Fotos:** jedes in der App aufgenommene Foto liegt im Galerie-Album „Faunadex“, dazu eine verkleinerte Kopie in der App. Löschen in der App lässt die Galerie unberührt.
 - **Artbilder nur im WLAN laden:** Schalter, Standard an. Im WLAN lädt die App die Listenbilder der Region vor. Texte und Karten (wenige KB) laden immer.
@@ -73,6 +76,12 @@ Gemessen an 90 neuen Fotos: auffälligste Farbe 96 % richtig, zwei Farben 89 %, 
 
 Sichtungen liegen getrennt von `species.db` (Schlüssel: `species.id`), damit neue Artendaten sie nie überschreiben. Sie sind das Einzige, was der Nutzer nicht wiederherstellen kann. Jede Schemaänderung braucht eine Migration, die vorhandene Sichtungen erhält, und einen Test dafür. Die Tabelle `photo` enthält auch Tonaufnahmen, erkennbar an der Endung `.wav`.
 
+`country` ist der ISO-Code des Landes, `""` für keins (auf See), `NULL` für noch nicht ermittelt. Er kommt zusammen mit dem Ortsnamen vom `Geocoder`, beim Öffnen der Abzeichen auch für ältere Sichtungen.
+
+### Abzeichen-Bilder: `app/src/main/assets/badges`
+
+`tools/build_badges.py` zeichnet sie (braucht Edge oder Chrome), die Tiere stehen in `tools/badge_animals.json`. 13 Länder haben ein eigenes Motiv, alle anderen nutzen `XX`. Den Ländernamen schreibt die App auf den Aufnäher.
+
 ### Erkennung von Fotos: `Recognizer.kt`
 
 BioCLIP (ViT-B/16, MIT-Lizenz), nur der Bild-Teil, Gewichte als 8 Bit gespeichert, gerechnet wird in Gleitkomma (rund 90 MB; reine 8-Bit-Rechnung liefert je nach Gerät andere Ergebnisse). Läuft komplett auf dem Gerät. `tools/build_recognition.py` erzeugt Modell und Text-Vektoren aller Arten. Bewertung: Mittel aus ganzem Bild und mittigem 60-%-Ausschnitt, Ähnlichkeit x 100, plus 0,6 x ln(Beobachtungen in der Region), dann Softmax über die Arten der Region und Ausschlussbegriffe (Insekt, Pflanze, Person ...). Gemessen mit 600 Fotos aus Deutschland: 74 % erster Vorschlag richtig, 87 % unter den ersten drei, ab 0,8 werden 66 % automatisch eingetragen, davon 91 % richtig. Mit Region „Ganze Welt“ sind es 58 % und 75 %.
@@ -94,7 +103,7 @@ ONNX Runtime bringt eine Microsoft-Telemetrie mit, die sich über einen ContentP
 ## Regeln
 
 - Fotos ohne freie Lizenz (`license_code` leer) nie verwenden. „Nicht kommerziell“ ist nur erlaubt, solange die App privat bleibt.
-- Standort, eigene Fotos und Tonaufnahmen bleiben auf dem Gerät. Ausnahmen: der Android-`Geocoder` für den Ortsnamen und die Sichtungen im verschlüsselten Cloud-Backup.
+- Standort, eigene Fotos und Tonaufnahmen bleiben auf dem Gerät. Ausnahmen: der Android-`Geocoder` für Ortsname und Land und die Sichtungen im verschlüsselten Cloud-Backup.
 - So wenig Code wie möglich, keine Funktionen auf Vorrat. Nicht triviale Logik bekommt einen kleinen Test.
 - Nicht committen oder pushen, außer der Nutzer sagt es.
 

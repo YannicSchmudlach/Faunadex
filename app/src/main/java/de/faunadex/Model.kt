@@ -348,16 +348,28 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
         }
     }
 
-    /** Called by the detail page whenever it shows a position; the only geocoder path. */
+    /** Called by the detail page whenever it shows a position. */
     fun resolveName(s: Sighting) {
-        val lat = s.lat ?: return
-        val lon = s.lon ?: return
-        if (s.place != null) return
-        viewModelScope.launch {
-            val name = placeName(app, lat, lon) ?: return@launch
-            withName(sightings[s.id], lat, lon, name)?.let(::store)
-        }
+        if (s.place == null || s.country == null) viewModelScope.launch { resolve(s) }
     }
+
+    /** Name and country of the sighting's position, the only geocoder path. False = not possible now, e.g. offline. */
+    private suspend fun resolve(s: Sighting): Boolean {
+        val lat = s.lat ?: return true
+        val lon = s.lon ?: return true
+        val (name, country) = lookUp(app, lat, lon) ?: return false
+        withName(sightings[s.id], lat, lon, name, country)?.let(::store)
+        return true
+    }
+
+    /** One after the other, to go easy on the geocoder; the rest follows the next time the badges are opened. */
+    suspend fun findCountries() {
+        sightings.values.filter { it.country == null }.forEach { if (!resolve(it)) return }
+    }
+
+    /** Rarity in each of [countries]: a find is rare where it was made, whatever region is chosen. */
+    suspend fun raritiesIn(countries: Set<String>): Map<String, Map<Int, Rarity>> =
+        withContext(Dispatchers.IO) { countries.associateWith { rarities(loadCounts(app, it)) } }
 
     fun change(id: Long, time: Long? = null, place: Place? = null) {
         val s = sightings[id] ?: return
@@ -372,7 +384,8 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
 
     fun removePhoto(id: Long, photo: String) {
         val s = sightings[id] ?: return
-        sightings = sightings + (id to s.copy(files = s.files - photo))
+        val files = s.files - photo
+        sightings = sightings + (id to s.copy(files = files, heard = if (isSound(photo)) files.any(::isSound) else s.heard))
         write {
             db.removeFile(id, photo)
             mediaFile(app, photo).delete()
@@ -610,7 +623,7 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
     fun enter(speciesId: Int, automatic: Boolean = false) {
         val s = shot ?: return
         if (!automatic && doubleTap()) return
-        val entry = sighting(speciesId, s.time, s.lat, s.lon).copy(files = listOf(s.file))
+        val entry = sighting(speciesId, s.time, s.lat, s.lon).copy(files = listOf(s.file), heard = isSound(s.file))
         val id = entry.id
         sightings = sightings + (id to entry)
         write { db.put(entry, s.file) }

@@ -27,6 +27,7 @@ Foto und Gesang erkennt das Handy selbst, auch ohne Internet. Ist sich die App s
 
 - 🌍 **Deine Region:** Die Liste zeigt die Tiere aus deinem Land, einem Kontinent oder der ganzen Welt. In Deutschland sind das 739 Arten.
 - ⭐ **Seltenheit:** Ein farbiges Schild zeigt, wie oft ein Tier in deiner Region gemeldet wird: häufig, gelegentlich, selten oder sehr selten.
+- 🏅 **Abzeichen:** Sammle Aufnäher in drei Stufen, zum Beispiel für Vögel, seltene Funde oder Tiere bei Nacht. Jedes Land, in dem du Tiere gesehen hast, bekommt einen eigenen.
 - 📍 **Sichtungen:** Jede hat Datum, Uhrzeit, Ort und beliebig viele Fotos. Du kannst alles nachträglich ändern.
 - 🗺️ **Karte und Beschreibung:** Bei gesehenen Tieren siehst du, wo sie leben und wo du sie entdeckt hast.
 - 📶 **Wenig Datenverbrauch:** Tierbilder laden auf Wunsch nur im WLAN und sind danach auch offline da.
@@ -62,7 +63,7 @@ Die Messung lief am Computer mit Aufnahmen von iNaturalist. Wind, Verkehr und gr
 - **Fotos** liegen in der App und im Galerie-Album „Faunadex“. Die App lädt sie nirgendwo hoch.
 - **Vogelaufnahmen** liegen nur in der App, nicht in der Galerie und nicht im Backup.
 - **Sichtungen** (Datum, Uhrzeit, Ort) sichert Android in deinem Backup, aber nur Ende-zu-Ende-verschlüsselt.
-- **Internet** braucht die App für Tierbilder, Karten und Texte von iNaturalist, GBIF und Wikipedia. Den Ortsnamen liefert der Ortsdienst von Android.
+- **Internet** braucht die App für Tierbilder, Karten und Texte von iNaturalist, GBIF und Wikipedia. Ortsname und Land liefert der Ortsdienst von Android.
 - Es gibt kein Konto, keine Werbung und keine Statistik.
 
 ## Selbst bauen
@@ -82,6 +83,7 @@ Die APK liegt danach in `app/build/outputs/apk/debug/`. Für den x86-Emulator `-
 | `tools/traits_de.csv` | Merkmale der 739 Arten Deutschlands für den Filter |
 | `tools/build_recognition.py` | Erzeugt die Dateien für die Erkennung auf Fotos |
 | `tools/build_sound.py` | Erzeugt die Dateien für die Erkennung am Gesang |
+| `tools/build_badges.py` | Zeichnet die Abzeichen |
 | [`CLAUDE.md`](CLAUDE.md) | Funktionen, Datenformat und Regeln im Detail |
 
 ## Quellen

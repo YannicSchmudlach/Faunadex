@@ -95,12 +95,13 @@ private suspend fun geocode(
     }
 }
 
+/** Name and country code ("" = none) of a position; null = cannot be looked up now. */
 @Suppress("DEPRECATION")
-suspend fun placeName(context: Context, lat: Double, lon: Double): String? = geocode(
+suspend fun lookUp(context: Context, lat: Double, lon: Double): Pair<String?, String>? = geocode(
     context,
     { getFromLocation(lat, lon, 1, it) },
     { getFromLocation(lat, lon, 1) },
-)?.firstOrNull()?.label()
+)?.let { found -> found.firstOrNull().let { it?.label() to it?.countryCode.orEmpty() } }
 
 @Suppress("DEPRECATION")
 suspend fun searchPlaces(context: Context, query: String): List<Place>? = geocode(

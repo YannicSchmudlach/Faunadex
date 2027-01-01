@@ -171,10 +171,11 @@ fun RegionScreen(model: Model) {
         }
         // While searching only the matches; otherwise the current choice stands first, where it is seen at once.
         val current = if (q.isEmpty()) (areas + countries).filter { it.first == model.region } else emptyList()
-        // "USA" is also found by its long name
+        // "USA" and "Großbritannien" are also found by their official names
         val sections = listOf(null to current, "Größere Gebiete" to areas, "Länder" to countries).map { (title, all) ->
             title to if (title == null) all else all.filter {
-                it !in current && (q in searchText(it.second) || it.first == "US" && q in "vereinigte staaten")
+                it !in current && (q in searchText(it.second) || it.first == "US" && q in "vereinigte staaten" ||
+                    it.first == "GB" && q in "vereinigtes königreich")
             }
         }.filter { it.second.isNotEmpty() }
         LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 28.dp)) {

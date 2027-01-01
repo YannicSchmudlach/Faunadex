@@ -62,6 +62,7 @@ fun number(nr: Int) = "Nr. " + nr.toString().padStart(5, '0')
 fun regionName(code: String): String = when (code) {
     "world" -> "Ganze Welt"
     "US" -> "USA"
+    "GB" -> "Großbritannien"
     else -> CONTINENTS[code] ?: Locale.Builder().setRegion(code).build().getDisplayCountry(Locale.GERMANY)
 }
 
@@ -150,6 +151,9 @@ private fun Header(model: Model, seen: Int, total: Int, openFilter: () -> Unit) 
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Faunadex", Modifier.weight(1f), style = heading(40, FontWeight.Bold))
+                IconButton({ focus.clearFocus(); model.open("badges") }, Modifier.offset(x = 10.dp).size(48.dp)) {
+                    Glyph(R.drawable.ic_badge, 28, description = "Abzeichen")
+                }
                 IconButton({ focus.clearFocus(); model.open("settings") }, Modifier.offset(x = 10.dp).size(48.dp)) {
                     Glyph(R.drawable.ic_gear, 28, description = "Einstellungen")
                 }

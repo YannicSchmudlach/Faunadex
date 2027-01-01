@@ -34,4 +34,18 @@ class MigrationTest {
             assertEquals(emptyList<Any>(), sql.rows("SELECT * FROM photo"))
         }
     }
+
+    @Test
+    fun everySightingSurvivesVersion3() = DriverManager.getConnection("jdbc:sqlite::memory:").use { db ->
+        db.createStatement().use { sql ->
+            CREATE_V2.forEach(sql::execute)
+            sql.execute("INSERT INTO sighting VALUES (7, 42069, 200, 1000, 52.5, 13.4, 'Berlin', 1)")
+            sql.execute("INSERT INTO photo VALUES (1, 7, 'a.wav')")
+
+            MIGRATE_2_3.forEach(sql::execute)
+
+            assertEquals(listOf(listOf("7", "42069", "200", "1000", "52.5", "13.4", "Berlin", "1", null)), sql.rows("SELECT * FROM sighting"))
+            assertEquals(listOf(listOf("1", "7", "a.wav")), sql.rows("SELECT * FROM photo"))
+        }
+    }
 }

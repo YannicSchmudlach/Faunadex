@@ -65,22 +65,27 @@ val MIGRATE_1_2 = listOf("ALTER TABLE sighting RENAME TO sighting_v1") + CREATE_
     "DROP TABLE sighting_v1",
 )
 
+/** The country of a sighting, for its badge; looked up later for the sightings that are already there. */
+val MIGRATE_2_3 = listOf("ALTER TABLE sighting ADD COLUMN country TEXT")
+
 /** The only data the user cannot get back: separate from species.db, written synchronously. */
-class SightingDb(context: Context) : SQLiteOpenHelper(context, "sightings.db", null, 2) {
-    override fun onCreate(db: SQLiteDatabase) = CREATE_V2.forEach(db::execSQL)
+class SightingDb(context: Context) : SQLiteOpenHelper(context, "sightings.db", null, 3) {
+    override fun onCreate(db: SQLiteDatabase) = (CREATE_V2 + MIGRATE_2_3).forEach(db::execSQL)
 
     // SQLiteOpenHelper runs the whole upgrade in one transaction: all or nothing.
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = MIGRATE_1_2.forEach(db::execSQL)
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) =
+        ((if (oldVersion < 2) MIGRATE_1_2 else emptyList()) + MIGRATE_2_3).forEach(db::execSQL)
 
     fun all(): Map<Long, Sighting> {
         val db = writableDatabase
         // recordings are in there too: one table for all files, so version 2 needs no change
         val files = db.list("SELECT sighting_id, file FROM photo ORDER BY id") { it.getLong(0) to it.getString(1) }
             .groupBy({ it.first }, { it.second })
-        return db.list("SELECT id, species_id, created, time, lat, lon, place, place_edited FROM sighting") { c ->
+        return db.list("SELECT id, species_id, created, time, lat, lon, place, place_edited, country FROM sighting") { c ->
+            val own = files[c.getLong(0)].orEmpty()
             Sighting(
                 c.getLong(0), c.getInt(1), c.getLong(2), c.getLong(3), c.doubleOrNull(4), c.doubleOrNull(5),
-                c.getString(6), c.getInt(7) != 0, files[c.getLong(0)].orEmpty(),
+                c.getString(6), c.getInt(7) != 0, own, c.getString(8), own.any(::isSound),
             )
         }.associateBy { it.id }
     }
@@ -102,6 +107,7 @@ class SightingDb(context: Context) : SQLiteOpenHelper(context, "sightings.db", n
             put("lon", s.lon)
             put("place", s.place)
             put("place_edited", s.placeEdited)
+            put("country", s.country)
         }
         writableDatabase.insertWithOnConflict("sighting", null, values, SQLiteDatabase.CONFLICT_REPLACE)
     }

@@ -5,6 +5,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertFalse
 import org.junit.Test
+import java.io.File
 import java.time.LocalDateTime
 import java.util.TimeZone
 
@@ -143,10 +144,15 @@ class LogicTest {
     @Test
     fun lateName() {
         val s = Sighting(1, 1, 100, 100, 52.0, 13.0)
-        assertEquals("Berlin", withName(s, 52.0, 13.0, "Berlin")!!.place)
-        assertNull(withName(null, 52.0, 13.0, "Berlin"))
-        assertNull("moved", withName(s.copy(lat = 1.0), 52.0, 13.0, "Berlin"))
-        assertNull("already named", withName(s.copy(place = "Eigener"), 52.0, 13.0, "Berlin"))
+        assertEquals("Berlin", withName(s, 52.0, 13.0, "Berlin", "DE")!!.place)
+        assertNull(withName(null, 52.0, 13.0, "Berlin", "DE"))
+        assertNull("moved", withName(s.copy(lat = 1.0), 52.0, 13.0, "Berlin", "DE"))
+        val named = withName(s.copy(place = "Eigener"), 52.0, 13.0, "Berlin", "DE")!!
+        assertEquals("already named, only the country is new", "Eigener" to "DE", named.place to named.country)
+        // a new position drops the country of the old one
+        assertNull(edited(named, 100, Place(1.0, 2.0, "Ort")).country)
+        assertNull(withLocation(named, 1.0, 2.0)!!.country)
+        assertEquals("DE", edited(named, 90, null).country)
     }
 
     @Test
@@ -166,5 +172,50 @@ class LogicTest {
         assertTrue(isDoubleTap(1000, 1150))
         assertTrue(isDoubleTap(1000, 1450))
         assertFalse(isDoubleTap(1000, 1500))
+    }
+
+    private fun at(day: Int, hour: Int, month: Int = 5) = wallMillis(LocalDateTime.of(2026, month, day, hour, 0))
+
+    @Test
+    fun animalBadgesCountEachThingOnce() {
+        val species = (all + Species(4, 4, "Alcedo atthis", "Eisvogel", "v", listOf("eu"), null, null, traits = setOf("ow")))
+            .associateBy { it.id }
+        val sightings = listOf(
+            Sighting(1, 2, 0, at(9, 23), country = "DE", heard = true),
+            Sighting(2, 2, 0, at(3, 4), country = "AT"), // the same owl earlier, entered later
+            Sighting(3, 1, 0, at(4, 5)),
+            Sighting(4, 4, 0, at(1, 21, month = 6), country = "DE"),
+        )
+        val rarity = mapOf("DE" to mapOf(2 to Rarity.COMMON, 4 to Rarity.RARE), "AT" to mapOf(2 to Rarity.VERY_RARE))
+        val badges = animalBadges(sightings, species, rarity).associateBy { it.id }
+        assertEquals("first time counts", listOf(at(3, 4), at(1, 21, month = 6)), badges.getValue("voegel").times)
+        assertEquals("rare only in Austria", listOf(at(3, 4), at(1, 21, month = 6)), badges.getValue("selten").times)
+        assertEquals("5 o'clock is no longer night", listOf(at(3, 4)), badges.getValue("nacht").times)
+        assertEquals(listOf(at(1, 21, month = 6)), badges.getValue("wasser").times)
+        assertEquals(1, badges.getValue("ohren").times.size)
+        assertEquals(2, badges.getValue("jahr").times.size)
+        assertEquals("one rare find is enough for level 1", 1 to 10, badges.getValue("selten").let { it.level to it.next })
+        assertEquals(0 to 10, badges.getValue("voegel").let { it.level to it.next })
+    }
+
+    @Test
+    fun countryBadgesMostSpeciesFirst() {
+        fun seen(id: Long, species: Int, country: String?) = Sighting(id, species, 0, id, country = country)
+        val badges = countryBadges(
+            listOf(seen(1, 1, "AT"), seen(2, 1, "AT"), seen(3, 1, "DE"), seen(4, 2, "DE"), seen(5, 3, ""), seen(6, 3, null)),
+        )
+        assertEquals(listOf("Deutschland" to 2, "Österreich" to 1), badges.map { it.name to it.times.size })
+        val all = countryBadges((1..50).map { seen(it.toLong(), it, "GB") }).single()
+        assertEquals("Großbritannien", all.name)
+        assertEquals(3, all.level)
+        assertNull(all.next)
+    }
+
+    @Test
+    fun everyBadgeHasItsPictures() {
+        val names = File("src/main/assets/badges").list()!!.toSet()
+        val themes = animalBadges(emptyList(), emptyMap(), emptyMap())
+        val needed = themes.flatMap { b -> (0..b.goals.size).map { "${b.id}-$it.webp" } } + (1..3).map { "XX-$it.webp" }
+        assertEquals(emptySet<String>(), needed.toSet() - names)
     }
 }
