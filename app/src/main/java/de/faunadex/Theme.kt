@@ -1,6 +1,7 @@
 package de.faunadex
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.Alignment
 import androidx.compose.material3.IconButtonDefaults
@@ -14,7 +15,9 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -95,6 +98,26 @@ fun FaunaTheme(content: @Composable () -> Unit) {
             labelSmall = base.labelSmall.body(),
         ),
         content = content,
+    )
+}
+
+/** The rarity word on its colour; [small] for the list, where it shrinks to fit the narrow tile. */
+@Composable
+fun RarityChip(rarity: Rarity, modifier: Modifier = Modifier, small: Boolean = false) {
+    val color = when (rarity) {
+        Rarity.COMMON -> Color(0xFFC3CBC6)
+        Rarity.OCCASIONAL -> Color(0xFFA6E3AE)
+        Rarity.RARE -> Blue
+        // darker than Yellow, which marks buttons and seen animals
+        Rarity.VERY_RARE -> Color(0xFFDDA11E)
+    }
+    Text(
+        rarity.label,
+        modifier.background(color, RoundedCornerShape(15.dp))
+            .padding(horizontal = if (small) 7.dp else 11.dp, vertical = if (small) 2.dp else 4.dp),
+        color = if (rarity == Rarity.RARE) Color.White else Ink, fontWeight = FontWeight.SemiBold, maxLines = 1,
+        fontSize = if (small) 13.sp else 16.sp, lineHeight = if (small) 16.sp else 22.sp,
+        autoSize = if (small) TextAutoSize.StepBased(8.sp, 13.sp, 0.5.sp) else null,
     )
 }
 

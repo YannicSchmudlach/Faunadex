@@ -134,7 +134,7 @@ fun LazyGridScope.animals(
                     color = Muted, style = heading(18),
                 )
             }
-            is Cell.Animal -> Tile(cell.species, cell.species.id in seen, rarity[cell.species.id], if (rarity.isEmpty()) 2 else 3) { open(cell.species.id) }
+            is Cell.Animal -> Tile(cell.species, cell.species.id in seen, rarity[cell.species.id], rarity.isNotEmpty()) { open(cell.species.id) }
         }
     }
 }
@@ -271,7 +271,7 @@ fun Photo(url: String?, seen: Boolean, modifier: Modifier, description: String? 
 }
 
 @Composable
-private fun Tile(species: Species, seen: Boolean, rarity: Rarity?, lines: Int, onClick: () -> Unit) {
+private fun Tile(species: Species, seen: Boolean, rarity: Rarity?, rated: Boolean, onClick: () -> Unit) {
     val state = if (seen) "gesehen" else "noch nicht gesehen"
     Column(
         Modifier.heightIn(min = 142.dp).clip(RoundedCornerShape(14.dp))
@@ -290,7 +290,8 @@ private fun Tile(species: Species, seen: Boolean, rarity: Rarity?, lines: Int, o
             smallPhoto(species.photoUrl), seen,
             Modifier.align(Alignment.CenterHorizontally).padding(top = 2.dp, bottom = 6.dp).size(68.dp).clip(RoundedCornerShape(14.dp)),
         )
-        Column(Modifier.heightIn(min = with(LocalDensity.current) { (16 * lines).sp.toDp() })) {
+        // room for a name of two lines and the rarity, so that the tiles of a row end level
+        Column(Modifier.heightIn(min = with(LocalDensity.current) { if (rated) 48.sp.toDp() + 9.dp else 32.sp.toDp() })) {
             Text(
                 // without the zero width space, hyphenation splits long compounds mid-word instead of at the hyphen
                 species.name.replace("-", "-\u200B"),
@@ -301,12 +302,7 @@ private fun Tile(species: Species, seen: Boolean, rarity: Rarity?, lines: Int, o
                     hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph, localeList = LocaleList("de"),
                 ),
             )
-            if (rarity != null) {
-                Text(
-                    rarity.label, color = if (seen && rarity.isRare) Ink else Muted, fontSize = 13.sp, lineHeight = 16.sp,
-                    fontWeight = if (rarity.isRare) FontWeight.SemiBold else FontWeight.Normal,
-                )
-            }
+            if (rarity != null) RarityChip(rarity, Modifier.padding(top = 5.dp), small = true)
         }
     }
 }
