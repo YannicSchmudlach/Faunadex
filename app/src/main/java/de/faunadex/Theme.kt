@@ -113,14 +113,13 @@ fun RarityChip(rarity: Rarity, modifier: Modifier = Modifier, small: Boolean = f
         Rarity.COMMON -> Color(0xFFC3CBC6)
         Rarity.OCCASIONAL -> Color(0xFFA6E3AE)
         Rarity.RARE -> Blue
-        // darker than Yellow, which marks buttons and seen animals
-        Rarity.VERY_RARE -> Color(0xFFDDA11E)
+        Rarity.VERY_RARE -> Color(0xFF9333EA)
     }
     Text(
         rarity.label,
         modifier.background(color, RoundedCornerShape(15.dp))
             .padding(horizontal = if (small) 7.dp else 11.dp, vertical = if (small) 2.dp else 4.dp),
-        color = if (rarity == Rarity.RARE) Color.White else Ink, fontWeight = FontWeight.SemiBold, maxLines = 1,
+        color = if (rarity.isRare) Color.White else Ink, fontWeight = FontWeight.SemiBold, maxLines = 1,
         fontSize = if (small) 13.sp else 16.sp, lineHeight = if (small) 16.sp else 22.sp,
         autoSize = if (small) shrinking(13) else null,
     )
