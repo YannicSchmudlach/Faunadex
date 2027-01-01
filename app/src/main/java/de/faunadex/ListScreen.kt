@@ -88,8 +88,8 @@ fun ListScreen(model: Model, actions: Actions) {
                 GridCells.Fixed(3), Modifier.fillMaxSize(), model.grid,
                 contentPadding = PaddingValues(
                     start = 20.dp, end = 20.dp, top = 4.dp,
-                    // room for the camera button over the last row
-                    bottom = 110.dp + WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding(),
+                    // room for the buttons over the last row
+                    bottom = 120.dp + WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding(),
                 ),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -110,9 +110,9 @@ fun ListScreen(model: Model, actions: Actions) {
                 .widthIn(max = 420.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            val button = Modifier.weight(1f).shadow(6.dp, CircleShape)
-            IconButtonBig("Fotografieren", R.drawable.ic_camera, { actions.camera() }, button, height = 60, shape = CircleShape, tight = true)
-            IconButtonBig("Am Bild suchen", R.drawable.ic_search, model::openFind, button, Color.White, 60, CircleShape, tight = true)
+            TileButton("Fotografieren", R.drawable.ic_camera, { actions.camera() }, Modifier.weight(1f))
+            TileButton("Vogel hören", R.drawable.ic_mic, actions::record, Modifier.weight(1f))
+            TileButton("Am Bild suchen", R.drawable.ic_search, model::openFind, Modifier.weight(1f), Color.White)
         }
     }
     if (sheet) FilterSheet(model) { sheet = false }

@@ -16,6 +16,7 @@ Tier draußen entdecken, fotografieren, sammeln.
 ## Was die App kann
 
 - 📷 **Fotografieren und erkennen:** Die App bestimmt das Tier direkt auf dem Handy, auch ohne Internet. Ist sie sicher, trägt sie es gleich ein. Sonst macht sie Vorschläge.
+- 🎵 **Vogel hören:** Nimm einen Vogel auf, und die App erkennt ihn am Gesang, auch ohne Internet. Die Aufnahme hängt danach an der Sichtung.
 - 🔍 **Am Bild suchen:** Kein Foto geschafft? Blättere durch große Farbbilder, die häufigsten Tiere zuerst, und tippe an, was du gesehen hast.
 - 🐾 **Sammeln:** 30.902 Säugetiere, Vögel, Reptilien und Amphibien. Was du noch nicht gesehen hast, bleibt grau.
 - 🌍 **Region wählen:** Zeigt nur Tiere aus deinem Land, einem Kontinent oder der ganzen Welt. In Deutschland sind das 739 Arten.
@@ -30,7 +31,7 @@ Fische, Insekten und Spinnen kennt der Faunadex nicht.
 
 Du brauchst ein Handy mit Android 8 oder neuer und 64-Bit-ARM-Prozessor, das haben fast alle aktuellen Geräte.
 
-1. APK (rund 158 MB) aufs Handy kopieren und öffnen.
+1. APK (rund 230 MB) aufs Handy kopieren und öffnen.
 2. Die Installation aus dieser Quelle erlauben, wenn Android danach fragt.
 
 > [!IMPORTANT]
@@ -48,10 +49,21 @@ Gemessen mit 600 Tierfotos aus Deutschland:
 
 Mit Region Deutschland trägt die App rund zwei Drittel der Fotos selbst ein, davon sind 91 % richtig. Den Rest korrigierst du mit „Rückgängig“.
 
+Vogelstimmen, gemessen mit 299 Aufnahmen aus Deutschland:
+
+| Eingestellte Region | Erster Vorschlag richtig | Unter den ersten drei |
+|---|---|---|
+| Deutschland | 89 % | 99 % |
+| Europa | 88 % | 98 % |
+| Ganze Welt | 88 % | 98 % |
+
+Knapp drei Viertel der Aufnahmen trägt die App selbst ein, davon sind 95 % richtig.
+
 ## Deine Daten
 
 - Die App lädt deine Fotos nirgendwo hoch. Sie liegen in der App und im Galerie-Album „Faunadex“.
-- Sichtungen kommen nur Ende-zu-Ende-verschlüsselt ins Android-Backup, Fotos gar nicht.
+- Auch Vogelaufnahmen bleiben auf dem Handy. Es gibt sie nur in der App: Wer sie deinstalliert, verliert sie.
+- Sichtungen kommen nur Ende-zu-Ende-verschlüsselt ins Android-Backup, Fotos und Aufnahmen gar nicht.
 - Kein Konto, keine Werbung, keine Statistik.
 - Für den Ortsnamen fragt die App den Ortsdienst von Android. Tierbilder, Karten und Texte kommen von iNaturalist, GBIF und Wikipedia.
 
@@ -70,6 +82,7 @@ Die APK liegt danach in `app/build/outputs/apk/debug/`. Für den x86-Emulator `-
 | `app/` | Die App in Kotlin mit Jetpack Compose |
 | `tools/build_species.py` | Erzeugt die Artenliste mit allen Regionen |
 | `tools/build_recognition.py` | Erzeugt die Dateien für die Tiererkennung |
+| `tools/build_sound.py` | Erzeugt die Dateien für die Vogelstimmen |
 | [`CLAUDE.md`](CLAUDE.md) | Funktionen, Datenformat und Regeln im Detail |
 
 ## Quellen
@@ -78,6 +91,7 @@ Die APK liegt danach in `app/build/outputs/apk/debug/`. Für den x86-Emulator `-
 - [GBIF](https://www.gbif.org): Verbreitungskarten
 - [Wikipedia](https://de.wikipedia.org): Beschreibungen, CC BY-SA
 - [BioCLIP](https://github.com/Imageomics/bioclip): Tiererkennung, MIT-Lizenz
+- [BirdNET+ V3.0](https://zenodo.org/records/24362980): Erkennung der Vogelstimmen, Apache 2.0
 - [ONNX Runtime](https://github.com/microsoft/onnxruntime): führt die Erkennung aus, MIT-Lizenz
 - [Coil](https://github.com/coil-kt/coil) und [OkHttp](https://github.com/square/okhttp): laden die Bilder, Apache 2.0
 - [Barlow](https://github.com/jpt/barlow): Schrift, SIL Open Font License

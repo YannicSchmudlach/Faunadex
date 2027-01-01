@@ -29,7 +29,7 @@ import coil3.compose.AsyncImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** The photo just taken: being recognised, unsure, or not recognised. */
+/** The photo or recording just taken: being recognised, unsure, or not recognised. */
 @Composable
 fun ShotScreen(model: Model, actions: Actions) {
     val context = LocalContext.current
@@ -37,11 +37,23 @@ fun ShotScreen(model: Model, actions: Actions) {
     val matches = shot.matches
     val species = model.species ?: return
     val scroll = rememberScrollState()
+    val sound = isSound(shot.file)
+    val top = if (sound) Green else HeroUnseen
+    if (sound) LightStatusIcons()
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
-            Box(Modifier.fillMaxWidth().background(HeroUnseen).statusBarsPadding()) {
+            if (sound) Column(
+                Modifier.fillMaxWidth().background(top).statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(18.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    BackButton(model::back, description = "Abbrechen")
+                    Text("Deine Aufnahme", color = Color.White, style = heading(23))
+                }
+                Player(mediaFile(context, shot.file))
+            } else Box(Modifier.fillMaxWidth().background(top).statusBarsPadding()) {
                 AsyncImage(
-                    photoFile(context, shot.photo).takeIf { shot.ready }, "Dein Foto",
+                    mediaFile(context, shot.file).takeIf { shot.ready }, "Dein Foto",
                     Modifier.fillMaxWidth().height(if (matches?.isEmpty() == true) 310.dp else 268.dp),
                     contentScale = ContentScale.Crop,
                 )
@@ -66,40 +78,46 @@ fun ShotScreen(model: Model, actions: Actions) {
                         Text("Wird erkannt …", style = heading(30, FontWeight.Bold))
                     }
                     matches.isEmpty() -> {
-                        Text("Leider nicht erkannt", style = heading(36, FontWeight.Bold))
+                        Text(if (sound) "Keinen Vogel erkannt" else "Leider nicht erkannt", style = heading(36, FontWeight.Bold))
                         Text(
-                            "Der Faunadex kennt Säugetiere, Vögel, Reptilien und Amphibien. Ist so ein Tier auf dem Bild, " +
+                            if (sound) "Geh näher heran oder warte, bis es ruhiger ist. Wind, Autos und Stimmen stören am meisten."
+                            else "Der Faunadex kennt Säugetiere, Vögel, Reptilien und Amphibien. Ist so ein Tier auf dem Bild, " +
                                 "versuch es näher dran oder bei mehr Licht.",
                             color = MutedDark, fontSize = 17.sp, lineHeight = 25.sp,
                         )
-                        IconButtonBig("Neues Foto", R.drawable.ic_camera, { actions.camera() }, Modifier.fillMaxWidth())
+                        if (sound) IconButtonBig("Neue Aufnahme", R.drawable.ic_mic, actions::record, Modifier.fillMaxWidth())
+                        else IconButtonBig("Neues Foto", R.drawable.ic_camera, { actions.camera() }, Modifier.fillMaxWidth())
                         BigButton("Selbst suchen", { model.open("choose") }, Modifier.fillMaxWidth(), color = null, height = 52)
                     }
                     else -> {
                         val best = species.getValue(matches[0].first)
-                        Column {
-                            Text("Nicht ganz sicher", color = Muted, style = heading(18))
-                            // "ein"/"eine" depends on a gender the data does not have
-                            Text("Ist das: ${best.name}?", style = heading(36, FontWeight.Bold))
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                            // a heard bird has no photo to compare the name with
+                            if (sound) Photo(smallPhoto(best.photoUrl), true, Modifier.size(112.dp).clip(RoundedCornerShape(14.dp)))
+                            Column {
+                                Text("Nicht ganz sicher", color = Muted, style = heading(18))
+                                // "ein"/"eine" depends on a gender the data does not have
+                                Text("Ist das: ${best.name}?", style = heading(if (sound) 32 else 36, FontWeight.Bold))
+                            }
                         }
                         BigButton("Ja, eintragen", { model.enter(best.id) }, Modifier.fillMaxWidth(), color = Yellow, height = 58)
                         Text(
-                            "Speichert dein Foto mit Datum, Uhrzeit und Ort.", Modifier.fillMaxWidth(),
+                            if (sound) "Speichert die Aufnahme mit Zeit und Ort." else "Speichert dein Foto mit Datum, Uhrzeit und Ort.", Modifier.fillMaxWidth(),
                             color = Muted, fontSize = 15.sp, textAlign = TextAlign.Center,
                         )
                         if (matches.size > 1) {
-                            Text("Oder eins davon?", style = heading(23))
+                            Text(if (sound) "Oder einer davon?" else "Oder eins davon?", style = heading(23))
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 matches.drop(1).forEach { (id, _) -> SpeciesRow(species.getValue(id)) { model.enter(id) } }
                             }
                         }
-                        BigButton("Keins davon, selbst suchen", { model.open("choose") }, Modifier.fillMaxWidth(), color = null, height = 52)
+                        BigButton(if (sound) "Keiner davon, selbst suchen" else "Keins davon, selbst suchen", { model.open("choose") }, Modifier.fillMaxWidth(), color = null, height = 52)
                     }
                 }
             }
         }
         // keeps scrolled content from running under the status bar icons
-        Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(HeroUnseen))
+        Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(top))
     }
 }
 
@@ -120,7 +138,7 @@ private fun SpeciesRow(species: Species, choose: () -> Unit) {
     }
 }
 
-/** "Selbst suchen": every species worldwide; a tap attaches the photo and creates the sighting. */
+/** "Selbst suchen": every species worldwide; a tap attaches the photo or recording and creates the sighting. */
 @Composable
 fun ChooseScreen(model: Model) {
     var query by rememberSaveable { mutableStateOf("") }
@@ -143,7 +161,9 @@ fun ChooseScreen(model: Model) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             TitleBar("Tier wählen", model::back)
-            Text("Welches Tier ist auf deinem Foto? Tippe es an.", color = MutedDark, fontSize = 16.sp)
+            Text(
+                if (model.shot?.let { isSound(it.file) } == true) "Wen hast du gehört? Tippe das Tier an." else "Welches Tier ist auf deinem Foto? Tippe es an.",
+                color = MutedDark, fontSize = 16.sp)
             SearchField("Tier suchen", query, { query = it }, Modifier.fillMaxWidth())
         }
         LazyVerticalGrid(

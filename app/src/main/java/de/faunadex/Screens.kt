@@ -123,6 +123,7 @@ private val SOURCES = listOf(
     Triple("GBIF", "Verbreitungskarten.", "https://www.gbif.org"),
     Triple("Wikipedia", "Beschreibungen, CC BY-SA.", "https://de.wikipedia.org"),
     Triple("BioCLIP", "Erkennung auf dem Gerät, MIT-Lizenz.", "https://github.com/Imageomics/bioclip"),
+    Triple("BirdNET+ V3.0", "Erkennung der Vogelstimmen auf dem Gerät, Apache-Lizenz 2.0.", "https://zenodo.org/records/24362980"),
     Triple("Barlow", "Schrift, SIL Open Font License (OFL).", "https://github.com/jpt/barlow"),
     Triple("ONNX Runtime", "Ausführung der Erkennung, MIT-Lizenz.", "https://github.com/microsoft/onnxruntime"),
     Triple("Coil", "Laden der Bilder, Apache-Lizenz 2.0.", "https://github.com/coil-kt/coil"),

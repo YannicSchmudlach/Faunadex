@@ -23,7 +23,7 @@ import kotlin.coroutines.resume
 
 val LOCATION_PERMISSIONS = arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
 
-private fun Context.granted(permission: String) =
+fun Context.granted(permission: String) =
     ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
 
 fun hasLocationPermission(context: Context) = LOCATION_PERMISSIONS.any { context.granted(it) }

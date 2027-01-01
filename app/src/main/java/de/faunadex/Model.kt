@@ -42,9 +42,9 @@ sealed interface Cell {
     data class Animal(val species: Species) : Cell
 }
 
-/** A photo just taken, not yet (or just) entered. [matches] null = recognition still running. */
+/** A photo or recording just taken, not yet (or just) entered. [matches] null = recognition still running. */
 data class Shot(
-    val photo: String,
+    val file: String,
     val time: Long,
     val lat: Double? = null,
     val lon: Double? = null,
@@ -108,8 +108,8 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
     )
         private set
 
-    /** Screens on top of the list; back removes the last one. */
-    var stack by mutableStateOf(saved.get<Array<String>>("stack")?.toList() ?: emptyList())
+    /** Screens on top of the list; back removes the last one. A recording does not survive the process. */
+    var stack by mutableStateOf(saved.get<Array<String>>("stack")?.filter { it != "record" } ?: emptyList())
         private set
 
     /** The sighting whose sheet is open. */
@@ -120,6 +120,9 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
     var banner by mutableStateOf<Long?>(saved["banner"])
         private set
     var shot by mutableStateOf<Shot?>(saved["shot"])
+        private set
+
+    var recording by mutableStateOf<Recording?>(null)
         private set
 
     /** What to do once the permission dialog is answered; survives process death. */
@@ -210,9 +213,9 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
 
     private suspend fun storedSightings(): Map<Long, Sighting> {
         val stored = withContext(disk) { db.all() }
-        // after a restore from backup the photo files are missing
+        // after a restore from backup the photos and recordings are missing
         return withContext(Dispatchers.IO) {
-            stored.mapValues { (_, s) -> s.copy(photos = s.photos.filter { photoFile(app, it).exists() }) }
+            stored.mapValues { (_, s) -> s.copy(files = s.files.filter { mediaFile(app, it).exists() }) }
         }
     }
 
@@ -278,6 +281,10 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
         if (top == "shot") {
             if (doubleTap()) return // the second tap on "back" from the choice must not discard the photo
             dropShot()
+        }
+        if (top == "record") {
+            recording?.stop()
+            recording = null // tells [record] to throw it away
         }
         if (top.startsWith("detail:")) {
             keepEntry()
@@ -358,27 +365,27 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
 
     private fun attach(id: Long, photo: String) {
         val s = sightings[id] ?: return
-        sightings = sightings + (id to s.copy(photos = s.photos + photo))
-        write { db.addPhoto(id, photo) }
+        sightings = sightings + (id to s.copy(files = s.files + photo))
+        write { db.addFile(id, photo) }
     }
 
     fun removePhoto(id: Long, photo: String) {
         val s = sightings[id] ?: return
-        sightings = sightings + (id to s.copy(photos = s.photos - photo))
+        sightings = sightings + (id to s.copy(files = s.files - photo))
         write {
-            db.removePhoto(id, photo)
-            photoFile(app, photo).delete()
+            db.removeFile(id, photo)
+            mediaFile(app, photo).delete()
         }
     }
 
-    /** Removes the sighting and the app's copies of its photos; the gallery stays untouched. */
-    fun delete(id: Long, keepPhotos: Boolean = false) {
+    /** Removes the sighting and its files in the app; the gallery stays untouched. */
+    fun delete(id: Long, keepFiles: Boolean = false) {
         val s = sightings[id] ?: return
         sightings = sightings - id
         changed = SystemClock.elapsedRealtime()
         write {
             db.delete(id)
-            if (!keepPhotos) s.photos.forEach { photoFile(app, it).delete() }
+            if (!keepFiles) s.files.forEach { mediaFile(app, it).delete() }
         }
     }
 
@@ -386,7 +393,7 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
 
     /** The file the camera app writes to. Remembered on disk: the process may die while the camera is open. */
     fun newCapture(addTo: Long?): File {
-        val name = newPhotoName()
+        val name = newFileName(".jpg")
         prefs.edit().putString("capture", name).putLong("captureFor", addTo ?: 0).putBoolean("captured", false).apply()
         return File(captureDir(app), name)
     }
@@ -425,10 +432,10 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
         }
     }
 
-    /** The pending photo already is a sighting: show that animal instead of entering it again. */
+    /** The pending photo or recording already is a sighting: show that animal instead of entering it again. */
     private fun showEntry(): Boolean {
-        val photo = shot?.photo ?: return false
-        val entry = enteredUnnoticed(sightings.values, photo, banner) ?: return false
+        val file = shot?.file ?: return false
+        val entry = enteredUnnoticed(sightings.values, file, banner) ?: return false
         banner = null
         saved["banner"] = null
         keep(null)
@@ -445,14 +452,14 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
         val file = File(captureDir(app), name)
         viewModelScope.launch {
             ready.join()
-            if (file.length() == 0L && !photoFile(app, name).exists()) {
+            if (file.length() == 0L && !mediaFile(app, name).exists()) {
                 file.delete()
                 prefs.edit().remove("capture").apply()
                 return@launch
             }
             val taken = file.lastModified().takeIf { it > 0 } ?: System.currentTimeMillis()
             if (addTo == null) {
-                if (shot?.photo != name) dropShot()
+                if (shot?.file != name) dropShot()
                 keep(Shot(name, wallMillis(LocalDateTime.ofInstant(Instant.ofEpochMilli(taken), ZoneId.systemDefault()))))
                 banner = null
                 saved["banner"] = null
@@ -461,7 +468,7 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
             }
             val (copied, error) = withContext(Dispatchers.IO) {
                 val inGallery = !file.exists() || saveToGallery(app, file)
-                val copied = photoFile(app, name).exists() || saveCopy(app, name) { file.inputStream() }
+                val copied = mediaFile(app, name).exists() || saveCopy(app, name) { file.inputStream() }
                 val error = when {
                     !copied -> copyError { file.inputStream() }
                     !inGallery -> "Das Foto konnte nicht ins Album gespeichert werden. Es bleibt in der App."
@@ -477,34 +484,34 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
                 return@launch
             }
             if (!copied) {
-                if (shot?.photo == name) {
+                if (shot?.file == name) {
                     keep(null)
                     show(stack - "shot")
                 }
                 return@launch
             }
-            shot?.takeIf { it.photo == name }?.let { keep(it.copy(ready = true)) }
+            shot?.takeIf { it.file == name }?.let { keep(it.copy(ready = true)) }
             // a position fetched much later would not be where the photo was taken
             if (System.currentTimeMillis() - taken < 120_000) locateShot(name)
             recognize()
         }
     }
 
-    /** The photo whose position is still being looked up. */
+    /** The photo or recording whose position is still being looked up. */
     private var fixing: String? = null
 
-    private fun locateShot(photo: String) {
-        fixing = photo
+    private fun locateShot(file: String) {
+        fixing = file
         viewModelScope.launch {
             try {
                 val fix = currentLocation(app) ?: return@launch
-                shot?.takeIf { it.photo == photo }?.let { keep(it.copy(lat = fix.latitude, lon = fix.longitude)) }
+                shot?.takeIf { it.file == file }?.let { keep(it.copy(lat = fix.latitude, lon = fix.longitude)) }
                 // already entered while the position was still on its way
-                sightings.values.filter { photo in it.photos && it.lat == null }
+                sightings.values.filter { file in it.files && it.lat == null }
                     .forEach { s -> withLocation(s, fix.latitude, fix.longitude)?.let(::store) }
             } finally {
                 fixing = null
-                locating = locating - sightings.values.filter { photo in it.photos }.map { it.id }.toSet()
+                locating = locating - sightings.values.filter { file in it.files }.map { it.id }.toSet()
             }
         }
     }
@@ -514,12 +521,55 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
         if (uri == null) return
         viewModelScope.launch {
             ready.join()
-            val name = newPhotoName()
+            val name = newFileName(".jpg")
             val open = { app.contentResolver.openInputStream(uri) }
             val error = withContext(Dispatchers.IO) { if (saveCopy(app, name, open)) null else copyError(open) }
             if (error != null) toast(error)
             else if (id in sightings) attach(id, name)
         }
+    }
+
+    // Sound
+
+    /** Records until [finishRecording], back or the time limit; then the bird is looked for. */
+    fun record() {
+        if (recording != null) return
+        val r = Recording()
+        recording = r
+        dropShot()
+        show(listOf("record"))
+        val time = wallMillis()
+        viewModelScope.launch {
+            val samples = withContext(Dispatchers.IO) { r.run() }
+            if (recording !== r) return@launch
+            val file = newFileName(".wav")
+            val stored = samples != null && withContext(Dispatchers.IO) { writeWav(mediaFile(app, file), samples) }
+            if (recording !== r) {
+                mediaFile(app, file).delete()
+                return@launch
+            }
+            recording = null
+            if (!stored) {
+                toast(
+                    if (samples == null) "Das Mikrofon ist gerade nicht verfügbar."
+                    else "Die Aufnahme konnte nicht gespeichert werden. Ist der Speicher voll?",
+                )
+                show(emptyList())
+                return@launch
+            }
+            keep(Shot(file, time, ready = true))
+            show(listOf("shot"))
+            locateShot(file)
+            recognize()
+        }
+    }
+
+    fun finishRecording() {
+        if (!doubleTap()) recording?.stop()
+    }
+
+    override fun onCleared() {
+        recording?.stop()
     }
 
     // Recognition
@@ -530,15 +580,17 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
     }
 
     private fun recognize() {
-        val photo = shot?.photo ?: return
+        val file = shot?.file ?: return
         recognizing?.cancel()
         recognizing = viewModelScope.launch {
             ready.join()
             val region = counts
             val matches = withContext(recognition) {
                 try {
-                    val bitmap = BitmapFactory.decodeFile(photoFile(app, photo).path)!!
-                    recognizer.recognize(bitmap, region).map { it.speciesId to it.confidence }
+                    val path = mediaFile(app, file)
+                    val found = if (isSound(file)) recognizeBird(app, readWav(path), region)
+                    else recognizer.recognize(BitmapFactory.decodeFile(path.path)!!, region)
+                    found.map { it.speciesId to it.confidence }
                 } catch (e: Exception) {
                     Log.w("Faunadex", "recognition failed", e)
                     emptyList()
@@ -546,22 +598,22 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
                     emptyList()
                 }
             }.filter { it.first in species!! }
-            val current = shot?.takeIf { it.photo == photo } ?: return@launch
+            val current = shot?.takeIf { it.file == file } ?: return@launch
             keep(current.copy(matches = matches))
-            val best = matches.firstOrNull()
-            if (best != null && best.second >= SURE) enter(best.first, automatic = true)
+            // two birds can be sure at once: then both are offered
+            matches.singleOrNull { it.second >= SURE }?.let { enter(it.first, automatic = true) }
         }
     }
 
-    /** Creates the sighting for the photo just taken and shows the animal. */
+    /** Creates the sighting for the photo or recording just taken and shows the animal. */
     fun enter(speciesId: Int, automatic: Boolean = false) {
         val s = shot ?: return
         if (!automatic && doubleTap()) return
-        val entry = sighting(speciesId, s.time, s.lat, s.lon).copy(photos = listOf(s.photo))
+        val entry = sighting(speciesId, s.time, s.lat, s.lon).copy(files = listOf(s.file))
         val id = entry.id
         sightings = sightings + (id to entry)
-        write { db.put(entry, s.photo) }
-        if (fixing == s.photo) locating = locating + id
+        write { db.put(entry, s.file) }
+        if (fixing == s.file) locating = locating + id
         if (automatic) {
             banner = id
             saved["banner"] = id
@@ -571,16 +623,16 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
         show(listOf("detail:$speciesId"))
     }
 
-    /** "Rückgängig": removes exactly that sighting and offers the choice for the same photo. */
+    /** "Rückgängig": removes exactly that sighting and offers the choice for the same photo or recording. */
     fun undo() {
         val id = banner ?: return
         banner = null
         saved["banner"] = null
-        delete(id, keepPhotos = true)
+        delete(id, keepFiles = true)
         show(listOf("shot"))
     }
 
-    /** The automatic entry stays; the photo belongs to it now. */
+    /** The automatic entry stays; the file belongs to it now. */
     private fun keepEntry() {
         if (banner == null) return
         banner = null
@@ -588,12 +640,12 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
         keep(null)
     }
 
-    /** Leaving the result without entering it: the app copy goes, the gallery keeps the original. */
+    /** Leaving the result without entering it: the app's file goes, the gallery keeps the original photo. */
     private fun dropShot() {
         val s = shot ?: return
         recognizing?.cancel()
         keep(null)
-        if (sightings.values.none { s.photo in it.photos }) write { photoFile(app, s.photo).delete() }
+        if (sightings.values.none { s.file in it.files }) write { mediaFile(app, s.file).delete() }
     }
 
     fun toast(text: String) = Toast.makeText(app, text, Toast.LENGTH_LONG).show()

@@ -39,7 +39,7 @@ import java.time.LocalTime
 
 private fun utcDay(millis: Long) = wallTime(millis).toLocalDate()
 
-/** One sighting: its photos, date, time and place. Every change is saved at once. */
+/** One sighting: its photos, recording, date, time and place. Every change is saved at once. */
 @Composable
 fun SightingSheet(model: Model, species: Species, sighting: Sighting, actions: Actions) {
     val context = LocalContext.current
@@ -89,12 +89,13 @@ fun SightingSheet(model: Model, species: Species, sighting: Sighting, actions: A
                 }
                 sighting.photos.forEach { photo ->
                     AsyncImage(
-                        photoFile(context, photo), "Foto groß ansehen",
+                        mediaFile(context, photo), "Foto groß ansehen",
                         Modifier.size(96.dp).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { shown = photo },
                         contentScale = ContentScale.Crop,
                     )
                 }
             }
+            sighting.sounds.forEach { Player(mediaFile(context, it)) }
             Column(Modifier.clip(RoundedCornerShape(14.dp)).background(Color.White)) {
                 Fact(R.drawable.ic_calendar, "Datum", dateFormat.format(local)) { picker = 1 }
                 HorizontalDivider(color = RowLine)
@@ -110,7 +111,11 @@ fun SightingSheet(model: Model, species: Species, sighting: Sighting, actions: A
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Datum, Ort und Fotos dieser Sichtung werden aus der App gelöscht.", fontSize = 16.sp)
+                    Text(
+                        if (sighting.sounds.isEmpty()) "Datum, Ort und Fotos dieser Sichtung werden aus der App gelöscht."
+                        else "Datum, Ort, Fotos und Aufnahme dieser Sichtung werden aus der App gelöscht. Die Aufnahme gibt es nur hier.",
+                        fontSize = 16.sp,
+                    )
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         BigButton("Behalten", { confirm = false }, Modifier.weight(1f), color = null, height = 52)
                         BigButton(
@@ -201,7 +206,7 @@ private fun LargePhoto(photo: String, close: () -> Unit, remove: () -> Unit) {
         Surface(Modifier.fillMaxSize(), color = Ink) {
             Column(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 BackButton(close)
-                AsyncImage(photoFile(context, photo), "Dein Foto", Modifier.weight(1f).fillMaxWidth(), contentScale = ContentScale.Fit)
+                AsyncImage(mediaFile(context, photo), "Dein Foto", Modifier.weight(1f).fillMaxWidth(), contentScale = ContentScale.Fit)
                 BigButton("Foto entfernen", { ask = true }, Modifier.fillMaxWidth(), color = Color.White, textColor = Danger)
             }
         }

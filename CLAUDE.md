@@ -3,7 +3,7 @@
 Ein „Pokédex“ für freilebende Tiere als native Android-App. Wer ein Tier draußen sieht, markiert es als gesehen.
 Oberfläche und Texte sind deutsch. Private Nutzung (APK für den Nutzer und Freunde), kein Play Store.
 
-Mockups (verbindlich für Aussehen und Ablauf): https://claude.ai/artifact/2NTFcCKegduMuozsFzc9Mj (Seite „Version 2“ gilt, dazu Seite „Seltenheit“, Bild 2 bis 6, aber ohne Sterne, für die Farben Seite „Seltenheit in Farbe“ und für die Bildsuche Seite „Tier am Bild erkennen“, Variante C)
+Mockups (verbindlich für Aussehen und Ablauf): https://claude.ai/artifact/2NTFcCKegduMuozsFzc9Mj (Seite „Version 2“ gilt, dazu Seite „Seltenheit“, Bild 2 bis 6, aber ohne Sterne, für die Farben Seite „Seltenheit in Farbe“ und für die Bildsuche Seite „Tier am Bild erkennen“, Variante C, und für die Vogelstimmen Seite „Vogel am Gesang erkennen“, Variante A)
 
 Leitlinie: Die App bleibt einfach. Im Zweifel weniger Knöpfe, weniger Einstellungen, weniger Code.
 
@@ -18,7 +18,8 @@ Leitlinie: Die App bleibt einfach. Im Zweifel weniger Knöpfe, weniger Einstellu
   - sicher (ab 0,8): sofort als Sichtung mit Foto eintragen, Hinweis „Erkannt und eingetragen“ (bei „Selten“ und „Sehr selten“: „Seltener Fund eingetragen!“) mit „Rückgängig“ (führt zur Auswahl, das Foto bleibt erhalten)
   - unsicher: bester Vorschlag plus zwei weitere, ein Tipp trägt ein, oder „Keins davon, selbst suchen“ (Suche über alle Arten, das Foto wird dem gewählten Tier angehängt)
   - nichts Passendes (z. B. Insekt, Pflanze): „Leider nicht erkannt“
-- **Am Bild suchen:** zweiter Knopf neben der Kamera, für Tiere ohne Foto. Große Farbbilder der Region, auch von ungesehenen Tieren, nach Tiergruppe, häufige zuerst. Die Namenssuche geht über alle Gruppen. Ein Tipp zeigt das Tier groß („War es dieses Tier?“), „Ja“ trägt die Sichtung ein, „Nein, weiter suchen“ führt an dieselbe Stelle zurück. Die Liste selbst bleibt grau.
+- **Vogel hören:** nimmt bis zu 30 Sekunden auf („Fertig“ beendet früher, Zurück verwirft) und bestimmt den Vogel auf dem Gerät. Nur Vögel. Danach wie beim Foto: genau ein Vogel ab 0,8 wird sofort eingetragen, sonst Auswahl aus drei (auch wenn zwei Vögel sicher sind), unter 0,1 „Keinen Vogel erkannt“. Die Aufnahme hängt an der Sichtung und ist dort abspielbar. Es gibt sie nur in der App, nicht in der Galerie und nicht im Backup.
+- **Am Bild suchen:** dritter Knopf in der Liste, für Tiere ohne Foto. Große Farbbilder der Region, auch von ungesehenen Tieren, nach Tiergruppe, häufige zuerst. Die Namenssuche geht über alle Gruppen. Ein Tipp zeigt das Tier groß („War es dieses Tier?“), „Ja“ trägt die Sichtung ein, „Nein, weiter suchen“ führt an dieselbe Stelle zurück. Die Liste selbst bleibt grau.
 - **Sichtungen:** beliebig viele pro Tier, jede mit Datum, Uhrzeit, Ort und beliebig vielen Fotos. „Als gesehen markieren“ und „Wieder gesehen“ speichern Zeit und Standort sofort, ohne Standort eben ohne Ort. Alles nachträglich änderbar, Fotos per Kamera oder Galerie ergänzbar. Löschen fragt nach; ohne letzte Sichtung ist das Tier wieder ungesehen.
 - **Weltkarte:** Verbreitung orange, alle eigenen Fundorte als blaue Punkte, Legende darunter.
 - **Eigene Fotos:** jedes in der App aufgenommene Foto liegt im Galerie-Album „Faunadex“, dazu eine verkleinerte Kopie in der App. Löschen in der App lässt die Galerie unberührt.
@@ -30,7 +31,7 @@ Nicht vorgesehen: Fische, Insekten, Spinnen, Konten, Online-Erkennung.
 ## Technik
 
 - Kotlin mit Jetpack Compose und Material 3, jeweils neueste stabile Versionen (Kotlin, Android Gradle Plugin, Compose BOM, compileSdk/targetSdk). Keine Alpha- oder Beta-Versionen, keine XML-Layouts. Versionen stehen in `gradle/libs.versions.toml`.
-- Ein Modul `app`, Paket `de.faunadex`, minSdk 26. Bilder über Coil. Sonst nur Android-Bordmittel (SQLite, `HttpURLConnection`, `org.json`, `LocationManager`, `Geocoder`, Kamera-Intent, Photo Picker, `MediaStore`) und ONNX Runtime für die Erkennung. Kein CameraX, kein WorkManager, keine Google Play Services, kein Room, kein DI-Framework.
+- Ein Modul `app`, Paket `de.faunadex`, minSdk 26. Bilder über Coil. Sonst nur Android-Bordmittel (SQLite, `HttpURLConnection`, `org.json`, `LocationManager`, `Geocoder`, Kamera-Intent, Photo Picker, `MediaStore`, `AudioRecord`, `MediaPlayer`) und ONNX Runtime für die Erkennung. Kein CameraX, kein WorkManager, keine Google Play Services, kein Room, kein DI-Framework.
 - **Offline:** Liste, Suche, Filter und Markieren gehen immer. Bilder, Karten und Texte laden online und bleiben danach auf dem Gerät gespeichert. Ohne Netz erscheint ein Platzhalter, nie ein Absturz.
 
 ### Artendaten: `app/src/main/assets/species.db`
@@ -58,11 +59,17 @@ CREATE TABLE region (       -- in welcher Region wurde welche Art wie oft beobac
 
 ### Sichtungen: eigene Datenbank
 
-Sichtungen liegen getrennt von `species.db` (Schlüssel: `species.id`), damit neue Artendaten sie nie überschreiben. Sie sind das Einzige, was der Nutzer nicht wiederherstellen kann. Jede Schemaänderung braucht eine Migration, die vorhandene Sichtungen erhält, und einen Test dafür.
+Sichtungen liegen getrennt von `species.db` (Schlüssel: `species.id`), damit neue Artendaten sie nie überschreiben. Sie sind das Einzige, was der Nutzer nicht wiederherstellen kann. Jede Schemaänderung braucht eine Migration, die vorhandene Sichtungen erhält, und einen Test dafür. Die Tabelle `photo` enthält auch Tonaufnahmen, erkennbar an der Endung `.wav`.
 
-### Erkennung: `Recognizer.kt`
+### Erkennung von Fotos: `Recognizer.kt`
 
 BioCLIP (ViT-B/16, MIT-Lizenz), nur der Bild-Teil, Gewichte als 8 Bit gespeichert, gerechnet wird in Gleitkomma (rund 90 MB; reine 8-Bit-Rechnung liefert je nach Gerät andere Ergebnisse). Läuft komplett auf dem Gerät. `tools/build_recognition.py` erzeugt Modell und Text-Vektoren aller Arten. Bewertung: Mittel aus ganzem Bild und mittigem 60-%-Ausschnitt, Ähnlichkeit x 100, plus 0,6 x ln(Beobachtungen in der Region), dann Softmax über die Arten der Region und Ausschlussbegriffe (Insekt, Pflanze, Person ...). Gemessen mit 600 Fotos aus Deutschland: 74 % erster Vorschlag richtig, 87 % unter den ersten drei, ab 0,8 werden 66 % automatisch eingetragen, davon 91 % richtig. Mit Region „Ganze Welt“ sind es 58 % und 75 %.
+
+### Erkennung von Vogelstimmen: `Sound.kt`
+
+BirdNET+ V3.0 (FP16, 72 MB, Apache 2.0; „BirdNET“ nur als Quelle nennen, nicht als eigenen Namen verwenden). `tools/build_sound.py` legt Modell und Zuordnung zu den Arten an, nach jedem `build_species.py` neu ausführen. Mono, 32 kHz, Fenster von 3 Sekunden alle 1,5 Sekunden, je Art zählt der höchste Wert. Die Häufigkeit in der Region fließt nicht ein, sie machte das Ergebnis schlechter. Es kennt 550 der 554 deutschen Vogelarten. Gemessen mit 299 iNaturalist-Aufnahmen aus Deutschland, die jünger sind als die Trainingsdaten: 89 % erster Vorschlag richtig, 99 % unter den ersten drei, 73 % werden automatisch eingetragen, davon 95 % richtig. Mit „Ganze Welt“ sind es 88 % und 98 %. Von 50 Aufnahmen mit Insekten und Fröschen wurden 3 fälschlich als Vogel eingetragen.
+
+### ONNX Runtime
 
 ONNX Runtime bringt eine Microsoft-Telemetrie mit, die sich über einen ContentProvider selbst startet. Das Manifest entfernt ihn. Beim Aktualisieren der Bibliothek prüfen, dass das so bleibt.
 
@@ -75,7 +82,7 @@ ONNX Runtime bringt eine Microsoft-Telemetrie mit, die sich über einen ContentP
 ## Regeln
 
 - Fotos ohne freie Lizenz (`license_code` leer) nie verwenden. „Nicht kommerziell“ ist nur erlaubt, solange die App privat bleibt.
-- Standort und eigene Fotos bleiben auf dem Gerät. Ausnahmen: der Android-`Geocoder` für den Ortsnamen und die Sichtungen im verschlüsselten Cloud-Backup.
+- Standort, eigene Fotos und Tonaufnahmen bleiben auf dem Gerät. Ausnahmen: der Android-`Geocoder` für den Ortsnamen und die Sichtungen im verschlüsselten Cloud-Backup.
 - So wenig Code wie möglich, keine Funktionen auf Vorrat. Nicht triviale Logik bekommt einen kleinen Test.
 - Nicht committen oder pushen, außer der Nutzer sagt es.
 

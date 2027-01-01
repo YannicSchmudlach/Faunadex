@@ -20,10 +20,10 @@ private const val EDGE = 1600
 /** The camera's originals, until they are safely in the gallery. */
 fun captureDir(context: Context) = File(context.filesDir, "capture").apply { mkdirs() }
 
-/** The app's own reduced copies; never part of a backup. */
-fun photoFile(context: Context, name: String) = File(File(context.noBackupFilesDir, "photos").apply { mkdirs() }, name)
+/** The app's own reduced photos and the sound recordings; never part of a backup. */
+fun mediaFile(context: Context, name: String) = File(File(context.noBackupFilesDir, "photos").apply { mkdirs() }, name)
 
-fun newPhotoName(): String = "Faunadex_" + DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss_SSS").format(LocalDateTime.now()) + ".jpg"
+fun newFileName(type: String): String = "Faunadex_" + DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss_SSS").format(LocalDateTime.now()) + type
 
 /** Whether [open] starts like a picture; only reads its size. */
 fun isPicture(open: () -> InputStream?): Boolean = runCatching {
@@ -67,7 +67,7 @@ fun saveToGallery(context: Context, file: File): Boolean = runCatching {
 
 /** Writes an upright copy with a long edge of about [EDGE] px as [name]; false when [open] is no picture. */
 fun saveCopy(context: Context, name: String, open: () -> InputStream?): Boolean {
-    val target = photoFile(context, name)
+    val target = mediaFile(context, name)
     val tmp = File(target.path + ".tmp")
     return try {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }

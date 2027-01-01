@@ -122,9 +122,14 @@ data class Sighting(
     val lon: Double? = null,
     val place: String? = null,
     val placeEdited: Boolean = false,
-    /** File names in the app's photo directory. */
-    val photos: List<String> = emptyList(),
-)
+    /** Names of its photos and sound recordings, see [mediaFile]. */
+    val files: List<String> = emptyList(),
+) {
+    val photos get() = files.filterNot(::isSound)
+    val sounds get() = files.filter(::isSound)
+}
+
+fun isSound(file: String) = file.endsWith(".wav")
 
 data class Place(val lat: Double, val lon: Double, val name: String?)
 
@@ -150,11 +155,11 @@ fun pickedTime(old: Long, picked: LocalDateTime, now: Long = wallMillis()): Long
     else wallMillis(picked).takeIf { it <= now }
 
 /**
- * The sighting the pending [photo] was already entered as, although the restored screen state does not know it
+ * The sighting the pending [file] was already entered as, although the restored screen state does not know it
  * (the process died after the entry). Null = not entered yet, or it is the automatic entry [banner] still offers to undo.
  */
-fun enteredUnnoticed(sightings: Collection<Sighting>, photo: String, banner: Long?): Sighting? {
-    val entry = sightings.filter { photo in it.photos }
+fun enteredUnnoticed(sightings: Collection<Sighting>, file: String, banner: Long?): Sighting? {
+    val entry = sightings.filter { file in it.files }
     return entry.firstOrNull().takeIf { entry.none { it.id == banner } }
 }
 

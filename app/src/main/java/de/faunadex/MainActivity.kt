@@ -4,7 +4,6 @@ import android.Manifest
 import android.app.Application
 import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Build
@@ -30,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -69,10 +67,13 @@ class FaunadexApp : Application(), SingletonImageLoader.Factory {
     }
 }
 
-/** What needs the activity: camera, photo picker and permission dialogs. */
+/** What needs the activity: camera, microphone, photo picker and permission dialogs. */
 interface Actions {
     /** Takes a photo for recognition, or with [addTo] for an existing sighting. */
     fun camera(addTo: Long? = null)
+
+    /** Records a bird for recognition. */
+    fun record()
 
     /** Gallery photo for the sighting whose sheet is open. */
     fun pick()
@@ -89,7 +90,10 @@ class MainActivity : ComponentActivity(), Actions {
         val (what, value) = model.asked?.split(':') ?: return@registerForActivityResult
         model.asked = null
         if (what == "camera") startCamera(value.toLong().takeIf { it != 0L })
-        else if (hasLocationPermission(this)) model.locate(value.toLong())
+        else if (what == "record") {
+            if (granted(Manifest.permission.RECORD_AUDIO)) model.record()
+            else model.toast("Dafür braucht der Faunadex das Mikrofon. Erlaube es in den Android-Einstellungen unter Apps.")
+        } else if (hasLocationPermission(this)) model.locate(value.toLong())
     }
 
     override fun camera(addTo: Long?) {
@@ -97,7 +101,7 @@ class MainActivity : ComponentActivity(), Actions {
             if (addTo == null && !hasLocationPermission(this@MainActivity)) addAll(LOCATION_PERMISSIONS)
             val write = Manifest.permission.WRITE_EXTERNAL_STORAGE
             if (Build.VERSION.SDK_INT <= 28 &&
-                ContextCompat.checkSelfPermission(this@MainActivity, write) != PackageManager.PERMISSION_GRANTED
+                !granted(write)
             ) add(write)
         }
         if (missing.isEmpty()) return startCamera(addTo)
@@ -113,6 +117,19 @@ class MainActivity : ComponentActivity(), Actions {
             model.captured(false)
             model.toast("Keine Kamera-App gefunden.")
         }
+    }
+
+    override fun record() {
+        val microphone = Manifest.permission.RECORD_AUDIO
+        if (granted(microphone)) return model.record()
+        model.asked = "record:0"
+        permissions.launch(if (hasLocationPermission(this)) arrayOf(microphone) else LOCATION_PERMISSIONS + microphone)
+    }
+
+    // In the background the microphone only delivers silence.
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) model.recording?.stop()
     }
 
     override fun pick() = pickPicture.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
@@ -163,6 +180,7 @@ class MainActivity : ComponentActivity(), Actions {
                         screen == "settings" -> SettingsScreen(model)
                         screen == "region" -> RegionScreen(model)
                         screen == "sources" -> SourcesScreen(model)
+                        screen == "record" && model.recording != null -> RecordScreen(model, model.recording!!)
                         screen == "shot" && model.shot != null -> ShotScreen(model, this)
                         screen == "choose" && model.shot != null -> ChooseScreen(model)
                         else -> ListScreen(model, this)

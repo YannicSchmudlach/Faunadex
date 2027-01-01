@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,8 +29,8 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -176,31 +177,44 @@ fun Glyph(icon: Int, size: Int = 24, tint: Color = Ink, description: String? = n
     Icon(painterResource(icon), description, Modifier.size(size.dp), tint)
 }
 
-/** The yellow and outlined buttons with a leading icon; [tight] when two share a line. */
+/** The yellow and outlined buttons with a leading icon. */
 @Composable
 fun IconButtonBig(
     text: String, icon: Int, onClick: () -> Unit, modifier: Modifier = Modifier, color: Color? = Yellow, height: Int = 58,
-    shape: Shape = RoundedCornerShape(14.dp), tight: Boolean = false,
 ) {
-    val padding = if (tight) PaddingValues(horizontal = 14.dp) else ButtonDefaults.ContentPadding
+    val shape = RoundedCornerShape(14.dp)
     val content: @Composable RowScope.() -> Unit = {
         Glyph(icon, 24)
-        Spacer(Modifier.width(if (tight) 8.dp else 10.dp))
+        Spacer(Modifier.width(10.dp))
         Text(
-            text, fontSize = if (height > 52 && !tight) 19.sp else 17.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
-            maxLines = if (tight) 1 else Int.MAX_VALUE, autoSize = if (tight) shrinking(17) else null,
+            text, fontSize = if (height > 52) 19.sp else 17.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
         )
     }
     if (color == null) {
         OutlinedButton(
             onClick, modifier.heightIn(min = height.dp), shape = shape,
             colors = ButtonDefaults.outlinedButtonColors(contentColor = Ink),
-            border = BorderStroke(1.5.dp, Line), contentPadding = padding, content = content,
+            border = BorderStroke(1.5.dp, Line), content = content,
         )
     } else {
         Button(
             onClick, modifier.heightIn(min = height.dp), shape = shape,
-            colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = Ink), contentPadding = padding, content = content,
+            colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = Ink), content = content,
         )
+    }
+}
+
+/** One of the list's three ways to enter an animal: icon over a short word. */
+@Composable
+fun TileButton(text: String, icon: Int, onClick: () -> Unit, modifier: Modifier = Modifier, color: Color = Yellow) {
+    val shape = RoundedCornerShape(22.dp)
+    Button(
+        onClick, modifier.heightIn(min = 70.dp).shadow(6.dp, shape), shape = shape,
+        colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = Ink), contentPadding = PaddingValues(6.dp),
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Glyph(icon, 27)
+            Text(text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, autoSize = shrinking(15))
+        }
     }
 }

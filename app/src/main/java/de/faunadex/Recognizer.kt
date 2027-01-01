@@ -68,16 +68,7 @@ class Recognizer(context: Context) {
             val dim = header.getInt()
             val ids = IntArray(count) { header.getInt() }
             val vectors = labels.copyOfRange(header.position(), header.position() + count * dim)
-            // Mapped straight from the APK (stored uncompressed): no copy on disk or heap, and updates are picked up.
-            val session = app.assets.openFd("bioclip.onnx").use { fd ->
-                FileInputStream(fd.fileDescriptor).use { stream ->
-                    val model = stream.channel.map(FileChannel.MapMode.READ_ONLY, fd.startOffset, fd.length)
-                    OrtSession.SessionOptions().use { options ->
-                        options.setIntraOpNumThreads(min(4, Runtime.getRuntime().availableProcessors()))
-                        OrtEnvironment.getEnvironment().createSession(model, options)
-                    }
-                }
-            }
+            val session = openModel(app, "bioclip.onnx")
             if (!watching) {
                 app.registerComponentCallbacks(Release)
                 watching = true
@@ -104,6 +95,17 @@ class Recognizer(context: Context) {
 
         @Deprecated("Deprecated in Java")
         override fun onLowMemory() = Unit
+    }
+}
+
+/** Mapped straight from the APK (stored uncompressed): no copy on disk or heap, and updates are picked up. */
+fun openModel(context: Context, asset: String): OrtSession = context.assets.openFd(asset).use { fd ->
+    FileInputStream(fd.fileDescriptor).use { stream ->
+        val model = stream.channel.map(FileChannel.MapMode.READ_ONLY, fd.startOffset, fd.length)
+        OrtSession.SessionOptions().use { options ->
+            options.setIntraOpNumThreads(min(4, Runtime.getRuntime().availableProcessors()))
+            OrtEnvironment.getEnvironment().createSession(model, options)
+        }
     }
 }
 

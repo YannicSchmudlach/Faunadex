@@ -177,13 +177,17 @@ private fun SightingRow(sighting: Sighting, locating: Boolean, open: () -> Unit)
     ) {
         Box(Modifier.size(64.dp)) {
             val photo = sighting.photos.firstOrNull()
-            if (photo == null) {
+            if (photo == null && sighting.sounds.isNotEmpty()) {
+                Box(Modifier.fillMaxSize().background(Green, RoundedCornerShape(10.dp)), Alignment.Center) {
+                    Glyph(R.drawable.ic_sound, 34, Color.White, "Deine Aufnahme")
+                }
+            } else if (photo == null) {
                 Box(Modifier.fillMaxSize().background(Placeholder, RoundedCornerShape(10.dp)), Alignment.Center) {
                     Glyph(R.drawable.ic_pin, 28, Muted)
                 }
             } else {
                 AsyncImage(
-                    photoFile(context, photo), "Dein Foto", Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)),
+                    mediaFile(context, photo), "Dein Foto", Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp)),
                     contentScale = ContentScale.Crop,
                 )
             }

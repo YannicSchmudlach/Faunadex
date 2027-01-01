@@ -150,7 +150,7 @@ class LogicTest {
 
     @Test
     fun aPhotoIsEnteredOnlyOnce() {
-        val entry = Sighting(3, 42069, 0, 0, photos = listOf("a.jpg"))
+        val entry = Sighting(3, 42069, 0, 0, files = listOf("a.jpg"))
         // not entered yet, e.g. killed during recognition or after "Rückgängig"
         assertNull(enteredUnnoticed(listOf(entry), "b.jpg", null))
         // entered, but the restored state still waits for it

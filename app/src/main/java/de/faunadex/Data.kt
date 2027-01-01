@@ -73,12 +73,13 @@ class SightingDb(context: Context) : SQLiteOpenHelper(context, "sightings.db", n
 
     fun all(): Map<Long, Sighting> {
         val db = writableDatabase
-        val photos = db.list("SELECT sighting_id, file FROM photo ORDER BY id") { it.getLong(0) to it.getString(1) }
+        // recordings are in there too: one table for all files, so version 2 needs no change
+        val files = db.list("SELECT sighting_id, file FROM photo ORDER BY id") { it.getLong(0) to it.getString(1) }
             .groupBy({ it.first }, { it.second })
         return db.list("SELECT id, species_id, created, time, lat, lon, place, place_edited FROM sighting") { c ->
             Sighting(
                 c.getLong(0), c.getInt(1), c.getLong(2), c.getLong(3), c.doubleOrNull(4), c.doubleOrNull(5),
-                c.getString(6), c.getInt(7) != 0, photos[c.getLong(0)].orEmpty(),
+                c.getString(6), c.getInt(7) != 0, files[c.getLong(0)].orEmpty(),
             )
         }.associateBy { it.id }
     }
@@ -89,7 +90,7 @@ class SightingDb(context: Context) : SQLiteOpenHelper(context, "sightings.db", n
             "ifnull((SELECT max(id) FROM sighting), 0))",
     ) { it.getLong(0) }.first()
 
-    /** The sighting's own row; photos are written by [addPhoto] and [removePhoto]. */
+    /** The sighting's own row; its files are written by [addFile] and [removeFile]. */
     fun put(s: Sighting) {
         val values = ContentValues().apply {
             put("id", s.id)
@@ -104,7 +105,7 @@ class SightingDb(context: Context) : SQLiteOpenHelper(context, "sightings.db", n
         writableDatabase.insertWithOnConflict("sighting", null, values, SQLiteDatabase.CONFLICT_REPLACE)
     }
 
-    fun addPhoto(sighting: Long, file: String) {
+    fun addFile(sighting: Long, file: String) {
         val values = ContentValues().apply {
             put("sighting_id", sighting)
             put("file", file)
@@ -112,10 +113,10 @@ class SightingDb(context: Context) : SQLiteOpenHelper(context, "sightings.db", n
         writableDatabase.insertOrThrow("photo", null, values)
     }
 
-    /** A new sighting together with its photo: never one without the other. */
-    fun put(s: Sighting, photo: String) = transaction {
+    /** A new sighting together with its photo or recording: never one without the other. */
+    fun put(s: Sighting, file: String) = transaction {
         put(s)
-        addPhoto(s.id, photo)
+        addFile(s.id, file)
     }
 
     private fun transaction(work: () -> Unit) {
@@ -129,7 +130,7 @@ class SightingDb(context: Context) : SQLiteOpenHelper(context, "sightings.db", n
         }
     }
 
-    fun removePhoto(sighting: Long, file: String) {
+    fun removeFile(sighting: Long, file: String) {
         writableDatabase.delete("photo", "sighting_id = $sighting AND file = ?", arrayOf(file))
     }
 
