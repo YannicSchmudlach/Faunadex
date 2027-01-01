@@ -59,6 +59,27 @@ def query(cache, grp, region, max_pages=None):
     return found
 
 
+def families(cache, grp):
+    """Taxon ids of all families in one group."""
+    found, page = set(), 1
+    while True:
+        data = get(cache, "families_%s_p%d" % (grp, page), "taxa?" + urllib.parse.urlencode(
+            {"rank": "family", "taxon_id": GROUPS[grp], "per_page": 200, "page": page}))
+        found.update(t["id"] for t in data["results"])
+        if not data["results"] or page * 200 >= data["total_results"]:
+            return found
+        page += 1
+
+
+def by_family(taxa, families):
+    """Keeps families together: the family of the first taxon comes first, the order within a family stays."""
+    family = lambda t: next((a for a in t["ancestor_ids"] if a in families), t["id"])
+    first = {}
+    for t in taxa:
+        first.setdefault(family(t), len(first))
+    return sorted(taxa, key=lambda t: first[family(t)])
+
+
 # ISO 3166 list comes from GBIF; where iNaturalist calls the country differently, the name to look for
 ISO = "https://api.gbif.org/v1/enumeration/country"
 ALIASES = {
@@ -172,8 +193,7 @@ def collect(cache, max_pages=None):
         german = regions.pop("de")
         species.sort(key=lambda r: (0, -german[r["taxon"]["id"]]["count"], r["taxon"]["id"])
                      if r["taxon"]["id"] in german else (1, -r["count"], r["taxon"]["id"]))
-        for r in species:
-            t = r["taxon"]
+        for t in by_family([r["taxon"] for r in species], families(cache, grp)):
             name = next(clean(n) for n in (t.get("preferred_common_name"), t.get("english_common_name"), t["name"])
                         if n and n.strip())
             photo = t.get("default_photo") or {}
@@ -239,8 +259,10 @@ def check(path):
     assert one("SELECT MIN(nr), MAX(nr), COUNT(DISTINCT nr) FROM species") == (1, total, total)
     order = [r[0] for r in db.execute("SELECT grp FROM species ORDER BY nr")]
     assert order == sorted(order, key="svra".index)
-    first = {r[0] for r in db.execute("SELECT sci FROM species ORDER BY nr LIMIT 30")}
-    assert {"Capreolus capreolus", "Vulpes vulpes", "Sciurus vulgaris", "Erinaceus europaeus"} <= first, first
+    german = [r[0] for r in db.execute("SELECT sci FROM species JOIN region ON species_id = id WHERE region = 'DE' ORDER BY nr")]
+    assert german[0] == "Sciurus vulgaris", german[0]
+    for a, b in [("Passer domesticus", "Passer montanus"), ("Parus major", "Cyanistes caeruleus")]:  # families together
+        assert german.index(b) == german.index(a) + 1, (a, b)
     for sci, grp, name in [("Vulpes vulpes", "s", "Rotfuchs"), ("Alcedo atthis", "v", "Eisvogel"),
                            ("Salamandra salamandra", "a", "Feuersalamander")]:
         row = one("SELECT grp, name, continents FROM species WHERE sci=?", sci)
