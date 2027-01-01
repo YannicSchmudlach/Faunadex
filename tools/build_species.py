@@ -4,7 +4,7 @@ import argparse, csv, hashlib, json, os, re, sqlite3, time, unicodedata, urllib.
 API = "https://api.inaturalist.org/v1/"
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "app", "src", "main", "assets", "species.db")
-# Traits for "Am Bild suchen": columns of traits_de.csv and the letter each gets in species.traits
+# Traits for "Tier finden": columns of traits_de.csv and the letter each gets in species.traits
 TRAITS = {"col": "c", "size": "s", "pat": "p", "wo": "o", "beak": "b", "legs": "l",
           "ears": "e", "tail": "t", "extra": "x", "body": "k", "skin": "h"}
 GROUPS = {"s": "40151", "v": "3", "r": "26036", "a": "20978",

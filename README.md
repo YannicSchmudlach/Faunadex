@@ -7,7 +7,7 @@
 **Der Pokédex für echte Tiere.**<br>
 Tier draußen entdecken, fotografieren oder aufnehmen, sammeln.
 
-<img src="docs/liste.png" width="24%" alt="Tierliste für Deutschland: gesehene Tiere in Farbe, offene in Grau, oben das Wappen für die Abzeichen, unten die Knöpfe Fotografieren, Vogel hören und Am Bild suchen"> <img src="docs/aufnahme.png" width="24%" alt="Die App nimmt einen Vogel auf, neun Sekunden sind vergangen"> <img src="docs/erkannt.png" width="24%" alt="Ein Waldkauz wurde am Ruf erkannt und mit der Aufnahme eingetragen, darunter die Weltkarte mit Verbreitung und Fundort"> <img src="docs/tier.png" width="24%" alt="Seite der Blaumeise, Reiter Erkennen: die blaue Kappe als Nahaufnahme, darunter weitere Merkmale und der Hinweis auf die ähnliche Kohlmeise">
+<img src="docs/liste.png" width="24%" alt="Tierliste für Deutschland: gesehene Tiere in Farbe, offene in Grau, oben das Wappen für die Abzeichen, unten die Knöpfe Fotografieren, Vogel hören und Tier finden"> <img src="docs/aufnahme.png" width="24%" alt="Die App nimmt einen Vogel auf, neun Sekunden sind vergangen"> <img src="docs/erkannt.png" width="24%" alt="Ein Waldkauz wurde am Ruf erkannt und mit der Aufnahme eingetragen, darunter die Weltkarte mit Verbreitung und Fundort"> <img src="docs/tier.png" width="24%" alt="Seite der Blaumeise, Reiter Erkennen: die blaue Kappe als Nahaufnahme, darunter weitere Merkmale und der Hinweis auf die ähnliche Kohlmeise">
 
 <sub>Entwürfe mit gezeichneten Tieren. In der App siehst du echte Fotos.</sub>
 
@@ -19,7 +19,7 @@ Der Faunadex ist eine Android-App mit 34.263 Säugetieren, Vögeln, Reptilien, A
 
 - 📷 **Fotografieren:** Die App bestimmt das Tier auf deinem Foto.
 - 🎵 **Vogel hören:** Die App nimmt bis zu 30 Sekunden auf und bestimmt den Vogel am Gesang. Die Aufnahme kannst du später bei der Sichtung abspielen.
-- 🔍 **Am Bild suchen:** Weder Foto noch Aufnahme? Blättere durch große Farbbilder, die häufigsten Tiere zuerst, und tippe an, was du gesehen hast. Mit der Region Deutschland kannst du nach Farbe, Größe, Schnabel, Beinen, Ohren, Muster und mehr filtern.
+- 🔍 **Tier finden:** Weder Foto noch Aufnahme? Blättere durch große Farbbilder, die häufigsten Tiere zuerst, und tippe an, was du gesehen hast. Mit der Region Deutschland kannst du nach Farbe, Größe, Schnabel, Beinen, Ohren, Muster und mehr filtern.
 
 Foto und Gesang erkennt das Handy selbst, auch ohne Internet. Ist sich die App sicher, trägt sie das Tier gleich ein. Sonst macht sie bis zu drei Vorschläge, oder du suchst selbst.
 

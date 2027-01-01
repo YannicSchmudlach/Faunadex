@@ -28,6 +28,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.text.style.TextAlign
@@ -43,6 +44,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -51,6 +53,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
@@ -122,7 +125,7 @@ fun ListScreen(model: Model, actions: Actions) {
         ) {
             TileButton("Fotografieren", R.drawable.ic_camera, { actions.camera() }, Modifier.weight(1f))
             TileButton("Vogel hören", R.drawable.ic_mic, actions::record, Modifier.weight(1f))
-            TileButton("Am Bild suchen", R.drawable.ic_search, model::openFind, Modifier.weight(1f), Color.White)
+            TileButton("Tier finden", R.drawable.ic_search, model::openFind, Modifier.weight(1f), Color.White)
         }
     }
     if (sheet) FilterSheet(model) { sheet = false }
@@ -340,20 +343,24 @@ private fun Tile(species: Species, seen: Boolean, rarity: Rarity?, rated: Boolea
             smallPhoto(species.photoUrl), seen,
             Modifier.align(Alignment.CenterHorizontally).padding(top = 2.dp, bottom = 6.dp).size(68.dp).clip(RoundedCornerShape(14.dp)),
         )
-        // room for a name of two lines and the rarity, so that the tiles of a row end level
-        Column(Modifier.heightIn(min = with(LocalDensity.current) { if (rated) 48.sp.toDp() + 9.dp else 32.sp.toDp() })) {
-            Text(
-                // without the zero width space, hyphenation splits long compounds mid-word instead of at the hyphen
-                species.name.replace("-", "-\u200B"),
-                Modifier.semantics { contentDescription = "${species.name}, $state" },
-                color = if (seen) Ink else Muted,
-                style = TextStyle(
-                    fontFamily = Body, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp,
-                    hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph, localeList = LocaleList("de"),
-                ),
-            )
-            if (rarity != null) RarityChip(rarity, Modifier.padding(top = 5.dp), small = true)
-        }
+        // always room for two lines, longer names shrink, so that the rarity is at the same place in all tiles
+        Text(
+            // without the zero width space, hyphenation splits long compounds mid-word instead of at the hyphen
+            species.name.replace("-", "-\u200B"),
+            // not 34.sp: large fonts enlarge big sp values less than the text
+            Modifier.height(with(LocalDensity.current) { 8.5.sp.toDp() * 4 })
+                .semantics { contentDescription = "${species.name}, $state" },
+            color = if (seen) Ink else Muted, maxLines = 2, overflow = TextOverflow.Ellipsis, autoSize = shrinking(14),
+            style = TextStyle(
+                fontFamily = Body, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp,
+                hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph, localeList = LocaleList("de"),
+            ),
+        )
+        // invisible for animals from outside the region, so that their tiles are as high as the others
+        if (rated) RarityChip(
+            rarity ?: Rarity.COMMON,
+            (if (rarity == null) Modifier.alpha(0f).clearAndSetSemantics {} else Modifier).padding(top = 5.dp), small = true,
+        )
     }
 }
 

@@ -134,7 +134,7 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
 
     val grid = LazyGridState()
 
-    /** "Am Bild suchen" keeps its place while a picture is looked at. */
+    /** "Tier finden" keeps its place while a picture is looked at. */
     val findGrid = LazyGridState()
     var look by mutableStateOf(
         Look(saved["findQuery"] ?: "", saved["findGroup"], saved.get<Array<String>>("findTraits")?.toSet() ?: emptySet()),

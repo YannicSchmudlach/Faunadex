@@ -147,7 +147,7 @@ fun traitWords(species: Species): List<Pair<String, String>> {
 /** The drawn sizes an animal of group [grp] can be compared with. */
 fun sizes(grp: String): Feature? = FEATURES[grp]?.find { it.title.startsWith("So ") }
 
-/** Filters for "Am Bild suchen"; [detailed] = the region's animals have traits, otherwise only the group can be chosen. */
+/** Filters for "Tier finden"; [detailed] = the region's animals have traits, otherwise only the group can be chosen. */
 @Composable
 fun LookSheet(look: Look, hits: Int, detailed: Boolean, change: (Look) -> Unit, close: () -> Unit) {
     FilterFrame(hits, { change(Look(look.query)) }, close) {

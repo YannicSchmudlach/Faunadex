@@ -5,7 +5,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.sql.DriverManager
 
-/** The filter of "Am Bild suchen" against the species.db that ships. */
+/** The filter of "Tier finden" against the species.db that ships. */
 class LookTest {
     private val counts = HashMap<Int, Int>()
     private val german = DriverManager.getConnection("jdbc:sqlite:src/main/assets/species.db").use { db ->

@@ -21,13 +21,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** "Am Bild suchen": large pictures in colour, to recognise an animal there is no photo of. */
+/** "Tier finden": large pictures in colour, to recognise an animal there is no photo of. */
 @Composable
 fun FindScreen(model: Model) {
     val species = model.species ?: return
@@ -84,7 +87,15 @@ fun FindScreen(model: Model) {
                         s.photoUrl, true, Modifier.fillMaxWidth().aspectRatio(1.1f).clip(RoundedCornerShape(10.dp)),
                         fallback = smallPhoto(s.photoUrl),
                     )
-                    Text(s.name, Modifier.padding(top = 8.dp), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, lineHeight = 19.sp)
+                    // always room for two lines, longer names shrink, so that all tiles are the same size
+                    Text(
+                        // the zero width space allows a line break after a hyphen
+                        s.name.replace("-", "-\u200B"),
+                        // not 40.sp: large fonts enlarge big sp values less than the text
+                        Modifier.padding(top = 8.dp).height(with(LocalDensity.current) { 10.sp.toDp() * 4 })
+                            .semantics { contentDescription = s.name },
+                        fontSize = 16.sp, fontWeight = FontWeight.SemiBold, lineHeight = 19.sp, maxLines = 2, autoSize = shrinking(16),
+                    )
                     rarity[s.id]?.let { RarityChip(it, Modifier.padding(top = 5.dp), small = true) }
                 }
             }

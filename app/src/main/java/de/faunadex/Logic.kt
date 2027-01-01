@@ -74,7 +74,7 @@ fun filterSpecies(
     }
 }
 
-/** What someone remembers of an animal, for "Am Bild suchen"; [traits] as in [Species.traits]. */
+/** What someone remembers of an animal, for "Tier finden"; [traits] as in [Species.traits]. */
 data class Look(val query: String = "", val group: String? = null, val traits: Set<String> = emptySet()) {
     val filters get() = traits.size + if (group == null) 0 else 1
 
@@ -89,7 +89,7 @@ data class Look(val query: String = "", val group: String? = null, val traits: S
 }
 
 /**
- * The region's animals for "Am Bild suchen", the likeliest first. An animal has every chosen colour;
+ * The region's animals for "Tier finden", the likeliest first. An animal has every chosen colour;
  * of each other feature one of the chosen values is enough.
  * Rarity before count: pets are common, though hardly anyone reports them.
  */
