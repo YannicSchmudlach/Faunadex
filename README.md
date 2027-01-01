@@ -7,7 +7,7 @@
 **Der Pokédex für echte Tiere.**<br>
 Tier draußen entdecken, fotografieren oder aufnehmen, sammeln.
 
-<img src="docs/liste.png" width="24%" alt="Tierliste für Deutschland: gesehene Tiere in Farbe, offene in Grau, darunter die Knöpfe Fotografieren, Vogel hören und Am Bild suchen"> <img src="docs/aufnahme.png" width="24%" alt="Die App nimmt einen Vogel auf, neun Sekunden sind vergangen"> <img src="docs/erkannt.png" width="24%" alt="Ein Waldkauz wurde am Ruf erkannt und mit der Aufnahme eingetragen"> <img src="docs/tier.png" width="24%" alt="Seite des Rotfuchses mit Seltenheit und drei Sichtungen">
+<img src="docs/liste.png" width="24%" alt="Tierliste für Deutschland: gesehene Tiere in Farbe, offene in Grau, oben das Wappen für die Abzeichen, unten die Knöpfe Fotografieren, Vogel hören und Am Bild suchen"> <img src="docs/aufnahme.png" width="24%" alt="Die App nimmt einen Vogel auf, neun Sekunden sind vergangen"> <img src="docs/erkannt.png" width="24%" alt="Ein Waldkauz wurde am Ruf erkannt und mit der Aufnahme eingetragen, darunter die Weltkarte mit Verbreitung und Fundort"> <img src="docs/tier.png" width="24%" alt="Seite der Blaumeise, Reiter Erkennen: die blaue Kappe als Nahaufnahme, darunter weitere Merkmale und der Hinweis auf die ähnliche Kohlmeise">
 
 <sub>Entwürfe mit gezeichneten Tieren. In der App siehst du echte Fotos.</sub>
 
@@ -23,13 +23,19 @@ Der Faunadex ist eine Android-App mit 34.263 Säugetieren, Vögeln, Reptilien, A
 
 Foto und Gesang erkennt das Handy selbst, auch ohne Internet. Ist sich die App sicher, trägt sie das Tier gleich ein. Sonst macht sie bis zu drei Vorschläge, oder du suchst selbst.
 
+## Das erfährst du über jedes Tier
+
+- 🔎 **Erkennen:** Nahaufnahmen zeigen, woran du das Tier erkennst und womit man es leicht verwechselt. Das kannst du schon lesen, bevor du es gesehen hast, nur die Bilder sind dann noch grau.
+- 📋 **Steckbrief:** Maße, Futter, ein Größenvergleich, die Monate mit den meisten Meldungen in Deutschland und „Wusstest du?“.
+- 📍 **Deine Funde:** Alle deine Sichtungen mit Datum, Uhrzeit, Ort und beliebig vielen Fotos, dazu eine Weltkarte mit Verbreitung und Fundorten. Du kannst alles nachträglich ändern.
+
+Steckbrief und Karte öffnen sich, sobald du das Tier gesehen hast. Eigene Texte und Nahaufnahmen gibt es bisher für 120 häufige Arten. Zehn davon zeigen das ganze Foto, weil dessen Lizenz keine Ausschnitte erlaubt. Alle anderen Tiere haben das Foto und, wenn vorhanden, den Text aus Wikipedia, Landtiere aus Deutschland auch Merkmale wie Farbe und Größe.
+
 ## Was noch drinsteckt
 
 - 🌍 **Deine Region:** Die Liste zeigt die Tiere aus deinem Land, einem Kontinent oder der ganzen Welt. In Deutschland sind das 1.005 Arten.
 - ⭐ **Seltenheit:** Ein farbiges Schild zeigt, wie oft ein Tier in deiner Region gemeldet wird: häufig, gelegentlich, selten oder sehr selten.
 - 🏅 **Abzeichen:** Sammle Aufnäher in drei Stufen, zum Beispiel für Vögel, seltene Funde oder Tiere bei Nacht. Jedes Land, in dem du Tiere gesehen hast, bekommt einen eigenen.
-- 📍 **Sichtungen:** Jede hat Datum, Uhrzeit, Ort und beliebig viele Fotos. Du kannst alles nachträglich ändern.
-- 🗺️ **Karte und Beschreibung:** Bei gesehenen Tieren siehst du, wo sie leben und wo du sie entdeckt hast.
 - 📶 **Wenig Datenverbrauch:** Tierbilder laden auf Wunsch nur im WLAN und sind danach auch offline da.
 
 ## Installieren
@@ -83,6 +89,7 @@ Die APK liegt danach in `app/build/outputs/apk/debug/`. Für den x86-Emulator `-
 | `app/` | Die App in Kotlin mit Jetpack Compose |
 | `tools/build_species.py` | Erzeugt die Artenliste mit allen Regionen |
 | `tools/traits_de.csv` | Merkmale der 739 Landtiere Deutschlands für den Filter |
+| `tools/profiles_de.txt` | Eigene Texte und Bildausschnitte für die Tierseite |
 | `tools/build_recognition.py` | Erzeugt die Dateien für die Erkennung auf Fotos |
 | `tools/build_sound.py` | Erzeugt die Dateien für die Erkennung am Gesang |
 | `tools/build_badges.py` | Zeichnet die Abzeichen |
@@ -90,10 +97,10 @@ Die APK liegt danach in `app/build/outputs/apk/debug/`. Für den x86-Emulator `-
 
 ## Quellen
 
-- [iNaturalist](https://www.inaturalist.org): Arten und Fotos. Urheber und Lizenz stehen in der App beim Foto.
+- [iNaturalist](https://www.inaturalist.org): Arten, Fotos und Zahl der Meldungen. Urheber und Lizenz stehen in der App beim Foto.
 - [GBIF](https://www.gbif.org): Verbreitungskarten
 - [WoRMS](https://www.marinespecies.org): welche Tiere im Meer leben, CC BY
-- [Wikipedia](https://de.wikipedia.org): Beschreibungen, CC BY-SA
+- [Wikipedia](https://de.wikipedia.org): Beschreibungen, CC BY-SA, und Abgleich der Maße im Steckbrief
 - [AVONET](https://doi.org/10.6084/m9.figshare.16586228): Größe, Schnabel und Beine der Vögel, CC BY 4.0
 - [EltonTraits](https://doi.org/10.6084/m9.figshare.c.3306933): Größe der Säugetiere, CC0
 - [BioCLIP](https://github.com/Imageomics/bioclip): Erkennung auf Fotos, MIT-Lizenz
