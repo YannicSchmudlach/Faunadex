@@ -122,6 +122,8 @@ private val SOURCES = listOf(
     Triple("iNaturalist", "Artenliste und Fotos; Urheber und Lizenz stehen beim jeweiligen Foto.", "https://www.inaturalist.org"),
     Triple("GBIF", "Verbreitungskarten.", "https://www.gbif.org"),
     Triple("Wikipedia", "Beschreibungen, CC BY-SA.", "https://de.wikipedia.org"),
+    Triple("AVONET", "Größe, Schnabel und Beine der Vögel, CC BY 4.0.", "https://doi.org/10.6084/m9.figshare.16586228"),
+    Triple("EltonTraits", "Größe der Säugetiere, CC0.", "https://doi.org/10.6084/m9.figshare.c.3306933"),
     Triple("BioCLIP", "Erkennung auf dem Gerät, MIT-Lizenz.", "https://github.com/Imageomics/bioclip"),
     Triple("BirdNET+ V3.0", "Erkennung der Vogelstimmen auf dem Gerät, Apache-Lizenz 2.0.", "https://zenodo.org/records/24362980"),
     Triple("Barlow", "Schrift, SIL Open Font License (OFL).", "https://github.com/jpt/barlow"),

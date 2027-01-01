@@ -12,7 +12,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -26,28 +31,22 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun FindScreen(model: Model) {
     val species = model.species ?: return
-    val query = model.findQuery
-    val group = model.findGroup
+    val look = model.look
     val counts = model.counts
     val rarity = model.rarity
     // Not in the background: a first frame without animals would lose the scroll position on the way back.
-    val found = remember(query, group, counts, rarity) { lookalikes(species.values, query, group, counts, rarity) }
+    val found = remember(look, counts, rarity) { lookalikes(species.values, look, counts, rarity) }
+    var sheet by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().statusBarsPadding().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
         Column(
             Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             TitleBar("Welches Tier war es?", model::back)
-            SearchField("Name suchen, z. B. Meise", query, { model.find(group, it) }, Modifier.fillMaxWidth())
-            if (query.isBlank()) Segments(GROUPS, group) { model.find(it, query) }
-            Text(
-                when {
-                    query.isBlank() -> "${regionName(model.region)}, häufige Tiere zuerst"
-                    found.size == 1 -> "1 Tier gefunden"
-                    else -> "${count(found.size)} Tiere gefunden"
-                },
-                color = Muted, fontSize = 15.sp,
-            )
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                SearchField("Name suchen, z. B. Meise", look.query, { model.find(model.look.copy(query = it)) }, Modifier.weight(1f))
+                FilterButton(look.filters) { sheet = true }
+            }
         }
         LazyVerticalGrid(
             GridCells.Adaptive(140.dp), Modifier.fillMaxSize(), model.findGrid,
@@ -58,6 +57,23 @@ fun FindScreen(model: Model) {
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            // scrolls away, so that many choices leave room for the pictures
+            item("chosen", span = { GridItemSpan(maxLineSpan) }) {
+                Column {
+                    LookChips(look, model::find)
+                    Row(Modifier.heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            when {
+                                look == Look() -> "${regionName(model.region)}, häufige Tiere zuerst"
+                                found.size == 1 -> "1 Tier gefunden"
+                                else -> "${count(found.size)} Tiere gefunden"
+                            },
+                            Modifier.weight(1f), color = Muted, fontSize = 15.sp,
+                        )
+                        if (look.filters > 0) ResetButton { model.find(Look(look.query)) }
+                    }
+                }
+            }
             items(found, key = { it.id }) { s ->
                 Column(
                     Modifier.clip(RoundedCornerShape(14.dp)).background(Color.White)
@@ -74,12 +90,13 @@ fun FindScreen(model: Model) {
             }
             if (found.isEmpty()) item("empty", span = { GridItemSpan(maxLineSpan) }) {
                 Text(
-                    if (query.isBlank()) "Hier gibt es keine Tiere dieser Gruppe." else "Kein Tier mit diesem Namen.",
+                    if (look.filters == 0) "Kein Tier mit diesem Namen." else "Kein Tier passt zu allem. Nimm eine Angabe weg.",
                     Modifier.fillMaxWidth().padding(vertical = 40.dp), color = Muted, fontSize = 17.sp, textAlign = TextAlign.Center,
                 )
             }
         }
     }
+    if (sheet) LookSheet(look, found.size, model.region == "DE", model::find) { sheet = false }
 }
 
 /** One of the pictures, large: was it this animal? */

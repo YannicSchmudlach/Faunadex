@@ -19,6 +19,8 @@ val CONTINENTS = linkedMapOf(
 data class Species(
     val id: Int, val nr: Int, val sci: String, val name: String, val grp: String,
     val continents: List<String>, val photoUrl: String?, val photoCredit: String?, val worldCount: Int = 0,
+    /** What it looks like, as feature letter + value, e.g. "cN" = brown (tools/build_species.py); only for Germany's species. */
+    val traits: Set<String> = emptySet(),
 ) {
     val searchKey = searchText("$name $sci")
 }
@@ -68,15 +70,32 @@ fun filterSpecies(
     }
 }
 
+/** What someone remembers of an animal, for "Am Bild suchen"; [traits] as in [Species.traits]. */
+data class Look(val query: String = "", val group: String? = null, val traits: Set<String> = emptySet()) {
+    val filters get() = traits.size + if (group == null) 0 else 1
+
+    /** Colour and place mean the same for every group, all other features belong to one. */
+    fun withGroup(group: String?) = copy(
+        group = group,
+        traits = traits.filterTo(mutableSetOf()) { it[0] == 'c' || it[0] == 'o' && (it != "ol" || group != "r" && group != "a") },
+    )
+
+    fun toggle(trait: String) = copy(traits = if (trait in traits) traits - trait else traits + trait)
+}
+
 /**
- * The region's animals for "Am Bild suchen", the likeliest first. A name is looked for in every group.
+ * The region's animals for "Am Bild suchen", the likeliest first. An animal has every chosen colour;
+ * of each other feature one of the chosen values is enough.
  * Rarity before count: pets are common, though hardly anyone reports them.
  */
-fun lookalikes(
-    all: Collection<Species>, query: String, group: String, counts: Map<Int, Int>, rarity: Map<Int, Rarity>,
-): List<Species> {
-    val q = searchText(query.trim())
-    return all.filter { it.id in counts && if (q.isEmpty()) it.grp == group else q in it.searchKey }
+fun lookalikes(all: Collection<Species>, look: Look, counts: Map<Int, Int>, rarity: Map<Int, Rarity>): List<Species> {
+    val q = searchText(look.query.trim())
+    val (colours, others) = look.traits.partition { it[0] == 'c' }
+    val features = others.groupBy { it[0] }.values
+    return all.filter { s ->
+        s.id in counts && (look.group == null || s.grp == look.group) && q in s.searchKey &&
+            s.traits.containsAll(colours) && features.all { values -> values.any(s.traits::contains) }
+    }
         .sortedWith(compareBy<Species> { rarity[it.id] }.thenByDescending { counts[it.id] })
 }
 

@@ -1,9 +1,12 @@
 """Builds app/src/main/assets/species.db from iNaturalist. Re-run: python tools/build_species.py [--cache DIR]"""
-import argparse, hashlib, json, os, re, sqlite3, time, unicodedata, urllib.error, urllib.parse, urllib.request
+import argparse, csv, hashlib, json, os, re, sqlite3, time, unicodedata, urllib.error, urllib.parse, urllib.request
 
 API = "https://api.inaturalist.org/v1/"
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "app", "src", "main", "assets", "species.db")
+# Traits for "Am Bild suchen": columns of traits_de.csv and the letter each gets in species.traits
+TRAITS = {"col": "c", "size": "s", "pat": "p", "wo": "o", "beak": "b", "legs": "l",
+          "ears": "e", "tail": "t", "extra": "x", "body": "k", "skin": "h"}
 GROUPS = {"s": 40151, "v": 3, "r": 26036, "a": 20978}
 MINIMUM = {"s": 4000, "v": 9500, "r": 8000, "a": 4500}
 REGIONS = {c: {"place_id": p} for c, p in
@@ -196,9 +199,10 @@ def write(path, rows, regions):
   grp TEXT NOT NULL,
   continents TEXT NOT NULL,
   photo_url TEXT,
-  photo_credit TEXT
+  photo_credit TEXT,
+  traits TEXT
 )""")
-    db.executemany("INSERT INTO species VALUES (?,?,?,?,?,?,?,?)", rows)
+    db.executemany("INSERT INTO species VALUES (?,?,?,?,?,?,?,?,NULL)", rows)
     db.execute("""CREATE TABLE region (
   region TEXT NOT NULL,
   species_id INTEGER NOT NULL,
@@ -209,6 +213,21 @@ def write(path, rows, regions):
     db.commit()
     db.execute("VACUUM")
     db.close()
+
+
+def add_traits(path):
+    """Writes traits_de.csv into species.traits as tokens like "cN s2 bl": feature letter + value."""
+    db = sqlite3.connect(path)
+    with open(os.path.join(HERE, "traits_de.csv"), encoding="utf-8") as f:
+        rows = [(" ".join(letter + v for column, letter in TRAITS.items() for v in row[column] if v != "-"), int(row["id"]))
+                for row in csv.DictReader(f, delimiter=";")]
+    db.executemany("UPDATE species SET traits = ? WHERE id = ?", rows)
+    db.commit()
+    missing = db.execute("SELECT id, name FROM species JOIN region ON species_id = id "
+                         "WHERE region = 'DE' AND traits IS NULL").fetchall()
+    db.close()
+    if missing:
+        print("no traits, the filter will not find them:", missing, flush=True)
 
 
 def check(path):
@@ -252,6 +271,7 @@ if __name__ == "__main__":
         os.makedirs(cache, exist_ok=True)
     tmp = os.path.join(HERE, "species.db.tmp")  # outside assets, so a failed run ships nothing
     write(tmp, *collect(cache))
+    add_traits(tmp)
     check(tmp)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     os.replace(tmp, OUT)

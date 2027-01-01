@@ -136,9 +136,9 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
 
     /** "Am Bild suchen" keeps its place while a picture is looked at. */
     val findGrid = LazyGridState()
-    var findGroup by mutableStateOf<String>(saved["findGroup"] ?: "v")
-        private set
-    var findQuery by mutableStateOf<String>(saved["findQuery"] ?: "")
+    var look by mutableStateOf(
+        Look(saved["findQuery"] ?: "", saved["findGroup"], saved.get<Array<String>>("findTraits")?.toSet() ?: emptySet()),
+    )
         private set
     private val ready: Job
     private var recognizing: Job? = null
@@ -232,6 +232,7 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
     fun chooseRegion(code: String) {
         prefs.edit().putString("region", code).apply()
         show(emptyList())
+        find(Look()) // the traits only fit Germany
         viewModelScope.launch { useRegion(code) }
     }
 
@@ -251,17 +252,17 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
     fun open(screen: String) = show(stack + screen)
 
     fun openFind() {
-        find(findGroup, "")
+        find(Look())
         findGrid.requestScrollToItem(0)
         open("find")
     }
 
-    fun find(group: String, query: String) {
-        if (group == findGroup && query == findQuery) return // the search field reports its text on every return
-        findGroup = group
-        findQuery = query
-        saved["findGroup"] = group
-        saved["findQuery"] = query
+    fun find(l: Look) {
+        if (l == look) return // the search field reports its text on every return
+        look = l
+        saved["findQuery"] = l.query
+        saved["findGroup"] = l.group
+        saved["findTraits"] = l.traits.toTypedArray()
         findGrid.requestScrollToItem(0)
     }
 

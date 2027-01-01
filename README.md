@@ -19,7 +19,7 @@ Der Faunadex ist eine Android-App mit 30.902 Säugetieren, Vögeln, Reptilien un
 
 - 📷 **Fotografieren:** Die App bestimmt das Tier auf deinem Foto.
 - 🎵 **Vogel hören:** Die App nimmt bis zu 30 Sekunden auf und bestimmt den Vogel am Gesang. Die Aufnahme kannst du später bei der Sichtung abspielen.
-- 🔍 **Am Bild suchen:** Weder Foto noch Aufnahme? Blättere durch große Farbbilder, die häufigsten Tiere zuerst, und tippe an, was du gesehen hast.
+- 🔍 **Am Bild suchen:** Weder Foto noch Aufnahme? Blättere durch große Farbbilder, die häufigsten Tiere zuerst, und tippe an, was du gesehen hast. Mit der Region Deutschland kannst du nach Farbe, Größe, Schnabel, Beinen, Ohren, Muster und mehr filtern.
 
 Foto und Gesang erkennt das Handy selbst, auch ohne Internet. Ist sich die App sicher, trägt sie das Tier gleich ein. Sonst macht sie bis zu drei Vorschläge, oder du suchst selbst.
 
@@ -79,6 +79,7 @@ Die APK liegt danach in `app/build/outputs/apk/debug/`. Für den x86-Emulator `-
 |---|---|
 | `app/` | Die App in Kotlin mit Jetpack Compose |
 | `tools/build_species.py` | Erzeugt die Artenliste mit allen Regionen |
+| `tools/traits_de.csv` | Merkmale der 739 Arten Deutschlands für den Filter |
 | `tools/build_recognition.py` | Erzeugt die Dateien für die Erkennung auf Fotos |
 | `tools/build_sound.py` | Erzeugt die Dateien für die Erkennung am Gesang |
 | [`CLAUDE.md`](CLAUDE.md) | Funktionen, Datenformat und Regeln im Detail |
@@ -88,6 +89,8 @@ Die APK liegt danach in `app/build/outputs/apk/debug/`. Für den x86-Emulator `-
 - [iNaturalist](https://www.inaturalist.org): Arten und Fotos. Urheber und Lizenz stehen in der App beim Foto.
 - [GBIF](https://www.gbif.org): Verbreitungskarten
 - [Wikipedia](https://de.wikipedia.org): Beschreibungen, CC BY-SA
+- [AVONET](https://doi.org/10.6084/m9.figshare.16586228): Größe, Schnabel und Beine der Vögel, CC BY 4.0
+- [EltonTraits](https://doi.org/10.6084/m9.figshare.c.3306933): Größe der Säugetiere, CC0
 - [BioCLIP](https://github.com/Imageomics/bioclip): Erkennung auf Fotos, MIT-Lizenz
 - [BirdNET+ V3.0](https://zenodo.org/records/24362980): Erkennung am Gesang, Apache 2.0
 - [ONNX Runtime](https://github.com/microsoft/onnxruntime): führt die Erkennung aus, MIT-Lizenz

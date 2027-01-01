@@ -175,16 +175,23 @@ private fun Header(model: Model, seen: Int, total: Int, openFilter: () -> Unit) 
         Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SearchField("Tier suchen", filter.query, { model.update(model.filter.copy(query = it)) }, Modifier.weight(1f))
             val active = filter.groups.size + if (model.rarity.isEmpty()) 0 else filter.rarities.size
-            Button(
-                { focus.clearFocus(); openFilter() }, Modifier.fillMaxHeight().heightIn(min = 48.dp), shape = RoundedCornerShape(12.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp),
-            ) {
-                Glyph(R.drawable.ic_filter, 18, Color.White)
-                Spacer(Modifier.width(8.dp))
-                Text(if (active > 0) "Filter ($active)" else "Filter", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-            }
+            FilterButton(active, openFilter)
         }
         Segments(Status.entries.associateWith { it.label }, filter.status) { focus.clearFocus(); model.update(filter.copy(status = it)) }
+    }
+}
+
+/** Beside a search field, in a row as high as its tallest child. */
+@Composable
+fun FilterButton(active: Int, open: () -> Unit) {
+    val focus = LocalFocusManager.current
+    Button(
+        { focus.clearFocus(); open() }, Modifier.fillMaxHeight().heightIn(min = 48.dp), shape = RoundedCornerShape(12.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp),
+    ) {
+        Glyph(R.drawable.ic_filter, 18, Color.White)
+        Spacer(Modifier.width(8.dp))
+        Text(if (active > 0) "Filter ($active)" else "Filter", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -319,28 +326,42 @@ private fun Tile(species: Species, seen: Boolean, rarity: Rarity?, rated: Boolea
 @Composable
 private fun FilterSheet(model: Model, close: () -> Unit) {
     val filter = model.filter
+    FilterFrame(model.hits, { model.update(filter.copy(groups = emptySet(), rarities = emptySet())) }, close) {
+        Chips("Tiergruppe", GROUPS, filter.groups) { model.update(filter.copy(groups = it)) }
+        if (model.rarity.isNotEmpty()) {
+            Chips("Seltenheit", Rarity.entries.associateWith { it.label }, filter.rarities) { model.update(filter.copy(rarities = it)) }
+        }
+    }
+}
+
+/** The sheet around filters: title, reset and the button with the number of [hits] stay, [content] scrolls. */
+@Composable
+fun FilterFrame(hits: Int, reset: () -> Unit, close: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     ModalBottomSheet(
         close, sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
         containerColor = Background, scrimColor = Scrim, dragHandle = null,
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
     ) {
-        Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 26.dp),
-            verticalArrangement = Arrangement.spacedBy(22.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Filter", Modifier.weight(1f), style = heading(30, FontWeight.Bold))
-                TextButton({ model.update(filter.copy(groups = emptySet(), rarities = emptySet())) }) {
-                    Text("Zurücksetzen", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, textDecoration = TextDecoration.Underline)
-                }
-            }
-            Chips("Tiergruppe", GROUPS, filter.groups) { model.update(filter.copy(groups = it)) }
-            if (model.rarity.isNotEmpty()) {
-                Chips("Seltenheit", Rarity.entries.associateWith { it.label }, filter.rarities) { model.update(filter.copy(rarities = it)) }
-            }
-            BigButton("${count(model.hits)} ${if (model.hits == 1) "Tier" else "Tiere"} anzeigen", close, Modifier.fillMaxWidth(), height = 54)
+        Row(Modifier.padding(start = 20.dp, end = 8.dp, top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Filter", Modifier.weight(1f), style = heading(30, FontWeight.Bold))
+            ResetButton(reset)
         }
+        Column(
+            Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())
+                .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp), content = content,
+        )
+        HorizontalDivider(color = Segment)
+        BigButton(
+            "${count(hits)} ${if (hits == 1) "Tier" else "Tiere"} anzeigen", close,
+            Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 22.dp), height = 54,
+        )
     }
+}
+
+@Composable
+fun ResetButton(reset: () -> Unit) = TextButton(reset) {
+    Text("Zurücksetzen", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, textDecoration = TextDecoration.Underline)
 }
 
 @Composable

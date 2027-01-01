@@ -32,12 +32,13 @@ private fun <T> SQLiteDatabase.list(sql: String, vararg args: String, row: (Curs
 
 fun loadSpecies(context: Context): List<Species> = speciesDb(context) { db ->
     db.list(
-        "SELECT id, nr, sci, name, grp, continents, photo_url, photo_credit, count FROM species " +
+        "SELECT id, nr, sci, name, grp, continents, photo_url, photo_credit, count, traits FROM species " +
             "LEFT JOIN region ON region = 'world' AND species_id = id ORDER BY nr",
     ) { c ->
         Species(
             c.getInt(0), c.getInt(1), c.getString(2), c.getString(3), c.getString(4),
             c.getString(5).split(' ').filter(String::isNotEmpty), c.getString(6), c.getString(7), c.getInt(8),
+            c.getString(9)?.split(' ')?.toSet().orEmpty(),
         )
     }
 }

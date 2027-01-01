@@ -3,7 +3,7 @@
 Ein „Pokédex“ für freilebende Tiere als native Android-App. Wer ein Tier draußen sieht, markiert es als gesehen.
 Oberfläche und Texte sind deutsch. Private Nutzung (APK für den Nutzer und Freunde), kein Play Store.
 
-Mockups (verbindlich für Aussehen und Ablauf): https://claude.ai/artifact/2NTFcCKegduMuozsFzc9Mj (Seite „Version 2“ gilt, dazu Seite „Seltenheit“, Bild 2 bis 6, aber ohne Sterne, für die Farben Seite „Seltenheit in Farbe“ und für die Bildsuche Seite „Tier am Bild erkennen“, Variante C, und für die Vogelstimmen Seite „Vogel am Gesang erkennen“, Variante A)
+Mockups (verbindlich für Aussehen und Ablauf): https://claude.ai/artifact/2NTFcCKegduMuozsFzc9Mj (Seite „Version 2“ gilt, dazu Seite „Seltenheit“, Bild 2 bis 6, aber ohne Sterne, für die Farben Seite „Seltenheit in Farbe“ und für die Bildsuche Seite „Tier am Bild erkennen“, Variante C, mit dem Filter von Seite „Filter je Tiergruppe“, und für die Vogelstimmen Seite „Vogel am Gesang erkennen“, Variante A)
 
 Leitlinie: Die App bleibt einfach. Im Zweifel weniger Knöpfe, weniger Einstellungen, weniger Code.
 
@@ -19,7 +19,8 @@ Leitlinie: Die App bleibt einfach. Im Zweifel weniger Knöpfe, weniger Einstellu
   - unsicher: bester Vorschlag plus zwei weitere, ein Tipp trägt ein, oder „Keins davon, selbst suchen“ (Suche über alle Arten, das Foto wird dem gewählten Tier angehängt)
   - nichts Passendes (z. B. Insekt, Pflanze): „Leider nicht erkannt“
 - **Vogel hören:** nimmt bis zu 30 Sekunden auf („Fertig“ beendet früher, Zurück verwirft) und bestimmt den Vogel auf dem Gerät. Nur Vögel. Danach wie beim Foto: genau ein Vogel ab 0,8 wird sofort eingetragen, sonst Auswahl aus drei (auch wenn zwei Vögel sicher sind), unter 0,1 „Keinen Vogel erkannt“. Die Aufnahme hängt an der Sichtung und ist dort abspielbar. Es gibt sie nur in der App, nicht in der Galerie und nicht im Backup.
-- **Am Bild suchen:** dritter Knopf in der Liste, für Tiere ohne Foto. Große Farbbilder der Region, auch von ungesehenen Tieren, nach Tiergruppe, häufige zuerst. Die Namenssuche geht über alle Gruppen. Ein Tipp zeigt das Tier groß („War es dieses Tier?“), „Ja“ trägt die Sichtung ein, „Nein, weiter suchen“ führt an dieselbe Stelle zurück. Die Liste selbst bleibt grau.
+- **Am Bild suchen:** dritter Knopf in der Liste, für Tiere ohne Foto. Große Farbbilder der Region, auch von ungesehenen Tieren, häufige zuerst. Name und Filter gelten zusammen. Ein Tipp zeigt das Tier groß („War es dieses Tier?“), „Ja“ trägt die Sichtung ein, „Nein, weiter suchen“ führt an dieselbe Stelle zurück. Die Liste selbst bleibt grau.
+- **Filter bei „Am Bild suchen“:** gezeichnete Kacheln. Eine Tiergruppe, dazu Farbe, „Wo war es?“ und je Gruppe eigene Merkmale (`FEATURES` in `FindFilter.kt`): Größe, Schnabel, Beine, Gefieder / Ohren, Schwanz, Fell, Besonderes / Körper, Länge, Muster, Haut. Gewählte Farben müssen alle passen, bei jedem anderen Merkmal reicht eins. Keine Seltenheit (die kennt man nicht) und bei Amphibien kein Muster (zu unzuverlässig). Merkmale gibt es nur für die Arten Deutschlands, in anderen Regionen filtert nur die Tiergruppe. Beim Öffnen der Bildsuche ist der Filter leer.
 - **Sichtungen:** beliebig viele pro Tier, jede mit Datum, Uhrzeit, Ort und beliebig vielen Fotos. „Als gesehen markieren“ und „Wieder gesehen“ speichern Zeit und Standort sofort, ohne Standort eben ohne Ort. Alles nachträglich änderbar, Fotos per Kamera oder Galerie ergänzbar. Löschen fragt nach; ohne letzte Sichtung ist das Tier wieder ungesehen.
 - **Weltkarte:** Verbreitung orange, alle eigenen Fundorte als blaue Punkte, Legende darunter.
 - **Eigene Fotos:** jedes in der App aufgenommene Foto liegt im Galerie-Album „Faunadex“, dazu eine verkleinerte Kopie in der App. Löschen in der App lässt die Galerie unberührt.
@@ -47,7 +48,8 @@ CREATE TABLE species (
   grp TEXT NOT NULL,        -- s | v | r | a
   continents TEXT NOT NULL, -- Leerzeichen-getrennt: eu as af na sa au an (kann leer sein)
   photo_url TEXT,           -- iNaturalist "medium"; NULL, wenn Foto nicht frei lizenziert
-  photo_credit TEXT         -- Urheber und Lizenz, muss beim Foto angezeigt werden
+  photo_credit TEXT,        -- Urheber und Lizenz, muss beim Foto angezeigt werden
+  traits TEXT               -- Merkmale für den Filter, z. B. "cN s2 bl"; NULL außer bei Arten Deutschlands
 );
 CREATE TABLE region (       -- in welcher Region wurde welche Art wie oft beobachtet
   region TEXT NOT NULL,     -- Land: ISO-Code groß (DE). Kontinent klein: eu as af na sa au an. Alles: world
@@ -56,6 +58,16 @@ CREATE TABLE region (       -- in welcher Region wurde welche Art wie oft beobac
   PRIMARY KEY (region, species_id)
 ) WITHOUT ROWID;
 ```
+
+### Merkmale: `tools/traits_de.csv`
+
+Von Hand gepflegte Tabelle, ein Buchstabe je Wert, mehrere sind erlaubt. `add_traits` in `build_species.py` schreibt sie als Merkmalsbuchstabe + Wert in `species.traits`. Nach einer Änderung an der Tabelle reicht in `tools`: `python -c "import build_species as b; b.add_traits(b.OUT)"`. Neue Arten ohne Merkmale meldet das Skript, `LookTest` schlägt dann fehl.
+
+- `col`: G grün, Y gelb, R rot, O orange, B blau, N braun, S schwarz, W weiß, A grau. Rot und Orange stehen immer zusammen, weil beides leicht verwechselt wird.
+- `size`: Vögel und Säugetiere 1 bis 4 nach Masse (AVONET, EltonTraits), an den Grenzen zwei Stufen. Reptilien und Amphibien m, b, l, z (Streichholz bis Besen).
+- Die übrigen Buchstaben stehen in `FEATURES`.
+
+Gemessen an 90 neuen Fotos: auffälligste Farbe 96 % richtig, zwei Farben 89 %, Muster 86 % (Amphibien 67 %). Bei den 200 häufigsten Vögeln steht der richtige mit zwei Farben, Größe und Schnabel in 89 % der Fälle unter den ersten 12. Die Fotos hat Claude beurteilt, nicht unabhängige Nutzer.
 
 ### Sichtungen: eigene Datenbank
 
