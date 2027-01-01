@@ -38,7 +38,6 @@ val timeFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm 'Uhr'", L
 fun DetailScreen(model: Model, species: Species, actions: Actions) {
     val sightings = newestFirst(model.sightings.values, species.id)
     val seen = sightings.isNotEmpty()
-    val rarity = model.rarity[species.id]
     var retry by remember { mutableIntStateOf(0) }
 
     // Names every new position; also retries when a sighting from an offline moment is opened again.
@@ -46,46 +45,13 @@ fun DetailScreen(model: Model, species: Species, actions: Actions) {
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            Box(Modifier.fillMaxWidth().background(if (seen) HeroSeen else HeroUnseen).statusBarsPadding()) {
-                Column(Modifier.fillMaxWidth().padding(top = 40.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    key(retry) {
-                        Photo(
-                            species.photoUrl, seen, Modifier.size(216.dp).clip(RoundedCornerShape(24.dp)),
-                            "Foto: ${species.name}", fallback = smallPhoto(species.photoUrl),
-                        )
-                    }
-                    Text(
-                        species.photoCredit?.let { "Foto: $it" } ?: "Kein freies Foto vorhanden",
-                        Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp), color = MutedDark, fontSize = 12.sp,
-                        lineHeight = 15.sp, textAlign = TextAlign.Center,
-                    )
-                }
-                BackButton(model::back, Modifier.padding(start = 16.dp, top = 8.dp), "Zurück zur Liste")
-            }
+            key(retry) { Hero(species, seen, 216, model::back, "Zurück zur Liste") }
             Column(
                 Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = if (model.banner != null) 110.dp else 30.dp)
                     .navigationBarsPadding(),
                 verticalArrangement = Arrangement.spacedBy(18.dp),
             ) {
-                Column {
-                    Text("${number(species.nr)} · ${GROUPS[species.grp]}", color = Muted, style = heading(18))
-                    Text(species.name, style = heading(36, FontWeight.Bold))
-                    Text(species.sci, color = Muted, fontSize = 16.sp, fontStyle = FontStyle.Italic)
-                    FlowRow(
-                        Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        if (rarity != null) RarityChip(rarity)
-                        // the count explains the word: an animal can be common and still hardly ever be reported
-                        val here = model.counts[species.id]
-                        val reports = here ?: species.worldCount
-                        Text(
-                            "${count(reports)} ${if (reports == 1) "Meldung" else "Meldungen"} · " +
-                                regionName(if (here == null) "world" else model.region),
-                            color = Muted, fontSize = 15.sp,
-                        )
-                    }
-                }
+                Head(model, species, "${number(species.nr)} · ${GROUPS[species.grp]}")
                 if (!seen) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         BigButton("Als gesehen markieren", { actions.mark(species.id) }, Modifier.fillMaxWidth(), color = Yellow, height = 58)
@@ -128,7 +94,7 @@ fun DetailScreen(model: Model, species: Species, actions: Actions) {
             ) {
                 Glyph(R.drawable.ic_check, 26, Yellow)
                 Text(
-                    if (rarity?.isRare == true) "Seltener Fund eingetragen!" else "Erkannt und eingetragen", Modifier.weight(1f), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
+                    if (model.rarity[species.id]?.isRare == true) "Seltener Fund eingetragen!" else "Erkannt und eingetragen", Modifier.weight(1f), color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
                 )
                 TextButton(model::undo, Modifier.heightIn(min = 48.dp)) {
                     Text("Rückgängig", color = Yellow, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
@@ -137,6 +103,49 @@ fun DetailScreen(model: Model, species: Species, actions: Actions) {
         }
     }
     model.editing?.let { id -> model.sightings[id] }?.let { SightingSheet(model, species, it, actions) }
+}
+
+/** The animal's picture, [size] dp wide, with the credit its licence asks for. */
+@Composable
+fun Hero(species: Species, colored: Boolean, size: Int, back: () -> Unit, backTo: String) {
+    Box(Modifier.fillMaxWidth().background(if (colored) HeroSeen else HeroUnseen).statusBarsPadding()) {
+        Column(Modifier.fillMaxWidth().padding(top = 40.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Photo(
+                species.photoUrl, colored, Modifier.size(size.dp).clip(RoundedCornerShape(24.dp)),
+                "Foto: ${species.name}", fallback = smallPhoto(species.photoUrl),
+            )
+            Text(
+                species.photoCredit?.let { "Foto: $it" } ?: "Kein freies Foto vorhanden",
+                Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp), color = MutedDark, fontSize = 12.sp,
+                lineHeight = 15.sp, textAlign = TextAlign.Center,
+            )
+        }
+        BackButton(back, Modifier.padding(start = 16.dp, top = 8.dp), backTo)
+    }
+}
+
+/** Names, rarity and number of reports under the line [over]. */
+@Composable
+fun Head(model: Model, species: Species, over: String) {
+    Column {
+        Text(over, color = Muted, style = heading(18))
+        Text(species.name, style = heading(36, FontWeight.Bold))
+        Text(species.sci, color = Muted, fontSize = 16.sp, fontStyle = FontStyle.Italic)
+        FlowRow(
+            Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            model.rarity[species.id]?.let { RarityChip(it) }
+            // the count explains the word: an animal can be common and still hardly ever be reported
+            val here = model.counts[species.id]
+            val reports = here ?: species.worldCount
+            Text(
+                "${count(reports)} ${if (reports == 1) "Meldung" else "Meldungen"} · " +
+                    regionName(if (here == null) "world" else model.region),
+                color = Muted, fontSize = 15.sp,
+            )
+        }
+    }
 }
 
 @Composable

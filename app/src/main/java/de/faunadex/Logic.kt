@@ -68,6 +68,18 @@ fun filterSpecies(
     }
 }
 
+/**
+ * The region's animals for "Am Bild suchen", the likeliest first. A name is looked for in every group.
+ * Rarity before count: pets are common, though hardly anyone reports them.
+ */
+fun lookalikes(
+    all: Collection<Species>, query: String, group: String, counts: Map<Int, Int>, rarity: Map<Int, Rarity>,
+): List<Species> {
+    val q = searchText(query.trim())
+    return all.filter { it.id in counts && if (q.isEmpty()) it.grp == group else q in it.searchKey }
+        .sortedWith(compareBy<Species> { rarity[it.id] }.thenByDescending { counts[it.id] })
+}
+
 fun smallPhoto(url: String?) = url?.replace("/medium.", "/small.")
 
 /** Counts the visible pixels of one GBIF tile (tileX 0 = west, 1 = east half of the world) into [counts]. */

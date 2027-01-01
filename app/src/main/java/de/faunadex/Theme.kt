@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.heightIn
@@ -101,6 +102,9 @@ fun FaunaTheme(content: @Composable () -> Unit) {
     )
 }
 
+/** For single words in narrow places: [size] sp, smaller when they do not fit. */
+fun shrinking(size: Int) = TextAutoSize.StepBased(8.sp, size.sp, 0.5.sp)
+
 /** The rarity word on its colour; [small] for the list, where it shrinks to fit the narrow tile. */
 @Composable
 fun RarityChip(rarity: Rarity, modifier: Modifier = Modifier, small: Boolean = false) {
@@ -117,7 +121,7 @@ fun RarityChip(rarity: Rarity, modifier: Modifier = Modifier, small: Boolean = f
             .padding(horizontal = if (small) 7.dp else 11.dp, vertical = if (small) 2.dp else 4.dp),
         color = if (rarity == Rarity.RARE) Color.White else Ink, fontWeight = FontWeight.SemiBold, maxLines = 1,
         fontSize = if (small) 13.sp else 16.sp, lineHeight = if (small) 16.sp else 22.sp,
-        autoSize = if (small) TextAutoSize.StepBased(8.sp, 13.sp, 0.5.sp) else null,
+        autoSize = if (small) shrinking(13) else null,
     )
 }
 
@@ -172,27 +176,31 @@ fun Glyph(icon: Int, size: Int = 24, tint: Color = Ink, description: String? = n
     Icon(painterResource(icon), description, Modifier.size(size.dp), tint)
 }
 
-/** The yellow and outlined buttons with a leading icon. */
+/** The yellow and outlined buttons with a leading icon; [tight] when two share a line. */
 @Composable
 fun IconButtonBig(
     text: String, icon: Int, onClick: () -> Unit, modifier: Modifier = Modifier, color: Color? = Yellow, height: Int = 58,
-    shape: Shape = RoundedCornerShape(14.dp),
+    shape: Shape = RoundedCornerShape(14.dp), tight: Boolean = false,
 ) {
+    val padding = if (tight) PaddingValues(horizontal = 14.dp) else ButtonDefaults.ContentPadding
     val content: @Composable RowScope.() -> Unit = {
         Glyph(icon, 24)
-        Spacer(Modifier.width(10.dp))
-        Text(text, fontSize = if (height > 52) 19.sp else 17.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
+        Spacer(Modifier.width(if (tight) 8.dp else 10.dp))
+        Text(
+            text, fontSize = if (height > 52 && !tight) 19.sp else 17.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
+            maxLines = if (tight) 1 else Int.MAX_VALUE, autoSize = if (tight) shrinking(17) else null,
+        )
     }
     if (color == null) {
         OutlinedButton(
             onClick, modifier.heightIn(min = height.dp), shape = shape,
             colors = ButtonDefaults.outlinedButtonColors(contentColor = Ink),
-            border = BorderStroke(1.5.dp, Line), content = content,
+            border = BorderStroke(1.5.dp, Line), contentPadding = padding, content = content,
         )
     } else {
         Button(
             onClick, modifier.heightIn(min = height.dp), shape = shape,
-            colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = Ink), content = content,
+            colors = ButtonDefaults.buttonColors(containerColor = color, contentColor = Ink), contentPadding = padding, content = content,
         )
     }
 }

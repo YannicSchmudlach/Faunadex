@@ -16,6 +16,7 @@ Tier draußen entdecken, fotografieren, sammeln.
 ## Was die App kann
 
 - 📷 **Fotografieren und erkennen:** Die App bestimmt das Tier direkt auf dem Handy, auch ohne Internet. Ist sie sicher, trägt sie es gleich ein. Sonst macht sie Vorschläge.
+- 🔍 **Am Bild suchen:** Kein Foto geschafft? Blättere durch große Farbbilder, die häufigsten Tiere zuerst, und tippe an, was du gesehen hast.
 - 🐾 **Sammeln:** 30.902 Säugetiere, Vögel, Reptilien und Amphibien. Was du noch nicht gesehen hast, bleibt grau.
 - 🌍 **Region wählen:** Zeigt nur Tiere aus deinem Land, einem Kontinent oder der ganzen Welt. In Deutschland sind das 739 Arten.
 - ⭐ **Seltenes entdecken:** Bei jedem Tier steht, ob es in deiner Region häufig, gelegentlich, selten oder sehr selten gemeldet wird.

@@ -146,6 +146,7 @@ class MainActivity : ComponentActivity(), Actions {
                     val species = model.species
                     val screen = model.stack.lastOrNull()
                     BackHandler(screen != null) { model.back() }
+                    val looked = screen?.substringAfter("look:", "")?.toIntOrNull()?.let { species?.get(it) }
                     val selected = screen?.substringAfter("detail:", "")?.toIntOrNull()?.let { species?.get(it) }
                     when {
                         species == null -> Box(contentAlignment = Alignment.Center) {
@@ -157,6 +158,8 @@ class MainActivity : ComponentActivity(), Actions {
                             )
                         }
                         selected != null -> key(selected.id) { DetailScreen(model, selected, this) }
+                        looked != null -> LookScreen(model, looked, this)
+                        screen == "find" -> FindScreen(model)
                         screen == "settings" -> SettingsScreen(model)
                         screen == "region" -> RegionScreen(model)
                         screen == "sources" -> SourcesScreen(model)

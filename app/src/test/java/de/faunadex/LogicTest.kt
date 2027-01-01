@@ -56,6 +56,23 @@ class LogicTest {
     }
 
     @Test
+    fun lookalikesLikeliestFirst() {
+        val birds = listOf(
+            Species(4, 4, "Parus major", "Kohlmeise", "v", emptyList(), null, null),
+            Species(5, 5, "Cyanistes caeruleus", "Blaumeise", "v", emptyList(), null, null),
+            Species(6, 6, "Gallus gallus", "Haushuhn", "v", emptyList(), null, null),
+        )
+        val counts = mapOf(1 to 50, 2 to 10, 4 to 20, 5 to 30, 6 to 1)
+        val rarity = mapOf(1 to Rarity.COMMON, 2 to Rarity.RARE, 4 to Rarity.COMMON, 5 to Rarity.COMMON, 6 to Rarity.COMMON)
+        fun ids(query: String, group: String, rarity: Map<Int, Rarity>) = lookalikes(all + birds, query, group, counts, rarity).map { it.id }
+        assertEquals("a pet stays before rare animals", listOf(5, 4, 6, 2), ids("", "v", rarity))
+        assertEquals("whole world: by count alone", listOf(5, 4, 2, 6), ids("", "v", emptyMap()))
+        assertEquals("names are found in every group", listOf(1), ids(" FUCHS", "v", rarity))
+        assertEquals(listOf(5, 4), ids("meise", "s", rarity))
+        assertEquals("not in this region", emptyList<Int>(), ids("", "r", rarity))
+    }
+
+    @Test
     fun tileReduction() {
         val counts = IntArray(COLS * ROWS)
         val pixels = IntArray(512 * 512)

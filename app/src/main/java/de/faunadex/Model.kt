@@ -130,6 +130,13 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
         }
 
     val grid = LazyGridState()
+
+    /** "Am Bild suchen" keeps its place while a picture is looked at. */
+    val findGrid = LazyGridState()
+    var findGroup by mutableStateOf<String>(saved["findGroup"] ?: "v")
+        private set
+    var findQuery by mutableStateOf<String>(saved["findQuery"] ?: "")
+        private set
     private val ready: Job
     private var recognizing: Job? = null
 
@@ -240,6 +247,21 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
 
     fun open(screen: String) = show(stack + screen)
 
+    fun openFind() {
+        find(findGroup, "")
+        findGrid.requestScrollToItem(0)
+        open("find")
+    }
+
+    fun find(group: String, query: String) {
+        if (group == findGroup && query == findQuery) return // the search field reports its text on every return
+        findGroup = group
+        findQuery = query
+        saved["findGroup"] = group
+        saved["findQuery"] = query
+        findGrid.requestScrollToItem(0)
+    }
+
     fun openSpecies(id: Int) = open("detail:$id")
 
     private fun doubleTap() = isDoubleTap(changed, SystemClock.elapsedRealtime())
@@ -299,7 +321,10 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
     fun mark(speciesId: Int): Long? {
         if (doubleTap()) return null
         changed = SystemClock.elapsedRealtime()
-        return sighting(speciesId, wallMillis()).also(::store).id
+        val id = sighting(speciesId, wallMillis()).also(::store).id
+        // found by its picture: on to the animal's page, from where back leads to the list
+        if (stack.lastOrNull() == "look:$speciesId") show(listOf("detail:$speciesId"))
+        return id
     }
 
     fun locate(id: Long) {

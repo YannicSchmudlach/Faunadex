@@ -105,12 +105,15 @@ fun ListScreen(model: Model, actions: Actions) {
                 }
             }
         }
-        IconButtonBig(
-            "Tier fotografieren", R.drawable.ic_camera, { actions.camera() },
-            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 22.dp)
-                .shadow(6.dp, CircleShape),
-            height = 60, shape = CircleShape,
-        )
+        Row(
+            Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = 22.dp)
+                .widthIn(max = 420.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            val button = Modifier.weight(1f).shadow(6.dp, CircleShape)
+            IconButtonBig("Fotografieren", R.drawable.ic_camera, { actions.camera() }, button, height = 60, shape = CircleShape, tight = true)
+            IconButtonBig("Am Bild suchen", R.drawable.ic_search, model::openFind, button, Color.White, 60, CircleShape, tight = true)
+        }
     }
     if (sheet) FilterSheet(model) { sheet = false }
 }
@@ -181,16 +184,22 @@ private fun Header(model: Model, seen: Int, total: Int, openFilter: () -> Unit) 
                 Text(if (active > 0) "Filter ($active)" else "Filter", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             }
         }
-        Row(Modifier.fillMaxWidth().background(Segment, RoundedCornerShape(12.dp)).padding(3.dp)) {
-            Status.entries.forEach { status ->
-                val on = filter.status == status
-                Box(
-                    Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(10.dp))
-                        .background(if (on) Color.White else Color.Transparent)
-                        .selectable(on) { focus.clearFocus(); model.update(filter.copy(status = status)) },
-                    Alignment.Center,
-                ) { Text(status.label, fontSize = 16.sp, fontWeight = FontWeight.SemiBold) }
-            }
+        Segments(Status.entries.associateWith { it.label }, filter.status) { focus.clearFocus(); model.update(filter.copy(status = it)) }
+    }
+}
+
+/** One of a few choices side by side; long words shrink to fit. */
+@Composable
+fun <T> Segments(options: Map<T, String>, chosen: T, choose: (T) -> Unit) {
+    Row(Modifier.fillMaxWidth().background(Segment, RoundedCornerShape(12.dp)).padding(3.dp)) {
+        options.forEach { (key, label) ->
+            val on = key == chosen
+            Box(
+                Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(10.dp))
+                    .background(if (on) Color.White else Color.Transparent)
+                    .selectable(on) { choose(key) }.padding(horizontal = 4.dp),
+                Alignment.Center,
+            ) { Text(label, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, autoSize = shrinking(16)) }
         }
     }
 }

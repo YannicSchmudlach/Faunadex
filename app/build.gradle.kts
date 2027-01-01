@@ -12,8 +12,8 @@ android {
         applicationId = "de.faunadex"
         minSdk = 26
         targetSdk = 37
-        versionCode = 4
-        versionName = "2.2"
+        versionCode = 5
+        versionName = "2.3"
         // Phones are arm64; build the emulator APK with -Pabi=x86.
         ndk { abiFilters += providers.gradleProperty("abi").getOrElse("arm64-v8a") }
     }
