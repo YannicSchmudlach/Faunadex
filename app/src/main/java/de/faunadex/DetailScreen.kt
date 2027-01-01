@@ -75,14 +75,7 @@ fun DetailScreen(model: Model, species: Species, actions: Actions) {
                         Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically,
                     ) {
-                        if (rarity != null) {
-                            Text(
-                                rarity.label,
-                                Modifier.background(if (rarity.isRare) Yellow else Locked, RoundedCornerShape(15.dp))
-                                    .padding(horizontal = 11.dp, vertical = 4.dp),
-                                fontSize = 16.sp, fontWeight = FontWeight.SemiBold,
-                            )
-                        }
+                        if (rarity != null) RarityChip(rarity)
                         // the count explains the word: an animal can be common and still hardly ever be reported
                         val here = model.counts[species.id]
                         val reports = here ?: species.worldCount
