@@ -1,4 +1,4 @@
-"""Builds app/src/main/assets/species.db from iNaturalist. Re-run: python tools/build_species.py [--cache DIR]"""
+"""Builds app/src/main/assets/species.db from iNaturalist (and WoRMS for what lives in the sea). Re-run: python tools/build_species.py [--cache DIR]"""
 import argparse, csv, hashlib, json, os, re, sqlite3, time, unicodedata, urllib.error, urllib.parse, urllib.request
 
 API = "https://api.inaturalist.org/v1/"
@@ -7,8 +7,12 @@ OUT = os.path.join(HERE, "..", "app", "src", "main", "assets", "species.db")
 # Traits for "Am Bild suchen": columns of traits_de.csv and the letter each gets in species.traits
 TRAITS = {"col": "c", "size": "s", "pat": "p", "wo": "o", "beak": "b", "legs": "l",
           "ears": "e", "tail": "t", "extra": "x", "body": "k", "skin": "h"}
-GROUPS = {"s": 40151, "v": 3, "r": 26036, "a": 20978}
-MINIMUM = {"s": 4000, "v": 9500, "r": 8000, "a": 4500}
+GROUPS = {"s": "40151", "v": "3", "r": "26036", "a": "20978",
+          # cnidarians, comb jellies, echinoderms, molluscs, crustaceans, horseshoe crabs, bristle worms, sea squirts,
+          # sponges; collect() keeps only those of the sea
+          "m": "47534,51508,47549,47115,85493,48309,47490,130868,48824"}
+MINIMUM = {"s": 4000, "v": 9500, "r": 8000, "a": 4500, "m": 2000}
+URCHINS = 47548
 REGIONS = {c: {"place_id": p} for c, p in
            [("eu", 97391), ("as", 97395), ("af", 97392), ("na", 97394), ("sa", 97389), ("au", 97393)]}
 # iNaturalist has no usable Antarctica place, so a bounding box south of 60 degrees
@@ -122,20 +126,22 @@ def country_counts(cache):
     """{ISO code: {taxon id: observations}} for every country with data; Germany comes from the main queries."""
     counts = {}
     for code, place in places(cache).items():
-        if code != "DE":
+        for name, groups in ("country", "svra"), ("water", "m"):  # apart, so older caches stay valid
+            if code == "DE":
+                continue
             params = {"quality_grade": "research", "captive": "false", "per_page": 500, "place_id": place,
-                      "taxon_id": ",".join(map(str, GROUPS.values()))}
+                      "taxon_id": ",".join(GROUPS[g] for g in groups)}
             found, page = {}, 1
             while True:
-                data = get(cache, "country_%s_p%d" % (code, page),
+                data = get(cache, "%s_%s_p%d" % (name, code, page),
                            "observations/species_counts?" + urllib.parse.urlencode({**params, "page": page}))
                 found.update((r["taxon"]["id"], r["count"]) for r in data["results"])
                 if not data["results"] or page * 500 >= data["total_results"]:
                     break
                 page += 1
             assert len(found) >= 0.98 * data["total_results"], "pages repeat: " + code
-            counts[code] = found
-            print("country", code, len(found), flush=True)
+            counts.setdefault(code, {}).update(found)
+            print(name, code, len(found), flush=True)
     return counts
 
 
@@ -180,12 +186,46 @@ def add_missing_photos(cache, rows):
     return [row[:6] + photos.get(row[0], row[6:]) for row in rows]
 
 
+def usual(result, germany, europe):
+    """Sea animals only if one can come across them without being a deep-sea diver."""
+    taxon = result["taxon"]
+    return (taxon["id"] in germany or europe.get(taxon["id"], {"count": 0})["count"] >= 5
+            or result["count"] >= (50 if URCHINS in taxon["ancestor_ids"] else 500))
+
+
+def habitats(cache, names):
+    """{name: (lives in the sea or brackish water, lives in fresh water or on land)} according to WoRMS."""
+    found = {}
+    for i in range(0, len(names), 50):
+        part = names[i:i + 50]
+        url = ("https://www.marinespecies.org/rest/AphiaRecordsByNames?like=false&marine_only=false&"
+               + urllib.parse.urlencode([("scientificnames[]", n) for n in part]))
+        data = get(cache, "worms_" + hashlib.md5(url.encode()).hexdigest(), url)
+        assert len(data) == len(part), "WoRMS no longer answers name by name"
+        for name, records in zip(part, data):
+            found[name] = (any(r["isMarine"] or r["isBrackish"] for r in records),
+                           any(r["isFreshwater"] or r["isTerrestrial"] for r in records))
+        print("sea", i + len(part), "/", len(names), flush=True)
+    return found
+
+
+def at_sea(cache, names):
+    """Those of the species that live in the sea. WoRMS is slow, so it is asked species by species only for mixed or unclear genera."""
+    genera = habitats(cache, sorted({n.split()[0] for n in names}))
+    unclear = habitats(cache, sorted(n for n in names if genera[n.split()[0]] in ((True, True), (False, False))))
+    return {n for n in names if unclear.get(n, genera[n.split()[0]])[0]}
+
+
 def collect(cache, max_pages=None):
     rows, counts = [], {}  # counts: {region: {taxon id: observations}}
     for grp in GROUPS:
         world = query(cache, grp, None, max_pages)
         regions = {region: query(cache, grp, region, max_pages) for region in REGIONS}
         species = [r for r in world.values() if r["taxon"]["rank"] == "species"]
+        if grp == "m":
+            species = [r for r in species if usual(r, regions["de"], regions["eu"])]
+            sea = at_sea(cache, [r["taxon"]["name"] for r in species])
+            species = [r for r in species if r["taxon"]["name"] in sea]
         assert max_pages or len(species) >= MINIMUM[grp], "too few species in %s: %d" % (grp, len(species))
         for region, found in [("world", world), *regions.items()]:
             counts.setdefault("DE" if region == "de" else region, {}).update(
@@ -242,6 +282,7 @@ def add_traits(path):
         rows = [(" ".join(letter + v for column, letter in TRAITS.items() for v in row[column] if v != "-"), int(row["id"]))
                 for row in csv.DictReader(f, delimiter=";")]
     db.executemany("UPDATE species SET traits = ? WHERE id = ?", rows)
+    db.execute("UPDATE species SET traits = 'ow' WHERE grp = 'm'")
     db.commit()
     missing = db.execute("SELECT id, name FROM species JOIN region ON species_id = id "
                          "WHERE region = 'DE' AND traits IS NULL").fetchall()
@@ -258,15 +299,17 @@ def check(path):
     total = sum(counts.values())
     assert one("SELECT MIN(nr), MAX(nr), COUNT(DISTINCT nr) FROM species") == (1, total, total)
     order = [r[0] for r in db.execute("SELECT grp FROM species ORDER BY nr")]
-    assert order == sorted(order, key="svra".index)
+    assert order == sorted(order, key="svram".index)
     german = [r[0] for r in db.execute("SELECT sci FROM species JOIN region ON species_id = id WHERE region = 'DE' ORDER BY nr")]
     assert german[0] == "Sciurus vulgaris", german[0]
     for a, b in [("Passer domesticus", "Passer montanus"), ("Parus major", "Cyanistes caeruleus")]:  # families together
         assert german.index(b) == german.index(a) + 1, (a, b)
     for sci, grp, name in [("Vulpes vulpes", "s", "Rotfuchs"), ("Alcedo atthis", "v", "Eisvogel"),
-                           ("Salamandra salamandra", "a", "Feuersalamander")]:
+                           ("Salamandra salamandra", "a", "Feuersalamander"),
+                           ("Aurelia aurita", "m", "Ohrenqualle"), ("Mytilus edulis", "m", "Miesmuschel")]:
         row = one("SELECT grp, name, continents FROM species WHERE sci=?", sci)
         assert row and row[0] == grp and name in row[1] and "eu" in row[2].split(), (sci, row)
+    assert not one("SELECT 1 FROM species WHERE sci IN ('Helix pomatia', 'Armadillidium vulgare')"), "land animals"
     assert one("SELECT COUNT(*) FROM species WHERE (photo_url IS NULL) != (photo_credit IS NULL) "
                "OR photo_credit = ''") == (0,)
     assert one("SELECT photo_url FROM species WHERE sci='Vulpes vulpes'")[0]
@@ -277,7 +320,7 @@ def check(path):
     assert have >= {"DE", "ES", "AT", "KE", "world", "eu", "as", "af", "na", "sa", "au", "an"}, have
     assert one("SELECT COUNT(*) FROM region WHERE species_id NOT IN (SELECT id FROM species) OR count < 1") == (0,)
     de = one("SELECT COUNT(*) FROM region WHERE region='DE'")[0]
-    assert 700 <= de <= 900, de
+    assert 900 <= de <= 1200, de
     where = lambda sci: {r for r, in db.execute(
         "SELECT region FROM region JOIN species ON id = species_id WHERE sci = ?", (sci,))}
     assert {"DE", "ES", "eu", "world"} <= where("Vulpes vulpes")

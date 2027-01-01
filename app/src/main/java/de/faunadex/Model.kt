@@ -204,7 +204,7 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
     private suspend fun useRegion(code: String) {
         val (loaded, rated) = withContext(Dispatchers.IO) {
             val loaded = loadCounts(app, code)
-            loaded to if (code == "world") emptyMap() else rarities(loaded)
+            loaded to if (code == "world") emptyMap() else loadRarities(app, code)
         }
         region = code
         counts = loaded
@@ -369,7 +369,7 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
 
     /** Rarity in each of [countries]: a find is rare where it was made, whatever region is chosen. */
     suspend fun raritiesIn(countries: Set<String>): Map<String, Map<Int, Rarity>> =
-        withContext(Dispatchers.IO) { countries.associateWith { rarities(loadCounts(app, it)) } }
+        withContext(Dispatchers.IO) { countries.associateWith { loadRarities(app, it) } }
 
     fun change(id: Long, time: Long? = null, place: Place? = null) {
         val s = sightings[id] ?: return
@@ -615,7 +615,9 @@ class Model(private val app: Application, private val saved: SavedStateHandle) :
             val current = shot?.takeIf { it.file == file } ?: return@launch
             keep(current.copy(matches = matches))
             // two birds can be sure at once: then both are offered
-            matches.singleOrNull { it.second >= SURE }?.let { enter(it.first, automatic = true) }
+            matches.singleOrNull { it.second >= SURE }
+                ?.takeIf { species!!.getValue(it.first).grp != "m" } // of these only 60 % would be right
+                ?.let { enter(it.first, automatic = true) }
         }
     }
 

@@ -81,7 +81,7 @@ fun ShotScreen(model: Model, actions: Actions) {
                         Text(if (sound) "Keinen Vogel erkannt" else "Leider nicht erkannt", style = heading(36, FontWeight.Bold))
                         Text(
                             if (sound) "Geh näher heran oder warte, bis es ruhiger ist. Wind, Autos und Stimmen stören am meisten."
-                            else "Der Faunadex kennt Säugetiere, Vögel, Reptilien und Amphibien. Ist so ein Tier auf dem Bild, " +
+                            else "Der Faunadex kennt Säugetiere, Vögel, Reptilien, Amphibien und Meerestiere wie Krebse oder Quallen. Ist so ein Tier auf dem Bild, " +
                                 "versuch es näher dran oder bei mehr Licht.",
                             color = MutedDark, fontSize = 17.sp, lineHeight = 25.sp,
                         )

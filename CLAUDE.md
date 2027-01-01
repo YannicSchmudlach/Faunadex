@@ -9,28 +9,29 @@ Leitlinie: Die App bleibt einfach. Im Zweifel weniger Knöpfe, weniger Einstellu
 
 ## Funktionen (Version 2)
 
-- **Liste:** 3 Spalten, nach Tiergruppe gegliedert (Säugetiere, Vögel, Reptilien, Amphibien), feste fünfstellige Nummer pro Tier („Nr. 00005“), Zähler „x von y gesehen“ für die Region und je Gruppe. Reihenfolge nach Nummer: Tierfamilien stehen zusammen (ohne Überschrift), die Familie mit der häufigsten Art zuerst, darin die häufigste Art zuerst. Häufigkeit heißt: erst in Deutschland beobachtete Arten nach dortigen Meldungen, dann der Rest nach weltweiten.
+- **Liste:** 3 Spalten, nach Tiergruppe gegliedert (Säugetiere, Vögel, Reptilien, Amphibien, Meerestiere), feste fünfstellige Nummer pro Tier („Nr. 00005“), Zähler „x von y gesehen“ für die Region und je Gruppe. Reihenfolge nach Nummer: Tierfamilien stehen zusammen (ohne Überschrift), die Familie mit der häufigsten Art zuerst, darin die häufigste Art zuerst. Häufigkeit heißt: erst in Deutschland beobachtete Arten nach dortigen Meldungen, dann der Rest nach weltweiten.
+- **Meerestiere** sind wirbellose Tiere, die im Meer oder Brackwasser leben: Quallen, Korallen, Seesterne, Seeigel, Muscheln, Schnecken, Tintenfische, Krebse, Würmer, Seescheiden, Schwämme. Robben, Wale und Meeresschildkröten stehen bei Säugetieren und Reptilien. Es gibt nur, was man ohne Tiefseetauchen finden kann (`usual` in `build_species.py`): alles aus Deutschland, ab 5 Meldungen in Europa oder ab 500 weltweit, Seeigel ab 50.
 - **Region:** Land, Kontinent oder ganze Welt, wählbar in der Liste oben und in den Einstellungen, Standard Deutschland. Sie bestimmt, welche Tiere erscheinen und zählen. „Gesehen“ zeigt immer alle gesehenen Tiere, auch von anderswo.
-- **Suche und Filter:** Name (deutsch und wissenschaftlich), Alle/Gesehen/Offen, Tiergruppe, Seltenheit. Kein Kontinent-Filter, das macht die Region.
-- **Seltenheit:** farbiges Schild unter jedem Tiernamen und auf der Tierseite, dort mit Zahl der Meldungen: Häufig grau, Gelegentlich hellgrün, Selten blau, Sehr selten lila (`RarityChip` in `Theme.kt`), auch bei ungesehenen Tieren. Die Arten der Region werden nach Meldungen sortiert: erstes Fünftel „Häufig“, zweites „Gelegentlich“, drittes „Selten“, Rest „Sehr selten“. Haustiere und Hausmaus gelten immer als häufig (`EVERYDAY` in `Logic.kt`), weil sie kaum jemand meldet. Bei „Ganze Welt“ und bei Tieren von außerhalb der Region gibt es keine Stufe, nur die weltweite Zahl.
+- **Suche und Filter:** Name (deutsch und wissenschaftlich; Leerzeichen, Bindestrich und ß/ss egal), Alle/Gesehen/Offen, Tiergruppe, Seltenheit. Kein Kontinent-Filter, das macht die Region. Ohne Treffer weist die Liste auf die Region hin.
+- **Seltenheit:** farbiges Schild unter jedem Tiernamen und auf der Tierseite, dort mit Zahl der Meldungen: Häufig grau, Gelegentlich hellgrün, Selten blau, Sehr selten lila (`RarityChip` in `Theme.kt`), auch bei ungesehenen Tieren. Die Arten der Region werden nach Meldungen sortiert, Meerestiere für sich, weil neben den oft gemeldeten Vögeln fast alle selten wären: erstes Fünftel „Häufig“, zweites „Gelegentlich“, drittes „Selten“, Rest „Sehr selten“. Haustiere und Hausmaus gelten immer als häufig (`EVERYDAY` in `Logic.kt`), weil sie kaum jemand meldet. Bei „Ganze Welt“ und bei Tieren von außerhalb der Region gibt es keine Stufe, nur die weltweite Zahl.
 - **Nicht gesehen:** graues Bild, Name und Seltenheit sichtbar. Farbbild (außer bei „Am Bild suchen“), Karte und Fakten sind gesperrt.
 - **Tier fotografieren:** öffnet die Kamera-App des Handys. Danach bestimmt die App das Tier auf dem Gerät:
   - sicher (ab 0,8): sofort als Sichtung mit Foto eintragen, Hinweis „Erkannt und eingetragen“ (bei „Selten“ und „Sehr selten“: „Seltener Fund eingetragen!“) mit „Rückgängig“ (führt zur Auswahl, das Foto bleibt erhalten)
-  - unsicher: bester Vorschlag plus zwei weitere, ein Tipp trägt ein, oder „Keins davon, selbst suchen“ (Suche über alle Arten, das Foto wird dem gewählten Tier angehängt)
-  - nichts Passendes (z. B. Insekt, Pflanze): „Leider nicht erkannt“
+  - unsicher, und bei Meerestieren immer: bester Vorschlag plus zwei weitere, ein Tipp trägt ein, oder „Keins davon, selbst suchen“ (Suche über alle Arten, das Foto wird dem gewählten Tier angehängt)
+  - nichts Passendes (z. B. Insekt, Landschnecke, Fisch, Pflanze): „Leider nicht erkannt“
 - **Vogel hören:** nimmt bis zu 30 Sekunden auf („Fertig“ beendet früher, Zurück verwirft) und bestimmt den Vogel auf dem Gerät. Nur Vögel. Danach wie beim Foto: genau ein Vogel ab 0,8 wird sofort eingetragen, sonst Auswahl aus drei (auch wenn zwei Vögel sicher sind), unter 0,1 „Keinen Vogel erkannt“. Die Aufnahme hängt an der Sichtung und ist dort abspielbar. Es gibt sie nur in der App, nicht in der Galerie und nicht im Backup.
 - **Am Bild suchen:** dritter Knopf in der Liste, für Tiere ohne Foto. Große Farbbilder der Region, auch von ungesehenen Tieren, häufige zuerst. Name und Filter gelten zusammen. Ein Tipp zeigt das Tier groß („War es dieses Tier?“), „Ja“ trägt die Sichtung ein, „Nein, weiter suchen“ führt an dieselbe Stelle zurück. Die Liste selbst bleibt grau.
-- **Filter bei „Am Bild suchen“:** gezeichnete Kacheln. Eine Tiergruppe, dazu Farbe, „Wo war es?“ und je Gruppe eigene Merkmale (`FEATURES` in `FindFilter.kt`): Größe, Schnabel, Beine, Gefieder / Ohren, Schwanz, Fell, Besonderes / Körper, Länge, Muster, Haut. Gewählte Farben müssen alle passen, bei jedem anderen Merkmal reicht eins. Keine Seltenheit (die kennt man nicht) und bei Amphibien kein Muster (zu unzuverlässig). Merkmale gibt es nur für die Arten Deutschlands, in anderen Regionen filtert nur die Tiergruppe. Beim Öffnen der Bildsuche ist der Filter leer.
+- **Filter bei „Am Bild suchen“:** gezeichnete Kacheln. Eine Tiergruppe, dazu Farbe, „Wo war es?“ und je Gruppe eigene Merkmale (`FEATURES` in `FindFilter.kt`): Größe, Schnabel, Beine, Gefieder / Ohren, Schwanz, Fell, Besonderes / Körper, Länge, Muster, Haut. Gewählte Farben müssen alle passen, bei jedem anderen Merkmal reicht eins. Keine Seltenheit (die kennt man nicht) und bei Amphibien kein Muster (zu unzuverlässig). Merkmale gibt es nur für die Arten Deutschlands, in anderen Regionen filtert nur die Tiergruppe. Meerestiere haben überall nur „Wasser“ und sind sonst nur als Gruppe wählbar. Beim Öffnen der Bildsuche ist der Filter leer.
 - **Sichtungen:** beliebig viele pro Tier, jede mit Datum, Uhrzeit, Ort und beliebig vielen Fotos. „Als gesehen markieren“ und „Wieder gesehen“ speichern Zeit und Standort sofort, ohne Standort eben ohne Ort. Alles nachträglich änderbar, Fotos per Kamera oder Galerie ergänzbar. Löschen fragt nach; ohne letzte Sichtung ist das Tier wieder ungesehen.
 - **Abzeichen:** Wappen neben dem Zahnrad, Seite mit „Tiere“ und „Länder“ als Aufnäher, je drei Stufen. Ein Tipp zeigt alle Stufen mit dem Datum, an dem sie erreicht wurden. Alles wird aus den Sichtungen berechnet und nirgends gespeichert, Löschen nimmt ein Abzeichen also wieder weg. Regeln und Schwellen stehen in `animalBadges` und `countryBadges` in `Logic.kt`.
-  - „Seltene Funde“ richtet sich nach der Seltenheit im Land der Sichtung, nicht nach der gewählten Region. „Am Wasser“ kennt nur die Arten Deutschlands (Merkmal `ow`).
+  - „Seltene Funde“ richtet sich nach der Seltenheit im Land der Sichtung, nicht nach der gewählten Region. „Am Wasser“ kennt die Arten Deutschlands und alle Meerestiere (Merkmal `ow`).
   - Länder erscheinen ab der ersten Art, die meisten Arten zuerst. Eine Sichtung ohne Ort zählt für kein Land.
 - **Weltkarte:** Verbreitung orange, alle eigenen Fundorte als blaue Punkte, Legende darunter.
 - **Eigene Fotos:** jedes in der App aufgenommene Foto liegt im Galerie-Album „Faunadex“, dazu eine verkleinerte Kopie in der App. Löschen in der App lässt die Galerie unberührt.
 - **Artbilder nur im WLAN laden:** Schalter, Standard an. Im WLAN lädt die App die Listenbilder der Region vor. Texte und Karten (wenige KB) laden immer.
 - **Cloud-Backup:** nur Sichtungen (Datum, Zeit, Ort), nur Ende-zu-Ende-verschlüsselt. Eigene Fotos passen nicht hinein (Android-Grenze 25 MB pro App).
 
-Nicht vorgesehen: Fische, Insekten, Spinnen, Konten, Online-Erkennung.
+Nicht vorgesehen: Fische (auch keine Haie und Rochen), Insekten, Spinnen, Landschnecken, Konten, Online-Erkennung.
 
 ## Technik
 
@@ -48,11 +49,11 @@ CREATE TABLE species (
   nr INTEGER NOT NULL UNIQUE, -- Anzeigenummer und Standardsortierung, ab 1
   sci TEXT NOT NULL,        -- wissenschaftlicher Name
   name TEXT NOT NULL,       -- deutsch, sonst englisch, sonst wissenschaftlich
-  grp TEXT NOT NULL,        -- s | v | r | a
+  grp TEXT NOT NULL,        -- s | v | r | a | m (Meerestiere)
   continents TEXT NOT NULL, -- Leerzeichen-getrennt: eu as af na sa au an (kann leer sein)
   photo_url TEXT,           -- iNaturalist "medium"; NULL, wenn Foto nicht frei lizenziert
   photo_credit TEXT,        -- Urheber und Lizenz, muss beim Foto angezeigt werden
-  traits TEXT               -- Merkmale für den Filter, z. B. "cN s2 bl"; NULL außer bei Arten Deutschlands
+  traits TEXT               -- Merkmale für den Filter, z. B. "cN s2 bl"; NULL außer bei Arten Deutschlands; m immer "ow"
 );
 CREATE TABLE region (       -- in welcher Region wurde welche Art wie oft beobachtet
   region TEXT NOT NULL,     -- Land: ISO-Code groß (DE). Kontinent klein: eu as af na sa au an. Alles: world
@@ -62,9 +63,11 @@ CREATE TABLE region (       -- in welcher Region wurde welche Art wie oft beobac
 ) WITHOUT ROWID;
 ```
 
+Welche Wirbellosen im Meer leben, sagt WoRMS (`at_sea`): erst je Gattung, nur bei gemischten Gattungen je Art, weil die Schnittstelle langsam ist. Die Küstengewässer zählen bei iNaturalist schon zum Land, eine Extra-Abfrage über GBIF brachte für Deutschland nur zwei Arten mehr.
+
 ### Merkmale: `tools/traits_de.csv`
 
-Von Hand gepflegte Tabelle, ein Buchstabe je Wert, mehrere sind erlaubt. `add_traits` in `build_species.py` schreibt sie als Merkmalsbuchstabe + Wert in `species.traits`. Nach einer Änderung an der Tabelle reicht in `tools`: `python -c "import build_species as b; b.add_traits(b.OUT)"`. Neue Arten ohne Merkmale meldet das Skript, `LookTest` schlägt dann fehl.
+Von Hand gepflegte Tabelle, ein Buchstabe je Wert, mehrere sind erlaubt. `add_traits` in `build_species.py` schreibt sie als Merkmalsbuchstabe + Wert in `species.traits`. Nach einer Änderung an der Tabelle reicht in `tools`: `python -c "import build_species as b; b.add_traits(b.OUT)"`. Neue Landarten ohne Merkmale meldet das Skript, `LookTest` schlägt dann fehl.
 
 - `col`: G grün, Y gelb, R rot, O orange, B blau, N braun, S schwarz, W weiß, A grau. Rot und Orange stehen immer zusammen, weil beides leicht verwechselt wird.
 - `size`: Vögel und Säugetiere 1 bis 4 nach Masse (AVONET, EltonTraits), an den Grenzen zwei Stufen. Reptilien und Amphibien m, b, l, z (Streichholz bis Besen).
@@ -84,7 +87,9 @@ Sichtungen liegen getrennt von `species.db` (Schlüssel: `species.id`), damit ne
 
 ### Erkennung von Fotos: `Recognizer.kt`
 
-BioCLIP (ViT-B/16, MIT-Lizenz), nur der Bild-Teil, Gewichte als 8 Bit gespeichert, gerechnet wird in Gleitkomma (rund 90 MB; reine 8-Bit-Rechnung liefert je nach Gerät andere Ergebnisse). Läuft komplett auf dem Gerät. `tools/build_recognition.py` erzeugt Modell und Text-Vektoren aller Arten. Bewertung: Mittel aus ganzem Bild und mittigem 60-%-Ausschnitt, Ähnlichkeit x 100, plus 0,6 x ln(Beobachtungen in der Region), dann Softmax über die Arten der Region und Ausschlussbegriffe (Insekt, Pflanze, Person ...). Gemessen mit 600 Fotos aus Deutschland: 74 % erster Vorschlag richtig, 87 % unter den ersten drei, ab 0,8 werden 66 % automatisch eingetragen, davon 91 % richtig. Mit Region „Ganze Welt“ sind es 58 % und 75 %.
+BioCLIP (ViT-B/16, MIT-Lizenz), nur der Bild-Teil, Gewichte als 8 Bit gespeichert, gerechnet wird in Gleitkomma (rund 90 MB; reine 8-Bit-Rechnung liefert je nach Gerät andere Ergebnisse). Läuft komplett auf dem Gerät. `tools/build_recognition.py` erzeugt Modell und Text-Vektoren aller Arten. Bewertung: Mittel aus ganzem Bild und mittigem 60-%-Ausschnitt, Ähnlichkeit x 100, plus 0,6 x ln(Beobachtungen in der Region), dann Softmax über die Arten der Region und Ausschlussbegriffe (Insekt, Landschnecke, Fisch, Pflanze, Person ...). Gemessen mit 600 Fotos aus Deutschland: 74 % erster Vorschlag richtig, 87 % unter den ersten drei, ab 0,8 werden 66 % automatisch eingetragen, davon 91 % richtig. Mit Region „Ganze Welt“ sind es 58 % und 75 %. Die Meerestiere haben daran nichts geändert (nachgemessen für Deutschland).
+
+Meerestiere selbst, gemessen mit Fotos von Arten, die in der App sind: Deutschland (101 Fotos) 55 % und 73 %, Spanien (92) 47 % und 65 %, Ägypten (51) 57 % und 73 %. Ab 0,8 wären nur 60 % richtig, deshalb trägt die App sie nie automatisch ein. Von 70 Fotos mit Landschnecken und Asseln werden 94 % abgewiesen, von 149 Fischfotos 44 %, 6 % davon werden fälschlich eingetragen.
 
 ### Erkennung von Vogelstimmen: `Sound.kt`
 

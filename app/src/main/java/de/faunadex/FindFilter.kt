@@ -32,6 +32,7 @@ class Feature(val title: String, val word: String?, vararg val traits: Trait)
 private val GROUP_TILES = listOf(
     Trait("s", "Säugetiere", R.drawable.trait_gruppe_saeuger), Trait("v", "Vögel", R.drawable.trait_gruppe_vogel),
     Trait("r", "Reptilien", R.drawable.trait_gruppe_reptil), Trait("a", "Amphibien", R.drawable.trait_gruppe_amphib),
+    Trait("m", "Meerestiere", R.drawable.trait_gruppe_meer),
 )
 
 val COLOURS = linkedMapOf(
@@ -138,7 +139,9 @@ val FEATURES: Map<String?, List<Feature>> = mapOf(
 fun LookSheet(look: Look, hits: Int, detailed: Boolean, change: (Look) -> Unit, close: () -> Unit) {
     FilterFrame(hits, { change(Look(look.query)) }, close) {
         Tiles("Tiergruppe", GROUP_TILES, setOfNotNull(look.group)) { change(look.withGroup(it.takeIf { it != look.group })) }
-        if (!detailed) Hint("Nach Farbe, Größe und mehr kannst du bisher nur in der Region Deutschland filtern.")
+        val features = FEATURES[look.group]
+        if (features == null) Hint("Meerestiere kannst du bisher nicht genauer filtern.")
+        else if (!detailed) Hint("Nach Farbe, Größe und mehr kannst du bisher nur in der Region Deutschland filtern.")
         else {
             if (look.group == null) Hint("Wähle eine Tiergruppe, dann kannst du genauer filtern, zum Beispiel nach Schnabel, Ohren oder Muster.")
             Section("Farbe") {
@@ -149,7 +152,7 @@ fun LookSheet(look: Look, hits: Int, detailed: Boolean, change: (Look) -> Unit, 
                     }
                 }
             }
-            FEATURES.getValue(look.group).forEach { f ->
+            features.forEach { f ->
                 Tiles(f.title, f.traits.asList(), look.traits) { change(look.toggle(it)) }
             }
         }
@@ -215,7 +218,7 @@ fun LookChips(look: Look, change: (Look) -> Unit) {
     FlowRow(Modifier.padding(bottom = 4.dp), Arrangement.spacedBy(8.dp), Arrangement.spacedBy(8.dp)) {
         look.group?.let { Chip(GROUPS.getValue(it)) { change(look.withGroup(null)) } }
         COLOURS.forEach { (key, c) -> if (key in look.traits) Chip(c.first) { change(look.toggle(key)) } }
-        FEATURES.getValue(look.group).forEach { f ->
+        FEATURES[look.group]?.forEach { f ->
             f.traits.forEach { t ->
                 if (t.key in look.traits) Chip(if (f.word == null) t.label else "${f.word}: ${t.label}") { change(look.toggle(t.key)) }
             }

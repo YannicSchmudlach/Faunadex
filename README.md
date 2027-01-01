@@ -13,7 +13,7 @@ Tier draußen entdecken, fotografieren oder aufnehmen, sammeln.
 
 </div>
 
-Der Faunadex ist eine Android-App mit 30.902 Säugetieren, Vögeln, Reptilien und Amphibien. Was du noch nicht gesehen hast, bleibt grau. Fische, Insekten und Spinnen kennt er nicht.
+Der Faunadex ist eine Android-App mit 34.263 Säugetieren, Vögeln, Reptilien, Amphibien und Meerestieren wie Quallen, Seeigeln und Krebsen. Was du noch nicht gesehen hast, bleibt grau. Fische, Insekten, Spinnen und Landschnecken kennt er nicht.
 
 ## So trägst du ein Tier ein
 
@@ -25,7 +25,7 @@ Foto und Gesang erkennt das Handy selbst, auch ohne Internet. Ist sich die App s
 
 ## Was noch drinsteckt
 
-- 🌍 **Deine Region:** Die Liste zeigt die Tiere aus deinem Land, einem Kontinent oder der ganzen Welt. In Deutschland sind das 739 Arten.
+- 🌍 **Deine Region:** Die Liste zeigt die Tiere aus deinem Land, einem Kontinent oder der ganzen Welt. In Deutschland sind das 1.005 Arten.
 - ⭐ **Seltenheit:** Ein farbiges Schild zeigt, wie oft ein Tier in deiner Region gemeldet wird: häufig, gelegentlich, selten oder sehr selten.
 - 🏅 **Abzeichen:** Sammle Aufnäher in drei Stufen, zum Beispiel für Vögel, seltene Funde oder Tiere bei Nacht. Jedes Land, in dem du Tiere gesehen hast, bekommt einen eigenen.
 - 📍 **Sichtungen:** Jede hat Datum, Uhrzeit, Ort und beliebig viele Fotos. Du kannst alles nachträglich ändern.
@@ -46,7 +46,7 @@ Die App fragt nach dem Standort, um den Ort einer Sichtung zu speichern, und nac
 
 ## Wie gut ist die Erkennung?
 
-Gemessen mit 600 Tierfotos und 299 Vogelaufnahmen aus Deutschland. „Top 3“ heißt: Das richtige Tier ist unter den ersten drei Vorschlägen.
+Gemessen mit 600 Fotos von Landtieren und 299 Vogelaufnahmen aus Deutschland. „Top 3“ heißt: Das richtige Tier ist unter den ersten drei Vorschlägen.
 
 | Eingestellte Region | Foto: erster Vorschlag | Foto: Top 3 | Gesang: erster Vorschlag | Gesang: Top 3 |
 |---|---|---|---|---|
@@ -55,6 +55,8 @@ Gemessen mit 600 Tierfotos und 299 Vogelaufnahmen aus Deutschland. „Top 3“ h
 | Ganze Welt | 58 % | 75 % | 88 % | 98 % |
 
 Mit Region Deutschland trägt die App 66 % der Fotos und 73 % der Aufnahmen selbst ein. Davon stimmen 91 % bei Fotos und 95 % bei Aufnahmen. Den Rest korrigierst du mit „Rückgängig“.
+
+Meerestiere sind schwerer zu erkennen, die App trägt sie deshalb nie selbst ein. In Deutschland stimmt der erste Vorschlag bei 55 % der Fotos, unter den ersten drei ist das richtige Tier bei 73 %.
 
 Die Messung lief am Computer mit Aufnahmen von iNaturalist. Wind, Verkehr und große Entfernung können das Ergebnis draußen verschlechtern.
 
@@ -80,7 +82,7 @@ Die APK liegt danach in `app/build/outputs/apk/debug/`. Für den x86-Emulator `-
 |---|---|
 | `app/` | Die App in Kotlin mit Jetpack Compose |
 | `tools/build_species.py` | Erzeugt die Artenliste mit allen Regionen |
-| `tools/traits_de.csv` | Merkmale der 739 Arten Deutschlands für den Filter |
+| `tools/traits_de.csv` | Merkmale der 739 Landtiere Deutschlands für den Filter |
 | `tools/build_recognition.py` | Erzeugt die Dateien für die Erkennung auf Fotos |
 | `tools/build_sound.py` | Erzeugt die Dateien für die Erkennung am Gesang |
 | `tools/build_badges.py` | Zeichnet die Abzeichen |
@@ -90,6 +92,7 @@ Die APK liegt danach in `app/build/outputs/apk/debug/`. Für den x86-Emulator `-
 
 - [iNaturalist](https://www.inaturalist.org): Arten und Fotos. Urheber und Lizenz stehen in der App beim Foto.
 - [GBIF](https://www.gbif.org): Verbreitungskarten
+- [WoRMS](https://www.marinespecies.org): welche Tiere im Meer leben, CC BY
 - [Wikipedia](https://de.wikipedia.org): Beschreibungen, CC BY-SA
 - [AVONET](https://doi.org/10.6084/m9.figshare.16586228): Größe, Schnabel und Beine der Vögel, CC BY 4.0
 - [EltonTraits](https://doi.org/10.6084/m9.figshare.c.3306933): Größe der Säugetiere, CC0

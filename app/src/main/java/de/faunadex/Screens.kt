@@ -121,6 +121,7 @@ fun SettingsScreen(model: Model) {
 private val SOURCES = listOf(
     Triple("iNaturalist", "Artenliste und Fotos; Urheber und Lizenz stehen beim jeweiligen Foto.", "https://www.inaturalist.org"),
     Triple("GBIF", "Verbreitungskarten.", "https://www.gbif.org"),
+    Triple("WoRMS", "Welche Tiere im Meer leben, CC BY.", "https://www.marinespecies.org"),
     Triple("Wikipedia", "Beschreibungen, CC BY-SA.", "https://de.wikipedia.org"),
     Triple("AVONET", "Größe, Schnabel und Beine der Vögel, CC BY 4.0.", "https://doi.org/10.6084/m9.figshare.16586228"),
     Triple("EltonTraits", "Größe der Säugetiere, CC0.", "https://doi.org/10.6084/m9.figshare.c.3306933"),
@@ -174,8 +175,8 @@ fun RegionScreen(model: Model) {
         // "USA" and "Großbritannien" are also found by their official names
         val sections = listOf(null to current, "Größere Gebiete" to areas, "Länder" to countries).map { (title, all) ->
             title to if (title == null) all else all.filter {
-                it !in current && (q in searchText(it.second) || it.first == "US" && q in "vereinigte staaten" ||
-                    it.first == "GB" && q in "vereinigtes königreich")
+                it !in current && (q in searchText(it.second) || it.first == "US" && q in "vereinigtestaaten" ||
+                    it.first == "GB" && q in "vereinigteskönigreich")
             }
         }.filter { it.second.isNotEmpty() }
         LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 28.dp)) {

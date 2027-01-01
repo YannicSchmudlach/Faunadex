@@ -11,7 +11,7 @@ import java.util.Locale
 const val COLS = 90
 const val ROWS = 45
 
-val GROUPS = linkedMapOf("s" to "Säugetiere", "v" to "Vögel", "r" to "Reptilien", "a" to "Amphibien")
+val GROUPS = linkedMapOf("s" to "Säugetiere", "v" to "Vögel", "r" to "Reptilien", "a" to "Amphibien", "m" to "Meerestiere")
 val CONTINENTS = linkedMapOf(
     "eu" to "Europa", "as" to "Asien", "af" to "Afrika", "na" to "Nordamerika",
     "sa" to "Südamerika", "au" to "Australien und Ozeanien", "an" to "Antarktis",
@@ -26,7 +26,9 @@ data class Species(
     val searchKey = searchText("$name $sci")
 }
 
-fun searchText(s: String) = Normalizer.normalize(s, Normalizer.Form.NFC).replace("\u00AD", "").lowercase(Locale.GERMAN)
+/** Without spaces and hyphens, so "see igel" finds "Seeigel" and "weissstorch" finds "Weißstorch". */
+fun searchText(s: String) = Normalizer.normalize(s, Normalizer.Form.NFC).filterNot { it == ' ' || it == '-' || it == '\u00AD' }
+    .lowercase(Locale.GERMAN).replace("ß", "ss")
 
 enum class Status(val label: String) { ALL("Alle"), SEEN("Gesehen"), OPEN("Offen") }
 
@@ -75,10 +77,11 @@ fun filterSpecies(
 data class Look(val query: String = "", val group: String? = null, val traits: Set<String> = emptySet()) {
     val filters get() = traits.size + if (group == null) 0 else 1
 
-    /** Colour and place mean the same for every group, all other features belong to one. */
+    /** Colour and place mean the same for every group, all other features belong to one; sea animals have none. */
     fun withGroup(group: String?) = copy(
         group = group,
-        traits = traits.filterTo(mutableSetOf()) { it[0] == 'c' || it[0] == 'o' && (it != "ol" || group != "r" && group != "a") },
+        traits = if (group == "m") emptySet()
+        else traits.filterTo(mutableSetOf()) { it[0] == 'c' || it[0] == 'o' && (it != "ol" || group != "r" && group != "a") },
     )
 
     fun toggle(trait: String) = copy(traits = if (trait in traits) traits - trait else traits + trait)
@@ -223,6 +226,7 @@ fun animalBadges(
         Badge("saeuger", "Säugetiere", "Jede Säugetierart zählt einmal.", listOf(5, 15, 40), group("s")),
         Badge("reptil", "Reptilien", "Jede Reptilienart zählt einmal.", listOf(2, 5, 12), group("r")),
         Badge("amphib", "Amphibien", "Jede Amphibienart zählt einmal.", listOf(2, 6, 12), group("a")),
+        Badge("meer", "Meerestiere", "Zählt Quallen, Krebse, Muscheln und andere Meerestiere.", listOf(3, 15, 40), group("m")),
         Badge(
             "selten", "Seltene Funde", "Zählt Arten, die selten oder sehr selten sind.", listOf(1, 10, 30),
             kinds { rarity[it.country]?.get(it.speciesId)?.isRare == true },

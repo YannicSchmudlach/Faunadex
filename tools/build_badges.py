@@ -33,6 +33,7 @@ S = 'fill="none" stroke-linecap="round" stroke-linejoin="round"'
 THEMES = [
     ("voegel", "VÖGEL", 27, "blaumeise"), ("saeuger", "SÄUGETIERE", 27, "fuchs"),
     ("reptil", "REPTILIEN", 27, "eidechse"), ("amphib", "AMPHIBIEN", 27, "laubfrosch"),
+    ("meer", "MEERESTIERE", 24, "krake"),
     ("selten", "SELTENE FUNDE", 17.5, "luchs"), ("wasser", "AM WASSER", 21, "eisvogel"),
     ("nacht", "BEI NACHT", 24, "uhu"), ("ohren", "GUTE OHREN", 21, "stieglitz"), ("jahr", "GANZES JAHR", 22, "eich"),
 ]
@@ -111,7 +112,7 @@ def theme(key, name, font, creature, level):
     o += circle(100, 104, 52, sun) if level == 2 else circle(148, 92, 20, sun)
     if level == 3:
         o += circle(141, 86, 16, sky) + "".join(spark(x, y, r, sun) for x, y, r in ((40, 84, 6), (56, 112, 4), (166, 122, 4), (112, 72, 4)))
-    if key == "wasser":
+    if key in ("wasser", "meer"):
         for y, fill in ((132, ("#5FB4C8", "#B8553A", "#2F6E96")), (152, ("#2B8199", "#7E3A32", "#173A52"))):
             o += f'<path d="M0 {y} Q12 {y - 10} 25 {y} ' + " ".join(f"T{x} {y}" for x in range(50, 201, 25)) + f' V200 H0Z" fill="{fill[level - 1]}"/>'
     else:

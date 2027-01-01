@@ -23,6 +23,8 @@ class LogicTest {
     fun filters() {
         assertEquals(listOf(1, 2, 3), ids(Filter()))
         assertEquals(listOf(3), ids(Filter(query = " GRÜN ")))
+        assertEquals("weissstorch", searchText("Weißstorch"))
+        assertEquals("westatlantischereiterkrabbe", searchText("Westatlantische Reiter-Krabbe"))
         assertEquals("decomposed input", listOf(3), ids(Filter(query = "gru\u0308n")))
         assertEquals(listOf(1), ids(Filter(query = "vulpes")))
         assertEquals(listOf(2), ids(Filter(status = Status.SEEN)))

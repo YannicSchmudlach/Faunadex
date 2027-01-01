@@ -50,10 +50,17 @@ class LookTest {
     }
 
     @Test
+    fun seaAnimalsAreFoundByGroupAndWater() {
+        assertTrue("Ohrenqualle" in names(Look(group = "m")))
+        assertTrue(names(Look(traits = setOf("ow"))).containsAll(listOf("Ohrenqualle", "Eisvogel")))
+    }
+
+    @Test
     fun anotherGroupKeepsOnlyWhatFits() {
         val bird = Look("x", "v", setOf("cG", "s1", "bl", "ow", "ol"))
         assertEquals(Look("x", "s", setOf("cG", "ow", "ol")), bird.withGroup("s"))
         assertEquals("no frog in the air", Look("x", "a", setOf("cG", "ow")), bird.withGroup("a"))
         assertEquals(setOf("cG", "ow", "ol"), bird.withGroup(null).traits)
+        assertEquals("sea animals can only be filtered as a group", Look("x", "m"), bird.withGroup("m"))
     }
 }

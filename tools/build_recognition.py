@@ -24,9 +24,10 @@ import build_species as species_data
 ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "src", "main", "assets")
 MODEL, LABELS = os.path.join(ASSETS, "bioclip.onnx"), os.path.join(ASSETS, "bioclip-labels.bin")
 REJECT = ["an insect", "a butterfly", "a moth", "a beetle", "a bee", "a dragonfly", "a fly", "a spider",
-          "a plant", "a flower", "a tree", "a mushroom", "a person", "a snail", "a fish", "a landscape",
+          "a plant", "a flower", "a tree", "a mushroom", "a person", "a land snail", "a garden snail", "a slug",
+          "a woodlouse", "an earthworm", "a fish", "a landscape",
           "a building", "a caterpillar", "a grasshopper", "a car"]
-RANKS = ("class", "order", "family")
+RANKS = ("phylum", "class", "order", "family")
 
 
 class ImageEncoder(torch.nn.Module):
@@ -108,7 +109,7 @@ def labels(cache):
     result = []
     for i, sci in species:
         lineage = dict(names[a] for a in taxa[i]["ancestor_ids"] if a in names)
-        words = ["Animalia", "Chordata"] + [lineage.get(r, "") for r in RANKS] + [sci.split()[0], sci.split()[-1]]
+        words = ["Animalia"] + [lineage.get(r, "") for r in RANKS] + [sci.split()[0], sci.split()[-1]]
         text = "a photo of " + " ".join(w for w in words if w)
         english = taxa[i].get("english_common_name")
         result.append((i, text + (" with common name %s." % english if english else ".")))

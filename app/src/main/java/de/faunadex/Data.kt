@@ -51,6 +51,14 @@ fun loadCounts(context: Context, region: String): Map<Int, Int> = speciesDb(cont
     db.list("SELECT species_id, count FROM region WHERE region = ?", region) { it.getInt(0) to it.getInt(1) }.toMap()
 }
 
+/** Sea animals are rated among themselves: next to the much reported birds nearly all of them would be rare. */
+fun loadRarities(context: Context, region: String): Map<Int, Rarity> = speciesDb(context) { db ->
+    db.list("SELECT grp, id, count FROM region JOIN species ON id = species_id WHERE region = ?", region) {
+        Triple(it.getString(0), it.getInt(1), it.getInt(2))
+    }.groupBy { (grp) -> grp == "m" }.values
+        .fold(emptyMap()) { all, group -> all + rarities(group.associate { it.second to it.third }) }
+}
+
 val CREATE_V2 = listOf(
     // AUTOINCREMENT: an id is never reused.
     "CREATE TABLE sighting (id INTEGER PRIMARY KEY AUTOINCREMENT, species_id INTEGER NOT NULL, " +

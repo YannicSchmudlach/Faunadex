@@ -90,7 +90,7 @@ fun FindScreen(model: Model) {
             }
             if (found.isEmpty()) item("empty", span = { GridItemSpan(maxLineSpan) }) {
                 Text(
-                    if (look.filters == 0) "Kein Tier mit diesem Namen." else "Kein Tier passt zu allem. Nimm eine Angabe weg.",
+                    if (look.filters == 0) "In dieser Region gibt es kein Tier mit diesem Namen." else "Kein Tier passt zu allem. Nimm eine Angabe weg.",
                     Modifier.fillMaxWidth().padding(vertical = 40.dp), color = Muted, fontSize = 17.sp, textAlign = TextAlign.Center,
                 )
             }

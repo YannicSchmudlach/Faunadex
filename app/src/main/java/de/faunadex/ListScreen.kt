@@ -100,7 +100,9 @@ fun ListScreen(model: Model, actions: Actions) {
                 animals(cells, seen, model.filter.status == Status.SEEN, model.rarity, model::openSpecies)
                 if (cells.isEmpty()) item("empty", span = { GridItemSpan(maxLineSpan) }) {
                     Text(
-                        "Kein Tier passt zu diesen Filtern.", Modifier.fillMaxWidth().padding(vertical = 40.dp),
+                        if (model.filter.query.isBlank() || model.filter.status == Status.SEEN || model.region == "world") "Kein Tier passt zu diesen Filtern."
+                        else "Kein Tier aus dieser Region passt dazu. Oben kannst du eine andere wählen, zum Beispiel „Ganze Welt“.",
+                        Modifier.fillMaxWidth().padding(vertical = 40.dp),
                         color = Muted, fontSize = 17.sp, textAlign = TextAlign.Center,
                     )
                 }
