@@ -3,7 +3,7 @@
 Ein „Pokédex“ für freilebende Tiere als native Android-App. Wer ein Tier draußen sieht, markiert es als gesehen.
 Oberfläche und Texte sind deutsch. Private Nutzung (APK für den Nutzer und Freunde), kein Play Store.
 
-Mockups (verbindlich für Aussehen und Ablauf): https://claude.ai/artifact/2NTFcCKegduMuozsFzc9Mj (Seite „Version 2“ gilt, dazu Seite „Seltenheit“, Bild 2 bis 6, aber ohne Sterne, für die Farben Seite „Seltenheit in Farbe“ und für die Bildsuche Seite „Tier am Bild erkennen“, Variante C, mit dem Filter von Seite „Filter je Tiergruppe“, und für die Vogelstimmen Seite „Vogel am Gesang erkennen“, Variante A, und für die Abzeichen Seite „Abzeichen-Seite“, aber ohne das Feld „Nächstes Land“)
+Mockups (verbindlich für Aussehen und Ablauf): https://claude.ai/artifact/2NTFcCKegduMuozsFzc9Mj (Seite „Version 2“ gilt, dazu Seite „Seltenheit“, Bild 2 bis 6, aber ohne Sterne, für die Farben Seite „Seltenheit in Farbe“ und für die Bildsuche Seite „Tier am Bild erkennen“, Variante C, mit dem Filter von Seite „Filter je Tiergruppe“, und für die Vogelstimmen Seite „Vogel am Gesang erkennen“, Variante A, und für die Abzeichen Seite „Abzeichen-Seite“, aber ohne das Feld „Nächstes Land“, und für die Tierseite Seite „Tierseite mit Merkmalen“, Variante C)
 
 Leitlinie: Die App bleibt einfach. Im Zweifel weniger Knöpfe, weniger Einstellungen, weniger Code.
 
@@ -14,7 +14,12 @@ Leitlinie: Die App bleibt einfach. Im Zweifel weniger Knöpfe, weniger Einstellu
 - **Region:** Land, Kontinent oder ganze Welt, wählbar in der Liste oben und in den Einstellungen, Standard Deutschland. Sie bestimmt, welche Tiere erscheinen und zählen. „Gesehen“ zeigt immer alle gesehenen Tiere, auch von anderswo.
 - **Suche und Filter:** Name (deutsch und wissenschaftlich; Leerzeichen, Bindestrich und ß/ss egal), Alle/Gesehen/Offen, Tiergruppe, Seltenheit. Kein Kontinent-Filter, das macht die Region. Ohne Treffer weist die Liste auf die Region hin.
 - **Seltenheit:** farbiges Schild unter jedem Tiernamen und auf der Tierseite, dort mit Zahl der Meldungen: Häufig grau, Gelegentlich hellgrün, Selten blau, Sehr selten lila (`RarityChip` in `Theme.kt`), auch bei ungesehenen Tieren. Die Arten der Region werden nach Meldungen sortiert, Meerestiere für sich, weil neben den oft gemeldeten Vögeln fast alle selten wären: erstes Fünftel „Häufig“, zweites „Gelegentlich“, drittes „Selten“, Rest „Sehr selten“. Haustiere und Hausmaus gelten immer als häufig (`EVERYDAY` in `Logic.kt`), weil sie kaum jemand meldet. Bei „Ganze Welt“ und bei Tieren von außerhalb der Region gibt es keine Stufe, nur die weltweite Zahl.
-- **Nicht gesehen:** graues Bild, Name und Seltenheit sichtbar. Farbbild (außer bei „Am Bild suchen“), Karte und Fakten sind gesperrt.
+- **Tierseite:** drei Reiter.
+  - „Erkennen“: die Merkmale einzeln als vergrößerter Ausschnitt des Artfotos mit Titel und Satz, darunter das Tier, mit dem man es verwechselt (ein Tipp öffnet es).
+  - „Steckbrief“: Maße, Futter, Größenvergleich, Monate mit den meisten Meldungen in Deutschland, „Wusstest du?“, Verweis auf Wikipedia.
+  - „Deine Funde“: Sichtungen und Weltkarte. Direkt nach einem Eintrag ist dieser Reiter offen.
+  - Eigene Texte haben 120 Arten, die häufigsten jeder Gruppe (`tools/profiles_de.txt`). Alle anderen zeigen das ganze Foto, dazu die Merkmale aus dem Filter und den Text von Wikipedia.
+- **Nicht gesehen:** graues Bild, Name, Seltenheit und Erkennungsmerkmale sichtbar, keine Reiter. Farbbild (außer bei „Am Bild suchen“), Steckbrief und Karte sind gesperrt.
 - **Tier fotografieren:** öffnet die Kamera-App des Handys. Danach bestimmt die App das Tier auf dem Gerät:
   - sicher (ab 0,8): sofort als Sichtung mit Foto eintragen, Hinweis „Erkannt und eingetragen“ (bei „Selten“ und „Sehr selten“: „Seltener Fund eingetragen!“) mit „Rückgängig“ (führt zur Auswahl, das Foto bleibt erhalten)
   - unsicher, und bei Meerestieren immer: bester Vorschlag plus zwei weitere, ein Tipp trägt ein, oder „Keins davon, selbst suchen“ (Suche über alle Arten, das Foto wird dem gewählten Tier angehängt)
@@ -61,6 +66,14 @@ CREATE TABLE region (       -- in welcher Region wurde welche Art wie oft beobac
   count INTEGER NOT NULL,   -- wildlebende, sicher bestimmte Beobachtungen, mindestens 1
   PRIMARY KEY (region, species_id)
 ) WITHOUT ROWID;
+CREATE TABLE profile (      -- eigene Texte der häufigsten Arten, Zeilenformat siehe tools/profiles_de.txt
+  species_id INTEGER PRIMARY KEY,
+  text TEXT NOT NULL
+);
+CREATE TABLE months (       -- Meldungen in Deutschland je Monat, zwölf Zahlen ab Januar
+  species_id INTEGER PRIMARY KEY,
+  counts TEXT NOT NULL
+);
 ```
 
 Welche Wirbellosen im Meer leben, sagt WoRMS (`at_sea`): erst je Gattung, nur bei gemischten Gattungen je Art, weil die Schnittstelle langsam ist. Die Küstengewässer zählen bei iNaturalist schon zum Land, eine Extra-Abfrage über GBIF brachte für Deutschland nur zwei Arten mehr.
@@ -74,6 +87,12 @@ Von Hand gepflegte Tabelle, ein Buchstabe je Wert, mehrere sind erlaubt. `add_tr
 - Die übrigen Buchstaben stehen in `FEATURES`.
 
 Gemessen an 90 neuen Fotos: auffälligste Farbe 96 % richtig, zwei Farben 89 %, Muster 86 % (Amphibien 67 %). Bei den 200 häufigsten Vögeln steht der richtige mit zwei Farben, Größe und Schnabel in 89 % der Fälle unter den ersten 12. Die Fotos hat Claude beurteilt, nicht unabhängige Nutzer.
+
+### Texte der Tierseite: `tools/profiles_de.txt`
+
+Von Hand gepflegt, das Format steht oben in der Datei. Nach einer Änderung reicht in `tools`: `python -c "import build_species as b; b.add_profiles(b.OUT)"`. Die Lage eines Merkmals gilt nur für das genannte Foto. Bekommt eine Art ein anderes Foto, meldet das Skript sie und die App zeigt bis zur Korrektur das ganze Bild. Dasselbe gilt für Fotos mit ND-Lizenz, die man nicht beschneiden darf.
+
+Die Maße sind mit der deutschen Wikipedia abgeglichen, die Texte hat Claude geschrieben, kein Fachmann hat sie geprüft.
 
 ### Sichtungen: eigene Datenbank
 

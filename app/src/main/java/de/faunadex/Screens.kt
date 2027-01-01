@@ -122,7 +122,7 @@ private val SOURCES = listOf(
     Triple("iNaturalist", "Artenliste und Fotos; Urheber und Lizenz stehen beim jeweiligen Foto.", "https://www.inaturalist.org"),
     Triple("GBIF", "Verbreitungskarten.", "https://www.gbif.org"),
     Triple("WoRMS", "Welche Tiere im Meer leben, CC BY.", "https://www.marinespecies.org"),
-    Triple("Wikipedia", "Beschreibungen, CC BY-SA.", "https://de.wikipedia.org"),
+    Triple("Wikipedia", "Beschreibungen, CC BY-SA. Grundlage für Steckbrief und „Wusstest du?“.", "https://de.wikipedia.org"),
     Triple("AVONET", "Größe, Schnabel und Beine der Vögel, CC BY 4.0.", "https://doi.org/10.6084/m9.figshare.16586228"),
     Triple("EltonTraits", "Größe der Säugetiere, CC0.", "https://doi.org/10.6084/m9.figshare.c.3306933"),
     Triple("BioCLIP", "Erkennung auf dem Gerät, MIT-Lizenz.", "https://github.com/Imageomics/bioclip"),

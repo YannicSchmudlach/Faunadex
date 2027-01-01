@@ -134,6 +134,19 @@ val FEATURES: Map<String?, List<Feature>> = mapOf(
     ),
 )
 
+/** What [species] looks like in words, feature to choices; empty outside Germany. */
+fun traitWords(species: Species): List<Pair<String, String>> {
+    val colours = "Farbe" to COLOURS.filterKeys { it in species.traits }.values.map { it.first }
+    val others = (FEATURES[species.grp].orEmpty() - setOfNotNull(sizes(species.grp))).map { f ->
+        (if (f.title == PLACE.title) "Wo" else f.title) to f.traits.filter { it.key in species.traits }.map { it.label }
+    }
+    return (listOf(colours) + others).filter { it.second.isNotEmpty() }
+        .map { (title, words) -> title to words.joinToString().replaceFirstChar(Char::uppercase) }
+}
+
+/** The drawn sizes an animal of group [grp] can be compared with. */
+fun sizes(grp: String): Feature? = FEATURES[grp]?.find { it.title.startsWith("So ") }
+
 /** Filters for "Am Bild suchen"; [detailed] = the region's animals have traits, otherwise only the group can be chosen. */
 @Composable
 fun LookSheet(look: Look, hits: Int, detailed: Boolean, change: (Look) -> Unit, close: () -> Unit) {

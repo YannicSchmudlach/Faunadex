@@ -46,6 +46,14 @@ fun loadSpecies(context: Context): List<Species> = speciesDb(context) { db ->
 fun loadRegions(context: Context): List<String> =
     speciesDb(context) { db -> db.list("SELECT DISTINCT region FROM region") { it.getString(0) } }
 
+/** The profile, if the animal has one, and its reports in Germany per month, January first. */
+fun loadProfile(context: Context, id: Int): Pair<Profile?, List<Int>?> = speciesDb(context) { db ->
+    Pair(
+        db.list("SELECT text FROM profile WHERE species_id = ?", "$id") { parseProfile(it.getString(0)) }.firstOrNull(),
+        db.list("SELECT counts FROM months WHERE species_id = ?", "$id") { it.getString(0).split(' ').map(String::toInt) }.firstOrNull(),
+    )
+}
+
 /** Species id -> observations in [region]. */
 fun loadCounts(context: Context, region: String): Map<Int, Int> = speciesDb(context) { db ->
     db.list("SELECT species_id, count FROM region WHERE region = ?", region) { it.getInt(0) to it.getInt(1) }.toMap()

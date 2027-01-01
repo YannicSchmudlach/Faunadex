@@ -1,6 +1,10 @@
 package de.faunadex
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.contentDescription
@@ -16,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,60 +30,83 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 val dateFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("d. MMMM yyyy", Locale.GERMANY)
 val timeFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm 'Uhr'", Locale.GERMANY)
 
+private enum class Tab(val label: String) { MARKS("Erkennen"), FACTS("Steckbrief"), FINDS("Deine Funde") }
+
 @Composable
 fun DetailScreen(model: Model, species: Species, actions: Actions) {
+    val context = LocalContext.current
     val sightings = newestFirst(model.sightings.values, species.id)
     val seen = sightings.isNotEmpty()
     var retry by remember { mutableIntStateOf(0) }
+    // opened right after an entry: show what was entered
+    var tab by rememberSaveable {
+        mutableStateOf(if (sightings.any { System.currentTimeMillis() - it.created < 10_000 }) Tab.FINDS else Tab.MARKS)
+    }
+    val info = (load(0) { withContext(Dispatchers.IO) { loadProfile(context, species.id) } } as? Load.Done)?.value
+    val profile = info?.first
 
     // Names every new position; also retries when a sighting from an offline moment is opened again.
     LaunchedEffect(sightings.map { it.lat to it.lon }, retry) { sightings.forEach(model::resolveName) }
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            key(retry) { Hero(species, seen, 216, model::back, "Zurück zur Liste") }
+            Top(model, species, seen) {
+                if (seen) Segments(Tab.entries.associateWith { it.label }, tab, green = true) { tab = it }
+            }
             Column(
-                Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = if (model.banner != null) 110.dp else 30.dp)
+                Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = if (model.banner != null) 110.dp else 30.dp)
                     .navigationBarsPadding(),
                 verticalArrangement = Arrangement.spacedBy(18.dp),
             ) {
-                Head(model, species, "${number(species.nr)} · ${GROUPS[species.grp]}")
                 if (!seen) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        BigButton("Als gesehen markieren", { actions.mark(species.id) }, Modifier.fillMaxWidth(), color = Yellow, height = 58)
+                        BigButton(
+                            "Als gesehen markieren", { actions.mark(species.id); tab = Tab.FINDS },
+                            Modifier.fillMaxWidth(), color = Yellow, height = 58,
+                        )
                         Text(
                             "Speichert Datum, Uhrzeit und deinen Standort.", Modifier.fillMaxWidth(),
                             color = Muted, fontSize = 15.sp, textAlign = TextAlign.Center,
                         )
                     }
+                    if (info != null) Marks(model, species, profile, false)
+                    Facts(reports(model, species))
                     Row(
-                        Modifier.background(Locked, RoundedCornerShape(14.dp)).padding(horizontal = 20.dp, vertical = 22.dp),
+                        Modifier.background(Locked, cardShape).padding(horizontal = 20.dp, vertical = 22.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
-                        Icon(painterResource(R.drawable.ic_lock), null, tint = Muted)
-                        Text("Farbbild, Weltkarte und Fakten werden frei, sobald du dieses Tier gesehen hast.", color = MutedDark, fontSize = 16.sp)
+                        Glyph(R.drawable.ic_lock, 24, Muted)
+                        Text("Farbbild, Steckbrief und Weltkarte werden frei, sobald du dieses Tier gesehen hast.", color = MutedDark, fontSize = 16.sp)
                     }
-                } else {
-                    Section(if (sightings.size == 1) "Deine Sichtung" else "Deine ${count(sightings.size)} Sichtungen") {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            sightings.forEach { s -> SightingRow(s, s.id in model.locating) { model.edit(s.id) } }
-                            IconButtonBig(
-                                "Wieder gesehen", R.drawable.ic_plus, { actions.mark(species.id) },
-                                Modifier.fillMaxWidth(), color = null, height = 52,
-                            )
+                } else when (tab) {
+                    Tab.MARKS -> if (info != null) Marks(model, species, profile, true)
+                    Tab.FACTS -> if (info != null) FactSheet(model, species, profile, info.second, retry) { retry++ }
+                    Tab.FINDS -> {
+                        Section(if (sightings.size == 1) "Deine Sichtung" else "Deine ${count(sightings.size)} Sichtungen") {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                sightings.forEach { s -> SightingRow(s, s.id in model.locating) { model.edit(s.id) } }
+                                IconButtonBig(
+                                    "Wieder gesehen", R.drawable.ic_plus, { actions.mark(species.id) },
+                                    Modifier.fillMaxWidth(), color = null, height = 52,
+                                )
+                            }
                         }
+                        RangeSection(species, sightings, retry) { retry++ }
                     }
-                    RangeSection(species, sightings, retry) { retry++ }
-                    Facts(species, retry) { retry++ }
                 }
             }
         }
@@ -105,30 +133,71 @@ fun DetailScreen(model: Model, species: Species, actions: Actions) {
     model.editing?.let { id -> model.sightings[id] }?.let { SightingSheet(model, species, it, actions) }
 }
 
-/** The animal's picture, [size] dp wide, with the credit its licence asks for. */
+/** Names and rarity beside the picture, with [below] under them. */
 @Composable
-fun Hero(species: Species, colored: Boolean, size: Int, back: () -> Unit, backTo: String) {
-    Box(Modifier.fillMaxWidth().background(if (colored) HeroSeen else HeroUnseen).statusBarsPadding()) {
-        Column(Modifier.fillMaxWidth().padding(top = 40.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+private fun Top(model: Model, species: Species, seen: Boolean, below: @Composable () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().background(if (seen) HeroSeen else HeroUnseen).statusBarsPadding()
+            .padding(start = 20.dp, end = 20.dp, top = 22.dp, bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            BackButton(model::back, description = "Zurück zur Liste")
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                // smaller for a long word; the longest ones still need a hyphen
+                val longest = species.name.split(' ', '-').maxOf { it.length }
+                Text(
+                    species.name,
+                    style = heading((420 / longest).coerceIn(22, 32), FontWeight.Bold)
+                        .copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Heading, localeList = LocaleList("de")),
+                )
+                Text(species.sci, color = MutedDark, fontSize = 15.sp, lineHeight = 18.sp, fontStyle = FontStyle.Italic)
+                model.rarity[species.id]?.let { RarityChip(it) }
+            }
             Photo(
-                species.photoUrl, colored, Modifier.size(size.dp).clip(RoundedCornerShape(24.dp)),
+                species.photoUrl, seen, Modifier.size(104.dp).clip(RoundedCornerShape(16.dp)),
                 "Foto: ${species.name}", fallback = smallPhoto(species.photoUrl),
             )
-            Text(
-                species.photoCredit?.let { "Foto: $it" } ?: "Kein freies Foto vorhanden",
-                Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp), color = MutedDark, fontSize = 12.sp,
-                lineHeight = 15.sp, textAlign = TextAlign.Center,
-            )
         }
-        BackButton(back, Modifier.padding(start = 16.dp, top = 8.dp), backTo)
+        below()
     }
 }
 
-/** Names, rarity and number of reports under the line [over]. */
+private fun credit(species: Species) = species.photoCredit?.let { "Foto: $it" } ?: "Kein freies Foto vorhanden"
+
+/** The animal's picture for "War es dieses Tier?", with the credit its licence asks for. */
 @Composable
-fun Head(model: Model, species: Species, over: String) {
+fun Hero(species: Species, back: () -> Unit) {
+    Box(Modifier.fillMaxWidth().background(HeroSeen).statusBarsPadding()) {
+        Column(Modifier.fillMaxWidth().padding(top = 40.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Photo(
+                species.photoUrl, true, Modifier.size(272.dp).clip(RoundedCornerShape(24.dp)),
+                "Foto: ${species.name}", fallback = smallPhoto(species.photoUrl),
+            )
+            Text(
+                credit(species), Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp), color = MutedDark, fontSize = 12.sp,
+                lineHeight = 15.sp, textAlign = TextAlign.Center,
+            )
+        }
+        BackButton(back, Modifier.padding(start = 16.dp, top = 8.dp), "Zurück zu den Bildern")
+    }
+}
+
+/** The count explains the rarity: an animal can be common and still hardly ever be reported. */
+private fun reports(model: Model, species: Species): List<Pair<String, String>> {
+    val here = model.counts[species.id]
+    val reports = here ?: species.worldCount
+    return listOf(
+        "Nummer" to number(species.nr),
+        "${if (reports == 1) "Meldung" else "Meldungen"} · ${regionName(if (here == null) "world" else model.region)}" to count(reports),
+    )
+}
+
+/** Names, rarity and number of reports under the question whether it was this animal. */
+@Composable
+fun Head(model: Model, species: Species) {
     Column {
-        Text(over, color = Muted, style = heading(18))
+        Text("War es dieses Tier?", color = Muted, style = heading(18))
         Text(species.name, style = heading(36, FontWeight.Bold))
         Text(species.sci, color = Muted, fontSize = 16.sp, fontStyle = FontStyle.Italic)
         FlowRow(
@@ -136,15 +205,71 @@ fun Head(model: Model, species: Species, over: String) {
             verticalArrangement = Arrangement.spacedBy(6.dp), itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             model.rarity[species.id]?.let { RarityChip(it) }
-            // the count explains the word: an animal can be common and still hardly ever be reported
-            val here = model.counts[species.id]
-            val reports = here ?: species.worldCount
-            Text(
-                "${count(reports)} ${if (reports == 1) "Meldung" else "Meldungen"} · " +
-                    regionName(if (here == null) "world" else model.region),
-                color = Muted, fontSize = 15.sp,
-            )
+            reports(model, species).last().let { (title, text) -> Text("$text $title", color = Muted, fontSize = 15.sp) }
         }
+    }
+}
+
+/** What to recognise the animal by: one mark at a time as a close-up, without a profile the whole photo and its traits. */
+@Composable
+private fun Marks(model: Model, species: Species, profile: Profile?, seen: Boolean) {
+    val marks = profile?.marks.orEmpty()
+    // without close-ups every thumbnail would look the same
+    val closeUps = marks.takeIf { it.any { m -> m.width > 0 } }.orEmpty()
+    var chosen by rememberSaveable { mutableIntStateOf(0) }
+    val mark = closeUps.getOrNull(chosen)
+    val small = smallPhoto(species.photoUrl)
+    val words = mark?.let { listOf(it.title to it.text) }
+        ?: marks.map { it.title to it.text }.ifEmpty { traitWords(species) }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Color.White)) {
+            Photo(
+                largePhoto(species.photoUrl), seen, Modifier.fillMaxWidth().aspectRatio(if (mark != null) 350 / 268f else 1.5f),
+                "Foto: ${mark?.title ?: species.name}", small, mark ?: Mark(0f, 0f, 0f, "", ""),
+            )
+            if (words.isNotEmpty()) Column(
+                Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 16.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                words.forEach { (title, text) ->
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(title, style = heading(if (mark != null) 26 else 22, FontWeight.Bold))
+                        Text(text, color = MutedDark, fontSize = 17.sp, lineHeight = 23.sp)
+                    }
+                }
+            }
+        }
+        if (closeUps.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            closeUps.forEachIndexed { i, m ->
+                val on = i == chosen
+                Photo(
+                    largePhoto(species.photoUrl), seen,
+                    Modifier.weight(1f).aspectRatio(1f).border(3.dp, if (on) Green else Color.Transparent, cardShape)
+                        .padding(5.dp).clip(RoundedCornerShape(10.dp)).selectable(on, role = Role.Tab) { chosen = i },
+                    m.title, small, m,
+                )
+            }
+            repeat(5 - closeUps.size) { Spacer(Modifier.weight(1f)) }
+        }
+        val other = profile?.other?.let { (id, text) -> model.species?.get(id)?.let { it to text } }
+        if (other != null) Row(
+            Modifier.fillMaxWidth().clip(cardShape).background(Color.White)
+                .clickable(onClickLabel = "Tier öffnen", role = Role.Button) { model.openSpecies(other.first.id) }
+                .padding(start = 8.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Photo(smallPhoto(other.first.photoUrl), other.first.id in model.seen(), Modifier.size(60.dp).clip(RoundedCornerShape(10.dp)))
+            Column(Modifier.weight(1f)) {
+                Text("Nicht verwechseln mit", color = Muted, fontSize = 13.sp)
+                Text(other.first.name, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, lineHeight = 21.sp)
+                Text(other.second, color = MutedDark, fontSize = 15.sp, lineHeight = 19.sp)
+            }
+            Glyph(R.drawable.ic_next, 20, Muted)
+        }
+        Text(
+            listOfNotNull(credit(species), other?.first?.photoCredit).joinToString(" · "),
+            color = Muted, fontSize = 12.sp, lineHeight = 15.sp,
+        )
     }
 }
 
@@ -275,36 +400,117 @@ private fun Legend(color: Color, label: String) {
     }
 }
 
+/** Everything worth knowing; animals without a [profile] get the description from Wikipedia instead. */
 @Composable
-private fun Facts(species: Species, retry: Int, again: () -> Unit) {
+private fun FactSheet(model: Model, species: Species, profile: Profile?, months: List<Int>?, retry: Int, again: () -> Unit) {
     val context = LocalContext.current
     val uri = LocalUriHandler.current
     val article = load(retry) { loadArticle(context, species) }
-    Section("Fakten") {
-        Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Fact("Gruppe", GROUPS.getValue(species.grp), Modifier.weight(1f).fillMaxHeight())
-            Fact(
-                "Kontinente", species.continents.mapNotNull(CONTINENTS::get).joinToString().ifEmpty { "Keine Angabe" },
-                Modifier.weight(1f).fillMaxHeight(),
-            )
+    Section("Steckbrief") {
+        Facts(
+            profile?.facts ?: listOf(
+                "Gruppe" to GROUPS.getValue(species.grp),
+                "Kontinente" to species.continents.mapNotNull(CONTINENTS::get).joinToString().ifEmpty { "Keine Angabe" },
+            ),
+        )
+        SizeCard(species)
+        if (months != null && months.sum() >= 20) MonthCard(months)
+        Facts(reports(model, species))
+    }
+    if (profile != null) Section("Wusstest du?") {
+        profile.extras.forEach { (title, text) ->
+            Card {
+                Text(title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, lineHeight = 21.sp)
+                Text(text, color = MutedDark, fontSize = 16.sp, lineHeight = 22.sp)
+            }
         }
+    } else Section("Beschreibung") {
         when {
             article !is Load.Done -> Pending(article, again)
             article.value == null -> Text("Keine Beschreibung vorhanden.", color = MutedDark, fontSize = 17.sp)
-            else -> {
-                Text(article.value.text, fontSize = 17.sp, lineHeight = 25.sp)
-                TextButton({ runCatching { uri.openUri(article.value.url) } }, contentPadding = PaddingValues(0.dp)) {
-                    Text("Quelle: Wikipedia, CC BY-SA", color = Muted, fontSize = 13.sp, textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline)
+            else -> Text(article.value.text, fontSize = 17.sp, lineHeight = 25.sp)
+        }
+    }
+    (article as? Load.Done)?.value?.let {
+        TextButton({ runCatching { uri.openUri(it.url) } }, contentPadding = PaddingValues(0.dp)) {
+            Text(
+                if (profile != null) "Mehr bei Wikipedia" else "Quelle: Wikipedia, CC BY-SA",
+                Modifier.weight(1f), Ink, fontSize = 17.sp, fontWeight = FontWeight.SemiBold,
+            )
+            Glyph(R.drawable.ic_next, 20, Muted)
+        }
+    }
+}
+
+@Composable
+private fun Card(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) = Column(
+    modifier.fillMaxWidth().background(Color.White, cardShape).padding(horizontal = 14.dp, vertical = 12.dp),
+    Arrangement.spacedBy(3.dp), content = content,
+)
+
+/** Two side by side; what the animal eats, and a last odd one, over the full width. */
+@Composable
+private fun Facts(facts: List<Pair<String, String>>) {
+    val (wide, narrow) = facts.partition { it.first == "Futter" }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        (narrow.chunked(2) + wide.chunked(1)).forEach { row ->
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { (label, value) -> Fact(label, value, Modifier.weight(1f).fillMaxHeight()) }
+            }
+        }
+    }
+}
+
+/** The animal next to others everybody knows. */
+@Composable
+private fun SizeCard(species: Species) {
+    val feature = sizes(species.grp) ?: return
+    val same = feature.traits.filter { it.key in species.traits }.ifEmpty { return }
+    val female = setOf("Amsel", "Krähe", "Gans", "Maus", "Katze")
+    Card {
+        Text(
+            "Etwa ${feature.title.lowercase().removeSuffix(" …")} " +
+                same.joinToString(" oder ") { (if (it.label in female) "eine " else "ein ") + it.label },
+            Modifier.padding(bottom = 5.dp), color = Muted, fontSize = 14.sp,
+        )
+        Row(Modifier.clearAndSetSemantics { }, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            feature.traits.forEach { t ->
+                Column(
+                    Modifier.weight(1f).background(if (t in same) Yellow else Color.Transparent, RoundedCornerShape(10.dp)).padding(vertical = 6.dp),
+                    Arrangement.spacedBy(3.dp), Alignment.CenterHorizontally,
+                ) {
+                    Image(painterResource(t.art), null, Modifier.size(56.dp))
+                    Text(t.label, fontSize = 14.sp, maxLines = 1, autoSize = shrinking(14), fontWeight = if (t in same) FontWeight.SemiBold else null)
                 }
             }
         }
     }
 }
 
+/** When people reported the animal in Germany, as twelve bars. */
 @Composable
-private fun Fact(label: String, value: String, modifier: Modifier) {
-    Column(modifier.background(Color.White, RoundedCornerShape(12.dp)).padding(horizontal = 14.dp, vertical = 12.dp)) {
-        Text(label, color = Muted, fontSize = 13.sp)
-        Text(value, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, lineHeight = 20.sp)
+private fun MonthCard(months: List<Int>) = Card {
+    val best = months.max()
+    Text("Wann gemeldet in Deutschland", color = Muted, fontSize = 14.sp)
+    Text(monthText(months), fontSize = 18.sp, fontWeight = FontWeight.SemiBold, lineHeight = 23.sp)
+    Row(
+        Modifier.padding(top = 8.dp).clearAndSetSemantics { }, horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        months.forEachIndexed { i, n ->
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(
+                    Modifier.fillMaxWidth().height((58f * n / best).dp.coerceAtLeast(2.dp))
+                        .background(if (n == best) Green else Bar, RoundedCornerShape(3.dp)),
+                )
+                Text("JFMAMJJASOND"[i].toString(), color = MutedDark, fontSize = 13.sp)
+            }
+        }
     }
+}
+
+@Composable
+private fun Fact(label: String, value: String, modifier: Modifier) = Card(modifier) {
+    Text(label, color = Muted, fontSize = 14.sp)
+    Text(value, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, lineHeight = 23.sp)
 }

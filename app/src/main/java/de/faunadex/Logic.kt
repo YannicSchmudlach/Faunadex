@@ -7,6 +7,7 @@ import java.time.LocalDateTime
 import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 import java.util.Locale
+import kotlin.math.roundToInt
 
 const val COLS = 90
 const val ROWS = 45
@@ -104,6 +105,59 @@ fun lookalikes(all: Collection<Species>, look: Look, counts: Map<Int, Int>, rari
 }
 
 fun smallPhoto(url: String?) = url?.replace("/medium.", "/small.")
+fun largePhoto(url: String?) = url?.replace("/medium.", "/large.")
+
+/** One thing to recognise an animal by, and where its photo shows it: middle and width as shares of the photo; width 0 = no close-up. */
+data class Mark(val x: Float, val y: Float, val width: Float, val title: String, val text: String)
+
+/** What is known about one of the most common animals, from tools/profiles_de.txt. */
+class Profile(
+    val marks: List<Mark>,
+    /** Id of the species it is mistaken for, and how that one looks. */
+    val other: Pair<Int, String>?,
+    val facts: List<Pair<String, String>>,
+    val extras: List<Pair<String, String>>,
+)
+
+fun parseProfile(text: String): Profile {
+    val lines = text.lines()
+    fun parts(sign: String) = lines.filter { it.startsWith(sign) }.map { it.drop(2).split(" | ") }
+    return Profile(
+        parts("+ ").map { (place, title, body) ->
+            val (x, y, width) = place.split(' ').map { it.toInt() / 100f }
+            Mark(x, y, width, title, body)
+        },
+        parts("! ").firstOrNull()?.let { (id, body) -> id.toInt() to body },
+        lines.filter { it.first() !in "+!?" }.map { it.substringBefore(": ") to it.substringAfter(": ") },
+        parts("? ").map { (title, body) -> title to body },
+    )
+}
+
+/** How much a photo is enlarged so that [share] of its width fills the frame, without leaving a gap. */
+fun closeUpScale(share: Float, photoWidth: Float, photoHeight: Float, width: Float, height: Float) =
+    maxOf(width / (share * photoWidth), width / photoWidth, height / photoHeight)
+
+/** Where a photo of [size] starts in a frame of [space] so that the spot at [share] is as near to the middle as possible. */
+fun closeUpStart(share: Float, size: Int, space: Int) = (space / 2f - share * size).roundToInt().coerceIn(minOf(space - size, 0), 0)
+
+private val MONTHS = listOf(
+    "Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember",
+)
+
+/** "April bis September, am meisten im Mai" from the reports of the twelve months; a month counts from a twentieth of the best one. */
+fun monthText(reports: List<Int>): String {
+    val best = reports.max()
+    val present = reports.map { it * 20 >= best }
+    val most = "im ${MONTHS[reports.indexOf(best)]}"
+    val starts = present.indices.filter { present[it] && !present[(it + 11) % 12] }
+    val start = starts.singleOrNull()
+    val end = present.indices.firstOrNull { present[it] && !present[(it + 1) % 12] }
+    return when {
+        present.all { it } -> "Das ganze Jahr, am meisten $most"
+        start != null && end != null && start != end -> "${MONTHS[start]} bis ${MONTHS[end]}, am meisten $most"
+        else -> "Am meisten $most"
+    }
+}
 
 /** Counts the visible pixels of one GBIF tile (tileX 0 = west, 1 = east half of the world) into [counts]. */
 fun countTile(argb: IntArray, width: Int, height: Int, tileX: Int, counts: IntArray) {

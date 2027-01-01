@@ -1,0 +1,1438 @@
+Texte und Merkmale für die Tierseite, von Hand gepflegt. add_profiles in build_species.py schreibt sie in species.db.
+  #  Art-ID  Foto-ID  Name (die Positionen gelten nur für dieses Foto)
+  +  Merkmal: Mitte x, Mitte y und Breite des Ausschnitts in Prozent des Fotos | Titel | Text
+  !  Art, mit der man es verwechselt | wie diese aussieht
+  ?  Wusstest du? Titel | Text
+   alles andere: Steckbrief, "Name: Wert"
+
+# 6930 95268822 Stockente
++ 46 35 24 | Grüner Kopf | Beim Erpel schillert er, im Sommer trägt er ein braunes Kleid.
++ 46 47 20 | Weißer Halsring | Trennt den grünen Kopf von der braunen Brust.
++ 53 37 18 | Gelber Schnabel | Breit und flach. Beim Weibchen ist er orange und dunkel gefleckt.
++ 28 36 34 | Weibchen braun | Ganz braun gefleckt, mit blauem Feld im Flügel.
+! Schnatterente | Ist grauer und hat ein weißes Feld im Flügel.
+Länge: bis 58 cm
+Spannweite: bis 95 cm
+Eier: 7 bis 16
+Futter: Wasserpflanzen, Samen, Schnecken und kleine Krebse
+? Nur die Weibchen quaken laut | Das bekannte „Quak-quak“ kommt von der Ente. Der Erpel pfeift und ruft nur leise.
+? Ahnin der Hausente | Fast alle Hausenten stammen von ihr ab.
+
+# 12716 356885346 Amsel
++ 68 33 22 | Gelber Schnabel | Leuchtend orangegelb beim Männchen, beim Weibchen braun.
++ 62 32 16 | Gelber Ring ums Auge | Fällt im schwarzen Gefieder sofort auf.
++ 48 52 48 | Ganz schwarz | Nur das Männchen. Weibchen und Junge sind dunkelbraun.
++ 14 66 30 | Langer Schwanz | Nach der Landung hebt sie ihn kurz an.
+! Star | Hat helle Punkte und einen kurzen Schwanz.
+Länge: 24 bis 27 cm
+Spannweite: 34 bis 39 cm
+Eier: 4 bis 5
+Futter: Regenwürmer, Käfer und Beeren
+? Vom Waldvogel zum Stadtvogel | Früher lebte sie scheu im Wald. Heute singt sie in fast jedem Garten.
+? Singt schon vor Sonnenaufgang | Am liebsten von einem hohen Platz aus, etwa von einer Antenne.
+
+# 4954 73516715 Graureiher
++ 50 22 24 | Schwarzer Streif am Kopf | Läuft über dem Auge nach hinten in lange Schmuckfedern aus.
++ 38 27 26 | Langer Schnabel | Gelblich und spitz wie ein Dolch.
++ 53 46 30 | Hals wie ein S | Im Flug zieht er ihn ein. Der Kranich streckt ihn aus.
++ 70 66 46 | Graues Gefieder | Steht oft lange still am Ufer oder auf der Wiese.
+! Kranich | Hat hinten buschige Federn und fliegt mit gestrecktem Hals.
+Länge: 90 bis 98 cm
+Spannweite: 175 bis 195 cm
+Gewicht: 1 bis 2 kg
+Eier: 4 bis 5
+Futter: Fische, Frösche und Mäuse
+? Heißt auch Fischreiher | Auf Wiesen fängt er aber auch viele Mäuse.
+? Brütet hoch oben | Die großen Nester stehen in Bäumen, meist viele beieinander.
+
+# 203153 340613122 Kohlmeise
++ 40 26 24 | Weiße Wange | Groß und rundum schwarz eingefasst.
++ 35 15 24 | Schwarzer Kopf | Glänzt leicht bläulich.
++ 34 42 26 | Schwarzer Streif am Bauch | Läuft mitten über die gelbe Brust, beim Männchen breiter.
++ 52 44 26 | Helle Binde im Flügel | Ein weißer Strich im blaugrauen Flügel.
+! Blaumeise | Ist kleiner und hat eine blaue Kappe.
+Länge: 13 bis 15 cm
+Gewicht: 14 bis 22 g
+Eier: 6 bis 12
+Futter: Insekten, Raupen und Spinnen, im Winter Samen
+? Größte Meise Europas | Sie ist fast so groß wie ein Spatz.
+? Singt wie eine Luftpumpe | Ihr Lied klingt wie „zi-zi-bäh“ und ist oft schon im Januar zu hören.
+
+# 204472 457121231 Mäusebussard
++ 55 50 32 | Helles Band auf der Brust | Darüber ist er meist dunkler gefleckt.
++ 53 21 24 | Gedrungener Kopf | Kurzer, krummer Schnabel mit gelbem Ansatz.
++ 75 82 28 | Kurzer Schwanz | Mit vielen schmalen dunklen Binden, im Flug breit gefächert.
++ 62 42 46 | Farbe sehr verschieden | Von fast weiß bis schwarzbraun kommt alles vor.
+! Rotmilan | Hat einen langen, tief gegabelten Schwanz.
+Länge: 51 bis 57 cm
+Spannweite: 113 bis 128 cm
+Gewicht: 620 bis 1360 g
+Eier: 2 bis 3
+Futter: Vor allem Mäuse
+? Miaut wie eine Katze | Sein Ruf „hiäh“ ist beim Kreisen weit zu hören.
+? Wartet am Straßenrand | Auf Pfosten sitzt er still und lauert auf Mäuse.
+
+# 3048 108521205 Ringeltaube
++ 49 28 22 | Weißer Fleck am Hals | Jungvögeln fehlt er noch.
++ 56 46 32 | Rosa Brust | Geht zum Bauch hin ins Graue über.
++ 62 22 18 | Gelbroter Schnabel | Das Auge daneben ist hellgelb.
++ 32 50 40 | Weißes Band im Flügel | Sitzend nur als heller Rand zu sehen, im Flug sehr auffällig.
+! Felsentaube | Hat zwei schwarze Streifen im Flügel und kein Weiß am Hals.
+Länge: 38 bis 43 cm
+Spannweite: 68 bis 77 cm
+Futter: Samen, Blätter, Knospen und Eicheln
+? Größte Taube Mitteleuropas | Sie ist deutlich größer als eine Stadttaube.
+? Klatscht beim Abflug | Mit den Flügeln. Das hört man oft, bevor man sie sieht.
+
+# 7018 61334030 Graugans
++ 64 35 20 | Oranger Schnabel | Kräftig und ohne Schwarz.
++ 59 46 20 | Rillen am Hals | Die Federn liegen in Falten und sehen wie Streifen aus.
++ 20 64 28 | Weißes Hinterteil | Auch im Flug gut zu sehen.
++ 42 54 46 | Helle Säume am Rücken | Jede braune Feder hat einen hellen Rand.
+! Kanadagans | Hat einen schwarzen Hals und eine weiße Wange.
+Länge: 75 bis 90 cm
+Spannweite: 147 bis 180 cm
+Gewicht: 2 bis 4 kg
+Eier: 4 bis 6
+Futter: Gras, Kräuter und Wasserpflanzen
+? Ahnin der Hausgans | Unsere Hausgänse stammen von ihr ab.
+? Berühmt durch Konrad Lorenz | Frisch geschlüpfte Küken liefen dem Forscher hinterher wie einer Mutter.
+
+# 13094 104940884 Rotkehlchen
++ 46 37 24 | Orange Brust | Reicht bis ins Gesicht, bei beiden Geschlechtern gleich.
++ 48 30 16 | Großes schwarzes Auge | Damit sieht es auch in der Dämmerung gut.
++ 64 47 34 | Brauner Rücken | Zwischen Braun und Orange liegt ein graues Band.
++ 54 60 32 | Rundlich auf dünnen Beinen | Hüpft am Boden und knickst dabei.
+! Gartenrotschwanz | Hat eine schwarze Kehle und einen roten Schwanz.
+Länge: 13 bis 14 cm
+Spannweite: 20 bis 22 cm
+Gewicht: 15 bis 18 g
+Eier: 5 bis 7
+Futter: Insekten, Spinnen und Würmer, im Winter Beeren
+? Singt auch im Winter | Und zwar Männchen und Weibchen. Jedes verteidigt dann ein eigenes Revier.
+? Kommt beim Umgraben | Es wartet neben dem Spaten auf frei gelegte Würmer.
+
+# 144849 41677354 Blaumeise
++ 31 27 24 | Blaue Kappe | Darunter ist das Gesicht weiß.
++ 29 36 22 | Dunkler Strich durchs Auge | Läuft vom Schnabel bis in den Nacken.
++ 34 60 32 | Gelber Bauch | Höchstens mit einem ganz feinen dunklen Strich.
++ 78 48 34 | Blauer Schwanz | Auch die Flügel sind blau, mit weißer Binde.
+! Kohlmeise | Ist größer und hat einen schwarzen Kopf.
+Länge: 11 bis 12 cm
+Gewicht: etwa 11 g
+Eier: 7 bis 13
+Futter: Insekten und Raupen, im Winter Samen
+? Turnt kopfüber | Sie ist so leicht, dass sie an den dünnsten Zweigen hängen kann.
+? Leuchtet für andere Vögel | Die Kappe strahlt ultraviolett. Menschen können das nicht sehen.
+
+# 204496 451700759 Rabenkrähe
++ 71 19 22 | Kräftiger schwarzer Schnabel | Leicht gebogen und am Ansatz befiedert.
++ 42 48 50 | Ganz schwarz | Glänzt nur schwach, ohne helle Stellen.
++ 62 16 24 | Flache Stirn | Geht fast ohne Knick in den Schnabel über.
+! Saatkrähe | Hat als alter Vogel einen hellen, kahlen Schnabelansatz.
+Länge: 45 bis 47 cm
+Spannweite: 93 bis 104 cm
+Eier: 2 bis 6
+Futter: Fast alles, von Würmern bis zu Essensresten
+? Knackt Nüsse mit Technik | Sie lässt sie aus der Luft auf harten Boden fallen.
+? Im Osten ist sie grau | Dort lebt die Nebelkrähe. Wo sich beide treffen, gibt es Mischlinge.
+
+# 6921 622245220 Höckerschwan
++ 17 42 18 | Oranger Schnabel | Mit schwarzem Rand, nach unten gerichtet.
++ 18 35 14 | Schwarzer Höcker | Sitzt über dem Schnabel, beim Männchen größer.
++ 24 58 30 | Langer Hals | Oft elegant wie ein S gebogen.
++ 58 52 50 | Aufgestellte Flügel | So droht er, wenn ihm jemand zu nahe kommt.
+! Singschwan | Hat einen gelben Schnabel ohne Höcker.
+Länge: bis 160 cm
+Spannweite: bis 240 cm
+Gewicht: bis 14 kg
+Eier: 5 bis 8
+Futter: Wasserpflanzen und Gras
+? Einer der schwersten fliegenden Vögel | Er muss lange über das Wasser rennen, bis er abhebt.
+? Die Flügel singen | Im Flug machen sie ein lautes, pfeifendes Geräusch.
+
+# 10070 151143058 Buchfink
++ 70 25 20 | Blaugraue Kappe | Beim Männchen, im Winter etwas blasser.
++ 74 46 26 | Rostrote Brust | Auch die Wangen sind rostfarben, Weibchen sind graubraun.
++ 57 53 28 | Zwei weiße Binden | Sie leuchten im dunklen Flügel, bei Männchen und Weibchen.
++ 12 90 26 | Weiße Schwanzkanten | Blitzen beim Auffliegen auf.
+! Bergfink | Hat eine orange Brust und einen weißen Bürzel.
+Länge: 14 bis 18 cm
+Gewicht: 18 bis 25 g
+Eier: 4 bis 6
+Futter: Samen und Bucheckern, im Sommer Insekten
+? Singt mit Dialekt | Sein Lied klingt je nach Gegend ein wenig anders.
+? Der einsame Finke | Coelebs heißt ehelos. Im Winter bleiben hier vor allem Männchen.
+
+# 17871 259132621 Buntspecht
++ 43 62 34 | Roter Fleck unter dem Schwanz | Leuchtend rot und scharf vom hellen Bauch getrennt.
++ 56 50 42 | Weißer Schulterfleck | Groß und länglich, auf jeder Seite einer.
++ 62 31 42 | Schwarzes Band im Gesicht | Zieht vom Schnabel unter der weißen Wange entlang.
++ 73 23 38 | Schwarzer Scheitel | Nur das Männchen hat hinten im Nacken einen roten Fleck.
++ 43 84 46 | Stützt sich auf den Schwanz | Klettert am Stamm, die steifen Federn halten ihn.
+! Mittelspecht | Hat einen ganz roten Scheitel.
+Länge: 23 cm
+Spannweite: 34 bis 39 cm
+Gewicht: 60 bis 90 g
+Eier: 4 bis 7
+Futter: Insekten und Larven, im Winter Nüsse und Samen
+? Trommeln statt Singen | 10 bis 15 Schläge in höchstens zwei Sekunden. Auch Regenrinnen sind beliebt, weil sie so laut klingen.
+? Er hat eine Werkstatt | Zapfen klemmt er in einen Spalt im Baum und hackt sie dort auf. Das heißt Spechtschmiede.
+? Staubschutz in der Nase | Feine Federn über den Nasenlöchern halten das Holzmehl ab.
+
+# 13858 4608133 Haussperling
++ 52 20 22 | Grauer Scheitel | Nur beim Männchen, an den Seiten braun.
++ 47 38 22 | Schwarzer Latz | Je älter das Männchen, desto größer ist er meist.
++ 55 27 20 | Helle Wange | Ohne schwarzen Fleck darin.
++ 37 29 24 | Weibchen schlicht braun | Mit hellem Strich hinter dem Auge.
+! Feldsperling | Hat einen braunen Scheitel und einen schwarzen Wangenfleck.
+Länge: 14 bis 16 cm
+Spannweite: etwa 23 cm
+Gewicht: etwa 30 g
+Eier: 4 bis 6
+Futter: Samen und Krümel, für die Jungen Insekten
+? Badet im Staub | So pflegt er sein Gefieder und hält Parasiten fern.
+? Lebt fast nur bei Menschen | Wo ein Dorf verlassen wird, verschwindet oft auch er.
+
+# 472766 393845767 Turmfalke
++ 42 40 36 | Rotbrauner Rücken | Mit vielen dunklen Flecken.
++ 60 23 22 | Dunkler Strich unter dem Auge | Sieht aus wie ein Bart.
++ 15 79 30 | Langer Schwanz | Beim Männchen grau mit schwarzer Binde, beim Weibchen gebändert.
++ 62 27 16 | Gelber Ring ums Auge | Die Augen selbst sind dunkel.
+! Sperber | Hat gelbe Augen und eine quer gestreifte Brust.
+Länge: 34 bis 36 cm
+Spannweite: etwa 75 cm
+Gewicht: etwa 200 g
+Eier: 3 bis 6
+Futter: Vor allem Mäuse, auch große Insekten
+? Steht in der Luft | Er rüttelt mit den Flügeln auf der Stelle und sucht dabei den Boden ab.
+? Brütet auf Kirchtürmen | Daher kommt sein Name.
+
+# 72486 130517490 Nilgans
++ 71 18 20 | Brauner Fleck ums Auge | Sieht aus wie eine Maske.
++ 49 50 32 | Weißes Feld im Flügel | Im Flug leuchtet es breit auf.
++ 77 28 18 | Rosa Schnabel | Mit dunklem Rand und dunkler Spitze.
++ 50 74 28 | Lange rosa Beine | Sie steht höher als unsere anderen Gänse.
+! Rostgans | Ist fast ganz rostorange und hat keinen Augenfleck.
+Länge: 63 bis 73 cm
+Futter: Gras, Samen und Getreide
+? Kommt aus Afrika | In Europa wurde sie als Parkvogel gehalten, einige flogen davon.
+? Brütet auch auf Bäumen | Die Küken springen kurz nach dem Schlüpfen einfach herunter.
+
+# 482 123574818 Blässhuhn
++ 50 37 20 | Weißer Fleck auf der Stirn | Geht direkt in den weißen Schnabel über.
++ 46 39 14 | Rotes Auge | Leuchtet im schwarzen Kopf.
++ 42 62 46 | Rundlich und schwarz | Nickt beim Schwimmen mit dem Kopf.
+! Teichhuhn | Hat einen roten Schnabel mit gelber Spitze.
+Länge: 36 bis 42 cm
+Eier: 5 bis 10
+Futter: Wasserpflanzen, Schnecken und Muscheln
+? Hat Lappen an den Zehen | Damit paddelt es gut, obwohl es keine Schwimmhäute hat.
+? Ist gar kein Huhn | Es gehört zu den Rallen und ist mit dem Kranich verwandt.
+
+# 4270 141367445 Kormoran
++ 78 12 18 | Haken am Schnabel | Damit hält er glatte Fische fest.
++ 66 28 22 | Heller Fleck am Kinn | Um den Schnabel herum ist die Haut gelb.
++ 64 15 14 | Grünes Auge | Funkelt wie ein Edelstein.
++ 35 66 46 | Schuppiges Gefieder | Dunkel, mit Bronzeglanz und schwarzen Säumen.
+Länge: 77 bis 94 cm
+Spannweite: 121 bis 149 cm
+Gewicht: 1,7 bis 3,2 kg
+Eier: 3 bis 4
+Futter: Fische
+? Hängt die Flügel zum Trocknen auf | Sein Gefieder saugt Wasser auf. So taucht er leichter.
+? Arbeitet für Fischer | In China und Japan wurden Kormorane zum Fischen abgerichtet.
+
+# 14850 32152001 Star
++ 58 50 32 | Helle Punkte | Wie kleine Perlen, im Frühling werden es weniger.
++ 46 56 30 | Schillert grün und violett | Von Weitem sieht er einfach schwarz aus.
++ 33 28 20 | Spitzer Schnabel | Im Frühling gelb, im Herbst dunkel.
++ 86 78 30 | Kurzer Schwanz | Im Flug wirken die Flügel dreieckig.
+! Amsel | Ist ohne Punkte und hat einen langen Schwanz.
+Länge: 19 bis 22 cm
+Gewicht: 76 bis 81 g
+Eier: 4 bis 8
+Futter: Würmer, Insektenlarven und Kirschen
+? Tanzt am Abendhimmel | Im Herbst fliegen Tausende in riesigen Wolken, ohne sich zu berühren.
+? Macht alles nach | Andere Vögel, Hunde und sogar Klingeltöne.
+
+# 891696 103446096 Elster
++ 76 65 48 | Sehr langer Schwanz | Fast so lang wie der übrige Körper. Im Licht schillert er grün und violett.
++ 40 64 32 | Weißer Bauch | Kopf und Brust sind scharf abgesetzt schwarz.
++ 43 46 24 | Weiße Schulter | Im Flug leuchten auch die Flügelspitzen weiß.
+Länge: etwa 46 cm
+Spannweite: 48 bis 53 cm
+Gewicht: 200 bis 235 g
+Eier: 4 bis 7
+Futter: Insekten, Würmer, Aas und Früchte
+? Erkennt sich im Spiegel | Das können nur sehr wenige Tiere.
+? Baut ein Nest mit Dach | Aus dornigen Zweigen, zum Schutz vor Krähen.
+
+# 7089 271239259 Kanadagans
++ 63 33 20 | Weiße Wange | Reicht von einer Seite unter dem Kinn zur anderen.
++ 67 54 26 | Schwarzer Hals | Lang und scharf von der hellen Brust getrennt.
++ 46 68 38 | Brauner Körper | Mit feinen hellen Querstreifen.
+! Weißwangengans | Hat ein ganz weißes Gesicht und eine schwarze Brust.
+Länge: 90 bis 100 cm
+Spannweite: 160 bis 175 cm
+Gewicht: 3 bis 6,5 kg
+Futter: Gras, Kräuter und Getreide
+? Kommt aus Nordamerika | Nach Europa brachten sie Menschen für Parks und Gärten.
+? Größte Gans bei uns | Keine andere wild lebende Gans in Deutschland wird so groß.
+
+# 144510 198109587 Lachmöwe
++ 53 15 20 | Schokobrauner Kopf | Nur im Sommer. Im Winter bleibt ein dunkler Fleck am Ohr.
++ 47 18 18 | Dunkelroter Schnabel | Schlank und spitz.
++ 47 80 28 | Rote Beine | Passend zum Schnabel.
++ 32 52 36 | Hellgrauer Rücken | Die Flügelspitzen sind schwarz.
+! Silbermöwe | Ist viel größer und hat rosa Beine.
+Länge: 35 bis 39 cm
+Spannweite: 86 bis 99 cm
+Futter: Würmer, Insekten, kleine Fische und Abfälle
+? Lebt auch weit weg vom Meer | An Seen, Flüssen und auf frisch gepflügten Äckern.
+? Trägt im Winter Weiß | Den dunklen Kopf bekommt sie schon im Spätwinter zurück.
+
+# 5267 385450468 Rotmilan
++ 29 80 36 | Tief gegabelter Schwanz | Rostrot, im Flug das sicherste Zeichen.
++ 72 16 22 | Heller Kopf | Grauweiß mit feinen dunklen Strichen.
++ 76 20 14 | Krummer gelber Schnabel | Mit dunkler Spitze, auch das Auge ist hell.
++ 54 46 46 | Rostbraunes Gefieder | Von unten sieht man helle Felder in den Flügeln.
+! Mäusebussard | Hat einen kurzen, runden Schwanz.
+Länge: 60 bis 73 cm
+Spannweite: 150 bis 180 cm
+Gewicht: etwa 1 kg
+Eier: meist 3
+Futter: Mäuse, Aas, Vögel und Würmer
+? Typisch deutsch | Mehr als die Hälfte aller Rotmilane der Welt brütet in Deutschland.
+? Sammelt Lumpen | In sein Nest legt er gern Stofffetzen, Papier und Folie.
+
+# 4733 269104502 Weißstorch
++ 53 23 24 | Langer roter Schnabel | Junge Störche haben noch einen dunklen.
++ 37 80 32 | Lange rote Beine | Oft sind sie weiß, weil er sie zur Kühlung mit Kot bespritzt.
++ 31 60 34 | Schwarze Schwungfedern | Der übrige Körper ist weiß.
+! Schwarzstorch | Ist schwarz mit weißem Bauch und lebt im Wald.
+Länge: 80 bis 100 cm
+Spannweite: 200 bis 220 cm
+Gewicht: 2,5 bis 4,5 kg
+Eier: 2 bis 8
+Futter: Mäuse, Frösche, Würmer und Insekten
+? Klappert statt zu singen | Zur Begrüßung schlägt er laut den Schnabel auf und zu.
+? Fliegt bis nach Afrika | Er meidet das offene Meer und reist über Spanien oder die Türkei.
+
+# 13695 39786089 Bachstelze
++ 36 28 22 | Weißes Gesicht | Mit schwarzem Scheitel und Nacken.
++ 33 44 24 | Schwarzer Latz | Im Winter bleibt davon nur ein schmales Band.
++ 66 78 30 | Langer Schwanz | Wippt ständig auf und ab.
++ 52 44 28 | Grauer Rücken | Mit weißen Rändern im Flügel.
+! Gebirgsstelze | Ist unten gelb und lebt an Bächen.
+Länge: 17 bis 19 cm
+Gewicht: etwa 25 g
+Eier: 5 bis 6
+Futter: Fliegen, Mücken und andere Insekten
+? Heißt auch Wippsteert | So nennt man sie in Norddeutschland wegen ihres Schwanzes.
+? Flitzt zu Fuß | Sie rennt Insekten hinterher, statt zu hüpfen.
+
+# 201282 638198544 Teichhuhn
++ 25 34 22 | Roter Schnabel | Mit gelber Spitze und rotem Schild auf der Stirn.
++ 66 44 30 | Weiße Streifen an der Seite | Wie eine gestrichelte Linie.
++ 88 50 24 | Weiß unter dem Schwanz | Es zuckt damit beim Schwimmen und Laufen.
++ 50 67 34 | Grüne Füße | Mit sehr langen Zehen, aber ohne Schwimmhäute.
+! Blässhuhn | Hat einen weißen Schnabel und eine weiße Stirn.
+Länge: etwa 33 cm
+Eier: 5 bis 11
+Futter: Wasserpflanzen, Samen, Schnecken und Insekten
+? Läuft über Seerosen | Die langen Zehen verteilen das Gewicht.
+? Große Geschwister helfen mit | Junge aus der ersten Brut füttern oft die Küken der zweiten.
+
+# 3017 466776975 Felsentaube
++ 58 60 30 | Zwei schwarze Streifen | Quer über den grauen Flügel. Stadttauben gibt es aber in vielen Farben.
++ 40 32 22 | Schillernder Hals | Grün und violett, je nach Licht.
++ 34 18 16 | Orangerotes Auge | Über dem Schnabel sitzt ein heller Wulst.
++ 48 84 24 | Rote Füße | Kurz und kräftig.
+! Ringeltaube | Ist größer und hat Weiß am Hals und im Flügel.
+Länge: etwa 33 cm
+Spannweite: etwa 63 cm
+Gewicht: etwa 330 g
+Eier: meist 2
+Futter: Samen und Körner, in der Stadt auch Abfälle
+? Unsere Stadttaube | Sie stammt von Haustauben ab, und die von der wilden Felsentaube.
+? Findet immer nach Hause | Brieftauben kehren über Hunderte Kilometer zu ihrem Schlag zurück.
+
+# 8088 168146456 Eichelhäher
++ 56 48 22 | Blaue Federn | Himmelblau mit schwarzen Streifen, nur an dieser Stelle.
++ 60 18 20 | Schwarzer Bartstreif | Läuft vom Schnabel nach unten.
++ 46 32 32 | Rötlich brauner Körper | Am Scheitel schwarz und weiß gestrichelt.
++ 41 56 24 | Weißes Feld im Flügel | Im Flug leuchtet auch der weiße Bürzel.
+Länge: 32 bis 35 cm
+Spannweite: etwa 53 cm
+Gewicht: etwa 170 g
+Eier: 4 bis 7
+Futter: Eicheln, Nüsse, Insekten und Eier anderer Vögel
+? Pflanzt ganze Wälder | Er versteckt im Herbst Tausende Eicheln und vergisst einige davon.
+? Wächter des Waldes | Sein lautes Rätschen warnt alle anderen Tiere.
+
+# 7046 110387197 Reiherente
++ 60 36 16 | Gelbes Auge | Fällt im dunklen Kopf sofort auf.
++ 69 43 20 | Blaugrauer Schnabel | Breit, mit schwarzer Spitze.
++ 36 53 34 | Weibchen braun | So wie hier. Das Männchen ist schwarz mit weißer Seite.
++ 54 34 22 | Schopf am Hinterkopf | Beim Männchen lang, beim Weibchen nur angedeutet.
+! Tafelente | Das Männchen hat einen rotbraunen Kopf und einen grauen Rücken.
+Länge: 40 bis 47 cm
+Eier: 5 bis 12
+Futter: Muscheln, Schnecken und Wasserpflanzen
+? Taucht nach Muscheln | Sie schluckt sie samt Schale, der Magen knackt sie.
+? Liebt die Wandermuschel | Seit die Muschel eingeschleppt wurde, gibt es viel mehr Reiherenten.
+
+# 4208 556162413 Haubentaucher
++ 43 23 22 | Schwarze Federhaube | Zwei Zipfel, die er aufstellen kann. Im Winter fehlen sie fast.
++ 47 32 22 | Rostroter Backenbart | Außen schwarz gesäumt.
++ 31 37 22 | Spitzer rosa Schnabel | Wie ein Dolch.
++ 41 58 24 | Langer heller Hals | Vorne weiß, er liegt tief im Wasser.
+Länge: 46 bis 51 cm
+Spannweite: 59 bis 73 cm
+Gewicht: 800 bis 1400 g
+Eier: 3 bis 4
+Futter: Kleine Fische
+? Tanzt auf dem Wasser | Bei der Balz richten sich beide auf und schenken sich Wasserpflanzen.
+? Kinder reiten mit | Die gestreiften Küken sitzen im Rückengefieder der Eltern.
+
+# 14824 98789726 Kleiber
++ 36 39 24 | Schwarzer Strich durchs Auge | Wie die Maske eines Räubers.
++ 52 37 36 | Blaugrauer Rücken | Dazu ein kurzer Schwanz.
++ 55 58 38 | Oranger Bauch | Nach hinten kräftiger gefärbt.
++ 21 41 20 | Langer spitzer Schnabel | Damit hackt er Nüsse auf.
+Länge: 12 bis 15 cm
+Eier: 5 bis 9
+Futter: Insekten, Nüsse und Samen
+? Läuft kopfüber den Stamm hinunter | Das kann kein anderer heimischer Vogel.
+? Klebt seine Haustür zu | Den Eingang der Höhle verkleinert er mit Lehm, bis nur er hindurchpasst.
+
+# 13000 3322603 Hausrotschwanz
++ 84 74 26 | Rostroter Schwanz | Zittert fast ständig.
++ 62 42 34 | Weibchen graubraun | So wie hier. Das Männchen ist dunkelgrau mit schwarzem Gesicht.
++ 53 20 22 | Schlichtes Gesicht | Nur ein feiner heller Ring ums dunkle Auge.
+! Gartenrotschwanz | Ist unten orange statt grau oder schwarz.
+Länge: 14 bis 15 cm
+Spannweite: etwa 26 cm
+Gewicht: 14 bis 20 g
+Eier: 4 bis 6
+Futter: Insekten und Spinnen, im Herbst Beeren
+? Kommt aus den Bergen | Häuser sind für ihn wie Felsen mit Nischen.
+? Singt mit Kratzen | Mitten im Lied klingt es, als würde man Papier zerknüllen.
+
+# 9398 369311714 Stieglitz
++ 28 24 24 | Rotes Gesicht | Bei Männchen und Weibchen gleich, nur Jungen fehlt es.
++ 60 57 32 | Gelbe Binde im Flügel | Leuchtet im schwarzen Flügel, besonders im Flug.
++ 37 24 24 | Schwarz-weißer Kopf | Dahinter beginnt der hellbraune Rücken.
++ 20 24 18 | Spitzer heller Schnabel | Wie eine Pinzette.
+Länge: 12 bis 13 cm
+Spannweite: 21 bis 25 cm
+Gewicht: 14 bis 19 g
+Eier: meist 5
+Futter: Samen von Disteln, Karden und anderen Wildblumen
+? Heißt auch Distelfink | Mit dem feinen Schnabel zieht er Samen aus stacheligen Disteln.
+? Sagt seinen Namen | Sein Ruf klingt wie „stiglit“.
+
+# 144455 56653891 Silberreiher
++ 50 32 44 | Ganz weiß | So groß wie ein Graureiher.
++ 28 27 22 | Gelber Schnabel | In der Brutzeit wird er schwarz.
++ 80 46 26 | Schwarze Beine | Auch die Füße sind dunkel.
++ 39 36 24 | Hals beim Fliegen eingezogen | Wie bei allen Reihern.
+! Seidenreiher | Ist viel kleiner und hat einen schwarzen Schnabel und gelbe Füße.
+Länge: 85 bis 100 cm
+Spannweite: 145 bis 170 cm
+Gewicht: 1 bis 1,5 kg
+Eier: 3 bis 5
+Futter: Fische, Frösche und Mäuse
+? Fast ausgerottet für Hüte | Seine Schmuckfedern waren um 1900 große Mode.
+? Früher eine Seltenheit | Heute sieht man ihn im Winter auf vielen Wiesen in Deutschland.
+
+# 41 13745 Kranich
++ 54 16 16 | Roter Fleck am Scheitel | Nackte rote Haut, aus der Ferne kaum zu sehen.
++ 51 24 18 | Schwarz-weißer Hals | Ein weißes Band läuft vom Auge nach hinten.
++ 21 50 26 | Buschiges Hinterteil | Das sind lange Federn der Flügel, kein Schwanz.
++ 32 72 34 | Lange dunkle Beine | Im Flug streckt er Hals und Beine aus.
+! Graureiher | Fliegt mit eingezogenem Hals und hat kein buschiges Hinterteil.
+Höhe: 110 bis 130 cm
+Spannweite: 220 bis 245 cm
+Eier: meist 2
+Futter: Getreide, Mais, Eicheln, Insekten und Würmer
+? Trompetet laut | Die Luftröhre ist über einen Meter lang und wirkt wie ein Instrument.
+? Reist im Keil | Im Herbst ziehen Zehntausende in langen Ketten über Deutschland.
+
+# 9195 500177041 Goldammer
++ 50 22 22 | Gelber Kopf | Beim Männchen leuchtend, beim Weibchen matter.
++ 38 44 30 | Gestreifter Rücken | Braun mit dunklen Strichen.
++ 47 58 28 | Gelber Bauch | An den Seiten braun gestrichelt.
++ 13 72 24 | Weiße Schwanzkanten | Blitzen beim Abfliegen auf.
+! Grünfink | Ist grünlich und ohne Streifen.
+Länge: 16 bis 17 cm
+Gewicht: 25 bis 30 g
+Eier: 3 bis 5
+Futter: Samen und Getreide, im Sommer Insekten
+? Zählt beim Singen | „Wie, wie, wie hab ich dich lieb“, so merkt man sich ihr Lied.
+? Inspirierte vielleicht Beethoven | Der Anfang seiner fünften Sinfonie soll an sie erinnern.
+
+# 15282 187041112 Mönchsgrasmücke
++ 67 27 20 | Schwarze Kappe | Beim Männchen. Weibchen und Junge tragen sie rotbraun.
++ 48 33 40 | Schlichtes Grau | Oben graubraun, unten heller.
++ 72 46 18 | Feiner Schnabel | Typisch für Insektenfresser.
+! Sumpfmeise | Hat weiße Wangen und einen schwarzen Kinnfleck.
+Länge: 13 bis 15 cm
+Spannweite: 20 bis 23 cm
+Gewicht: 15 bis 22 g
+Eier: meist 5
+Futter: Insekten, im Herbst Beeren
+? Änderte ihren Urlaub | Manche fliegen heute zum Winter nach England statt ans Mittelmeer.
+? Kappe wie ein Mönch | Daher kommt der Name.
+
+# 145360 61258110 Grünfink
++ 44 44 40 | Gelbgrünes Gefieder | Weibchen sind grauer.
++ 56 60 30 | Gelbe Kante am Flügel | Auch die Seiten des Schwanzes sind gelb.
++ 27 28 20 | Dicker heller Schnabel | Knackt auch harte Kerne.
++ 33 26 18 | Dunkler Schatten ums Auge | Lässt ihn etwas grimmig aussehen.
+! Erlenzeisig | Ist kleiner, mit schwarzen Streifen und spitzem Schnabel.
+Länge: 14 bis 16 cm
+Eier: 5 bis 6
+Futter: Samen, Knospen und Beeren
+? Flattert beim Singen | Im Frühling fliegt er dabei langsam wie eine Fledermaus.
+? Bitte Futterhäuser putzen | Schmutzige Futterstellen machen ihn krank.
+
+# 7004 476073271 Gänsesäger
++ 50 33 24 | Dunkelgrüner Kopf | Weibchen haben einen rotbraunen Kopf mit Schopf.
++ 36 41 22 | Roter Schnabel mit Haken | Lang und schmal.
++ 78 62 34 | Weißer Körper | Der Rücken ist schwarz. Weibchen sind grau.
+! Stockente | Hat einen breiten gelben Schnabel und eine braune Brust.
+Länge: 58 bis 68 cm
+Spannweite: 78 bis 94 cm
+Eier: 7 bis 14
+Futter: Kleine Fische
+? Hat Zähnchen am Schnabel | Wie eine Säge. So entwischt kein Fisch.
+? Springt aus dem Baum | Die Küken stürzen sich aus der Bruthöhle, oft viele Meter tief.
+
+# 12748 61267397 Singdrossel
++ 54 48 32 | Flecken wie kleine Pfeile | Dunkelbraun auf hellem Grund.
++ 57 21 22 | Brauner Kopf | Ohne grauen Scheitel und ohne weißen Streif.
++ 49 72 26 | Helle Beine | Sie hüpft viel auf dem Boden.
+! Wacholderdrossel | Hat einen grauen Kopf und ist größer.
+Länge: 20 bis 22 cm
+Eier: 4 bis 6
+Futter: Schnecken, Regenwürmer und Beeren
+? Hat einen Amboss | Schneckenhäuser zerschlägt sie an einem festen Stein.
+? Sagt alles zweimal | Jede Strophe wiederholt sie zwei- bis viermal.
+
+# 12038 127743790 Neuntöter
++ 47 25 22 | Schwarze Maske | Nur das Männchen. Weibchen sind braun.
++ 38 37 24 | Rotbrauner Rücken | Hebt sich vom grauen Kopf ab.
++ 55 26 16 | Haken am Schnabel | Wie bei einem kleinen Greifvogel.
++ 49 50 32 | Zartrosa Brust | Ohne Streifen.
+! Raubwürger | Ist größer und hat einen grauen Rücken.
+Länge: 16 bis 18 cm
+Eier: 5 bis 6
+Futter: Käfer, Heuschrecken, kleine Mäuse
+? Spießt Beute auf Dornen | Das ist sein Vorratsschrank.
+? Tötet keine neun Tiere | Früher glaubte man, er müsse neun aufspießen, bevor er frisst.
+
+# 11901 122469139 Rauchschwalbe
++ 71 52 24 | Lange Schwanzspieße | Die Mehlschwalbe hat sie nicht.
++ 40 43 18 | Rostrote Kehle | Auch die Stirn ist rostrot.
++ 53 46 24 | Heller Bauch | Oben glänzt sie blauschwarz.
++ 57 24 32 | Schmale spitze Flügel | Jagt schnell und tief über dem Boden.
+! Mehlschwalbe | Hat eine weiße Kehle und einen weißen Bürzel.
+Länge: 19 bis 22 cm
+Spannweite: 32 bis 35 cm
+Gewicht: 16 bis 24 g
+Eier: 4 bis 5
+Futter: Fliegende Insekten
+? Zeigt das Wetter an | Bei schlechtem Wetter fliegen die Insekten tief und sie mit ihnen.
+? Wohnt im Stall | Ihr Nest aus Lehm klebt sie gern innen an Balken.
+
+# 144243 242668015 Grünspecht
++ 40 27 32 | Roter Scheitel | Reicht von der Stirn bis in den Nacken.
++ 46 28 24 | Schwarze Maske | Beim Männchen mit rotem Streif darunter.
++ 46 58 46 | Grüner Rücken | Im Gras ist er dadurch schwer zu sehen.
++ 56 20 30 | Langer Schnabel | Damit stochert er in Ameisennestern.
+! Grauspecht | Hat einen grauen Kopf mit nur wenig Rot.
+Länge: bis 32 cm
+Spannweite: bis 52 cm
+Eier: 5 bis 8
+Futter: Vor allem Ameisen
+? Hat eine riesige Zunge | Sie ragt 10 cm heraus und trägt Widerhaken.
+? Lacht laut | Sein Ruf klingt wie ein Gelächter. Trommeln hört man ihn kaum.
+
+# 981 176733796 Fasan
++ 38 22 18 | Rotes Gesicht | Nackte rote Haut, nur beim Hahn.
++ 41 32 18 | Weißer Halsring | Der Hals darüber glänzt grün. Nicht jeder Hahn hat den Ring.
++ 78 49 32 | Langer gestreifter Schwanz | Macht über die Hälfte der Länge aus.
++ 45 48 32 | Kupferfarbenes Gefieder | Die Henne ist schlicht braun gemustert.
+Länge: Hahn 70 bis 90 cm
+Gewicht: Hahn etwa 1,4 kg
+Eier: 8 bis 12
+Futter: Samen, Beeren, Triebe und Insekten
+? Kommt aus Asien | Nach Europa brachten ihn wahrscheinlich schon die Römer.
+? Startet wie ein Böller | Er bleibt sitzen, bis man fast auf ihn tritt, und fliegt dann laut auf.
+
+# 7278 115550098 Schwanzmeise
++ 80 68 40 | Sehr langer Schwanz | Länger als der ganze Körper.
++ 28 20 24 | Weißer Kopf | Manche haben einen dunklen Streif über dem Auge.
++ 23 25 14 | Winziger Schnabel | Kaum zu sehen.
++ 36 32 24 | Rosa Schulter | Zwischen Schwarz und Weiß.
+Länge: 13 bis 16 cm
+Gewicht: 7 bis 10 g
+Eier: 8 bis 12
+Futter: Kleine Insekten und Spinnen
+? Kuschelt im Winter | Der Trupp sitzt nachts eng in einer Reihe auf dem Ast.
+? Näht mit Spinnweben | Ihr kugeliges Nest ist dehnbar und mit vielen Hundert Federn gepolstert.
+
+# 12707 171598598 Wacholderdrossel
++ 71 38 22 | Grauer Kopf | Auch der Bürzel ist grau.
++ 61 49 28 | Gelbliche Brust | Mit vielen dunklen Flecken.
++ 46 31 30 | Brauner Rücken | Kastanienbraun zwischen all dem Grau.
++ 77 47 16 | Gelber Schnabel | Mit dunkler Spitze.
+! Singdrossel | Ist kleiner und hat einen braunen Kopf.
+Länge: 22 bis 27 cm
+Eier: 5 bis 6
+Futter: Würmer, Schnecken, Beeren und Fallobst
+? Wehrt sich mit Kot | Greifvögel werden vom ganzen Trupp gezielt bespritzt.
+? Hieß früher Krammetsvogel | Bis vor gut hundert Jahren galt sie als Delikatesse.
+
+# 4857 96099602 Kiebitz
++ 56 14 20 | Lange Federholle | Dünn und nach oben gebogen.
++ 64 42 24 | Schwarzes Brustband | Darunter ist er weiß.
++ 42 56 38 | Grün schillernder Rücken | Von Weitem sieht er schwarz aus.
++ 46 84 22 | Rötliche Beine | Er läuft ein Stück und bleibt dann stehen.
+Länge: 28 bis 31 cm
+Spannweite: 70 bis 80 cm
+Eier: meist 4
+Futter: Insekten, Larven und Würmer
+? Ruft seinen Namen | „Kie-wit“ klingt es über den Wiesen.
+? Spielt verletzt | So lockt er Feinde vom Nest am Boden weg.
+
+# 117016 232289336 Zilpzalp
++ 66 34 20 | Blasser Streif über dem Auge | Kurz und wenig auffällig.
++ 47 79 20 | Dunkle Beine | Beim Fitis sind sie hell.
++ 50 50 38 | Olivbraun und klein | Ohne Muster, unten heller.
++ 74 33 14 | Feiner Schnabel | Dunkel und spitz.
+! Fitis | Sieht fast gleich aus, hat helle Beine und singt ein fallendes Lied.
+Länge: 10 bis 12 cm
+Gewicht: 6 bis 10 g
+Eier: 4 bis 6
+Futter: Kleine Insekten und Spinnen
+? Singt seinen Namen | „Zilp zalp zilp zalp“, oft minutenlang.
+? Am Lied unterscheiden | Auch Fachleute erkennen ihn und den Fitis am besten mit den Ohren.
+
+# 558439 175540266 Schnatterente
++ 20 63 26 | Schwarzes Hinterteil | Beim Erpel das beste Zeichen aus der Ferne.
++ 39 57 22 | Weißes Feld im Flügel | Auch beim Weibchen, im Flug am besten zu sehen.
++ 50 65 28 | Feines graues Muster | Aus der Nähe wie gezeichnet.
++ 69 39 20 | Schmaler dunkler Schnabel | Beim Weibchen mit orangen Seiten.
+! Stockente | Das Weibchen ist ähnlich, hat aber ein blaues Feld im Flügel.
+Länge: 44 bis 55 cm
+Spannweite: bis 95 cm
+Gewicht: 500 bis 1300 g
+Eier: 8 bis 12
+Futter: Wasserpflanzen
+? Klaut vom Blässhuhn | Sie wartet, bis es mit Pflanzen auftaucht, und nimmt sie ihm weg.
+? Stille Schönheit | Aus der Ferne grau, aus der Nähe fein gemustert.
+
+# 1720028 123587461 Zaunkönig
++ 82 35 24 | Kurzer Schwanz nach oben | Fast immer steil aufgestellt.
++ 58 52 32 | Feine dunkle Streifen | Quer über Flügel, Seiten und Schwanz.
++ 37 28 20 | Heller Streif über dem Auge | Dazu ein dünner Schnabel.
++ 50 46 50 | Winzig und rund | Huscht wie eine Maus durchs Gebüsch.
+Länge: 9,5 bis 11 cm
+Spannweite: 14 bis 15 cm
+Gewicht: 7,5 bis 11 g
+Eier: 5 bis 8
+Futter: Insekten und Spinnen
+? Sehr laut für seine Größe | Sein Lied hört man mehrere Hundert Meter weit.
+? Baut mehrere Nester | Das Weibchen sucht sich eins davon aus.
+
+# 2969 72298521 Türkentaube
++ 82 61 24 | Schwarzer Ring im Nacken | Schmal und hell gesäumt, Jungen fehlt er.
++ 44 47 18 | Rotes Auge | Wirkt aus der Ferne dunkel.
++ 56 34 40 | Beige Gefieder | Ohne weitere Muster.
++ 27 73 24 | Dünner dunkler Schnabel | Zierlicher als bei der Stadttaube.
+! Ringeltaube | Ist viel größer und hat Weiß am Hals.
+Länge: 31 bis 33 cm
+Spannweite: 47 bis 55 cm
+Gewicht: 150 bis 200 g
+Eier: 1 bis 2
+Futter: Samen, Getreide und Beeren
+? Eroberte Europa | Um 1930 kam sie vom Balkan, heute lebt sie bis Norwegen.
+? Ruft dreisilbig | „Gu-guuh-gu“, mit Betonung in der Mitte.
+
+# 2599 61266631 Eisvogel
++ 60 42 30 | Leuchtend blauer Rücken | Im Flug sieht man nur einen blauen Blitz.
++ 55 56 28 | Oranger Bauch | Auch hinter dem Auge ist ein oranger Fleck.
++ 33 26 24 | Langer Schnabel | Beim Weibchen ist er unten rötlich.
++ 55 31 18 | Weißer Fleck am Hals | Auch die Kehle ist weiß.
+Länge: 16 bis 18 cm
+Spannweite: etwa 25 cm
+Gewicht: 35 bis 40 g
+Eier: 6 bis 8
+Futter: Kleine Fische und Wasserinsekten
+? Die Federn sind gar nicht blau | Ihre feine Struktur bricht das Licht, die Farbe selbst ist braun.
+? Gräbt Tunnel | Sein Nest liegt am Ende einer Röhre im steilen Ufer.
+
+# 204533 198439202 Silbermöwe
++ 65 35 18 | Roter Punkt am Schnabel | Küken picken darauf und bekommen Futter.
++ 50 79 24 | Rosa Beine | Bei der Mittelmeermöwe sind sie gelb.
++ 38 44 34 | Silbergrauer Rücken | Junge Vögel sind braun gefleckt.
++ 21 41 22 | Schwarze Flügelspitzen | Mit weißen Punkten darin.
+! Lachmöwe | Ist viel kleiner und hat rote Beine.
+Länge: 55 bis 67 cm
+Spannweite: 125 bis 155 cm
+Eier: 2 bis 3
+Futter: Krebse, Muscheln, Fische und Abfälle
+? Lässt Muscheln fallen | Aus der Luft auf Steine, bis sie zerbrechen.
+? Braucht vier Jahre | Erst dann trägt sie das fertige Kleid der Alten.
+
+# 7106 171955255 Mandarinente
++ 30 36 26 | Orange Segel | Zwei aufgestellte Federn, nur beim Erpel.
++ 57 48 24 | Oranger Backenbart | Aus langen, spitzen Federn.
++ 59 33 20 | Breiter weißer Streif | Zieht vom Auge bis in den Nacken.
++ 68 50 16 | Roter Schnabel | Das Weibchen ist grau mit weißer Brille.
+! Brautente | Hat keine Segel, aber weiße Linien am grünen Kopf.
+Länge: 41 bis 51 cm
+Gewicht: 430 bis 690 g
+Eier: 6 bis 10
+Futter: Samen, Eicheln und Insekten
+? Kommt aus Ostasien | In China und Japan ist sie ein Zeichen für Treue.
+? Brütet in Bäumen | In Höhlen, oft viele Meter über dem Boden.
+
+# 144757 114176979 Nebelkrähe
++ 44 46 40 | Grauer Körper | Daran erkennt man sie sofort.
++ 57 16 24 | Schwarzer Kopf | Auch der Latz darunter ist schwarz.
++ 38 52 32 | Schwarze Flügel | Ebenso der Schwanz.
+! Dohle | Ist kleiner, mit hellem Auge und dunklem Körper.
+Länge: 48 bis 54 cm
+Gewicht: 400 bis 600 g
+Eier: 3 bis 5
+Futter: Fast alles, von Würmern bis zu Essensresten
+? Lebt im Osten | Die Grenze zur schwarzen Rabenkrähe verläuft ungefähr an der Elbe.
+? Sehr klug | Krähen merken sich Gesichter von Menschen.
+
+# 201192 393828349 Schwarzkehlchen
++ 31 30 22 | Schwarzer Kopf | Nur beim Männchen, das Weibchen ist braun.
++ 38 34 18 | Weißer Fleck am Hals | Wie ein halber Kragen.
++ 30 48 20 | Rostrote Brust | Zum Bauch hin heller.
++ 49 43 22 | Weißer Fleck im Flügel | Im Flug leuchtet er auf.
+! Braunkehlchen | Hat einen hellen Streif über dem Auge.
+Länge: etwa 12 cm
+Gewicht: 10 bis 13 g
+Eier: 5 bis 6
+Futter: Insekten und Spinnen
+? Sitzt gern obenauf | Auf Buschspitzen und Zaunpfählen hält es Ausschau.
+? Klingt wie zwei Kiesel | Sein Warnruf hört sich an wie aneinandergeschlagene Steine.
+
+# 336399 189714380 Dohle
++ 59 17 14 | Helles Auge | Fast weiß, bei keiner Krähe sonst.
++ 56 26 22 | Grauer Nacken | Der übrige Körper ist schwarz.
++ 67 18 18 | Kurzer Schnabel | Kleiner als bei einer Krähe.
+! Rabenkrähe | Ist größer, ganz schwarz und hat dunkle Augen.
+Länge: 33 bis 39 cm
+Eier: 4 bis 6
+Futter: Insekten, Würmer, Samen und Abfälle
+? Bleibt ein Leben lang zusammen | Paare fliegen oft dicht nebeneinander, auch im großen Schwarm.
+? Wohnt in Türmen | Sie brütet in Nischen von Kirchen, Schlössern und hohlen Bäumen.
+
+# 4237 194462197 Zwergtaucher
++ 57 27 22 | Kastanienbrauner Hals | Im Winter ist er nur hellbraun.
++ 64 27 14 | Heller Fleck am Schnabel | Gelbgrün, nur in der Brutzeit.
++ 29 40 28 | Flauschiges Hinterteil | Er sieht aus, als hätte er keinen Schwanz.
+! Haubentaucher | Ist viel größer und hat einen langen Hals.
+Länge: 25 bis 29 cm
+Spannweite: 40 bis 45 cm
+Gewicht: 130 bis 235 g
+Eier: 4 bis 6
+Futter: Wasserinsekten, kleine Fische und Kaulquappen
+? Kleinster Taucher Europas | Er wiegt nur so viel wie ein bis zwei Tafeln Schokolade.
+? Wiehert im Schilf | Sein Triller klingt wie das Wiehern eines Pferdes.
+
+# 6937 77632197 Krickente
++ 62 60 42 | Weibchen braun gemustert | So wie hier. Das Männchen hat einen rotbraunen Kopf mit grünem Streif.
++ 33 56 20 | Kleiner Schnabel | Dunkel, mit etwas Gelb am Ansatz.
++ 86 59 22 | Heller Streif am Schwanz | Hilft, das Weibchen zu erkennen.
+! Stockente | Ist fast doppelt so groß.
+Länge: 35 bis 36 cm
+Gewicht: 250 bis 400 g
+Eier: 8 bis 11
+Futter: Samen, Wasserpflanzen und kleine Wassertiere
+? Kleinste Ente Europas | Sie ist kaum größer als eine Taube.
+? Startet fast senkrecht | Ohne Anlauf, wie ein Hubschrauber.
+
+# 558634 447125732 Bluthänfling
++ 62 46 24 | Rote Brust | Beim Männchen im Sommer, im Winter kaum zu sehen.
++ 64 23 14 | Roter Fleck auf der Stirn | Der übrige Kopf ist grau.
++ 48 42 28 | Zimtbrauner Rücken | Ohne kräftige Streifen.
++ 34 58 26 | Weiße Kanten im Flügel | Auch am Schwanz sind sie zu sehen.
+Länge: 13 bis 14 cm
+Spannweite: etwa 23 cm
+Gewicht: 15 bis 20 g
+Eier: 4 bis 6
+Futter: Samen von Wildkräutern
+? Füttert sogar Küken mit Samen | Die meisten Singvögel geben ihren Jungen Insekten.
+? Sitzt gern auf dem Busch | Von dort singt er, oft mehrere auf einmal.
+
+# 7045 355915419 Tafelente
++ 59 36 24 | Rotbrauner Kopf | Beim Männchen, das Weibchen ist graubraun.
++ 37 54 36 | Hellgrauer Rücken | Zwischen schwarzer Brust und schwarzem Heck.
++ 73 46 18 | Helle Binde am Schnabel | Blaugrau auf schwarzem Schnabel.
++ 62 36 12 | Rotes Auge | Nur beim Männchen.
+! Reiherente | Hat ein gelbes Auge und einen Schopf.
+Länge: 42 bis 49 cm
+Eier: 6 bis 9
+Futter: Wasserpflanzen, Schnecken und Muscheln
+? Frisst oft nachts | Tagsüber schläft sie auf dem Wasser.
+? Wurde gern gegessen | Ihr wissenschaftlicher Name „ferina“ bedeutet Wildbret.
+
+# 9462 342258029 Gimpel
++ 46 46 34 | Rote Brust | Beim Männchen kräftig, beim Weibchen graubraun.
++ 43 21 22 | Schwarze Kappe | Reicht bis um den Schnabel.
++ 38 28 16 | Kurzer dicker Schnabel | Zum Knacken von Knospen und Samen.
++ 61 52 22 | Helle Binde im Flügel | Im Flug leuchtet der weiße Bürzel.
+Länge: 15 bis 19 cm
+Spannweite: 22 bis 26 cm
+Gewicht: etwa 26 g
+Eier: 4 bis 6
+Futter: Knospen, Samen und Beeren
+? Heißt auch Dompfaff | Schwarze Kappe und rotes Kleid erinnerten an einen Domherrn.
+? Lernt Lieder | Zahme Gimpel pfeifen Melodien von Menschen nach.
+
+# 4843 1940433 Austernfischer
++ 37 25 20 | Langer oranger Schnabel | Kräftig genug für Muscheln.
++ 44 14 14 | Rotes Auge | Mit orangem Ring.
++ 58 46 38 | Schwarz und weiß | Oben schwarz, unten weiß.
++ 56 76 24 | Rosa Beine | Läuft am Strand und auf Salzwiesen.
+Länge: 39 bis 44 cm
+Spannweite: 72 bis 83 cm
+Eier: 3 bis 4
+Futter: Muscheln, Würmer und Krebse
+? Frisst kaum Austern | Lieber Herzmuscheln, Miesmuscheln und Wattwürmer.
+? Wird sehr alt | Manche brüten noch mit 36 Jahren.
+
+# 5106 60499639 Sperber
++ 55 55 28 | Quer gestreifte Brust | Feine Linien, beim Männchen rötlich.
++ 65 28 14 | Gelbes bis oranges Auge | Der Blick wirkt starr.
++ 17 78 30 | Langer Schwanz | Mit vier bis fünf dunklen Binden.
++ 51 69 20 | Dünne gelbe Beine | Mit sehr langen Zehen zum Greifen.
+! Turmfalke | Hat einen braunen gefleckten Rücken und dunkle Augen.
+Länge: 29 bis 41 cm
+Spannweite: 58 bis 80 cm
+Eier: 4 bis 6
+Futter: Kleine Vögel
+? Frau viel größer als Mann | Das Weibchen wiegt fast doppelt so viel.
+? Jagt aus dem Hinterhalt | Er saust um Hecken und Häuser und überrascht Spatzen am Futterhaus.
+
+# 8029 62108568 Saatkrähe
++ 54 45 24 | Heller kahler Schnabelansatz | Grauweiß. Bei Jungen ist er noch schwarz befiedert.
++ 44 27 24 | Steile Stirn | Der Kopf wirkt spitz.
++ 36 52 30 | Violetter Glanz | Das schwarze Gefieder schimmert im Licht.
+! Rabenkrähe | Hat einen ganz schwarzen Schnabel.
+Länge: etwa 46 cm
+Spannweite: etwa 98 cm
+Eier: 3 bis 6
+Futter: Würmer, Larven und Körner
+? Brütet in Kolonien | In manchen Bäumen sitzen Dutzende Nester.
+? Gäste aus dem Osten | Im Winter kommen große Schwärme aus Russland und Polen.
+
+# 144809 436733670 Sumpfmeise
++ 49 25 22 | Glänzend schwarze Kappe | Reicht bis in den Nacken.
++ 41 41 14 | Kleiner Kinnfleck | Schwarz und schmal.
++ 48 37 20 | Helle Wange | Ohne scharfe Grenze zum Hals.
++ 64 42 32 | Graubrauner Rücken | Ohne helles Feld im Flügel.
+! Weidenmeise | Sieht fast gleich aus, hat eine matte Kappe und ein helles Feld im Flügel.
+Länge: 11,5 bis 13 cm
+Eier: 7 bis 9
+Futter: Insekten, Spinnen und Samen
+? Lebt gar nicht im Sumpf | Sie mag Laubwald und alte Gärten.
+? Merkt sich ihre Verstecke | Im Herbst lagert sie Samen einzeln in der Rinde.
+
+# 5173 113786815 Rohrweihe
++ 37 17 28 | Schwarze Flügelspitzen | Beim Männchen mit grauen Feldern davor.
++ 50 75 34 | Rostbrauner Bauch | Weibchen sind dunkelbraun mit hellem Kopf.
++ 25 76 26 | Langer schmaler Schwanz | Beim Männchen einfarbig grau.
++ 46 38 40 | Flügel wie ein V | So segelt sie niedrig über Schilf und Feld.
+! Mäusebussard | Ist kräftiger, mit breiten Flügeln und kurzem Schwanz.
+Länge: 48 bis 62 cm
+Spannweite: bis 130 cm
+Gewicht: 540 bis 740 g
+Eier: 4 bis 5
+Futter: Mäuse, kleine Vögel und Küken
+? Übergibt Beute in der Luft | Das Männchen lässt sie fallen, das Weibchen fängt sie auf.
+? Brütet im Schilf | Das Nest liegt gut versteckt am Boden.
+
+# 13988 409496277 Heckenbraunelle
++ 37 37 22 | Blaugrauer Kopf | Mit braunen Wangen.
++ 44 36 14 | Feiner Schnabel | Ein Spatz hat einen dicken.
++ 52 58 30 | Gestreifter Rücken | Braun und dunkel, wie beim Spatz.
++ 43 84 20 | Rötliche Beine | Sie huscht geduckt am Boden.
+! Haussperling | Hat einen dicken Schnabel und keine graue Brust.
+Länge: knapp 15 cm
+Gewicht: etwa 20 g
+Eier: 3 bis 6
+Futter: Insekten, im Winter feine Samen
+? Hat türkisblaue Eier | Der Kuckuck legt trotzdem gern ein Ei dazu.
+? Verzwicktes Liebesleben | Oft leben mehrere Männchen und Weibchen zusammen.
+
+# 1720562 6119774 Rohrammer
++ 44 24 22 | Schwarzer Kopf | Beim Männchen im Sommer, sonst braun.
++ 48 30 18 | Weißes Halsband | Dazu ein weißer Bartstreif.
++ 58 46 30 | Braun gestreifter Rücken | Ähnlich wie beim Spatz.
++ 78 79 26 | Weiße Schwanzkanten | Sie fächert den Schwanz oft auf.
+! Haussperling | Hat einen grauen Scheitel und kein weißes Halsband.
+Länge: 13 bis 16 cm
+Eier: 4 bis 6
+Futter: Samen, im Sommer Insekten
+? Singt vom Schilfhalm | Kurz und etwas stockend, als würde sie üben.
+? Heißt auch Rohrspatz | Daher kennt man sie aus „schimpfen wie ein Rohrspatz“.
+
+# 9801 113175106 Kernbeißer
++ 30 23 22 | Riesiger Schnabel | Im Sommer blaugrau, im Winter hell.
++ 32 32 16 | Schwarzer Kinnfleck | Dazu Schwarz rund um den Schnabel.
++ 47 52 28 | Helle Binde im Flügel | Auffällig breit.
++ 41 17 26 | Dicker Kopf | Zimtbraun, dahinter ein grauer Nacken.
+Länge: 16,5 bis 18 cm
+Spannweite: 29 bis 33 cm
+Futter: Samen, Kerne und Knospen
+? Knackt Kirschkerne | Sein Schnabel drückt dabei mit der Kraft von 30 bis 40 Kilogramm.
+? Bleibt oft unbemerkt | Er sitzt meist hoch oben in den Baumkronen.
+
+# 46001 462357539 Eurasisches Eichhörnchen
++ 74 46 52 | Buschiger Schwanz | Hilft beim Springen und Steuern und wärmt im Schlaf.
++ 47 38 20 | Pinsel an den Ohren | Im Winter lang, im Sommer fast weg.
++ 45 66 24 | Weißer Bauch | Scharf vom Rücken getrennt.
++ 62 62 40 | Rot bis schwarzbraun | Die Fellfarbe ist je nach Tier verschieden.
+Körper: 20 bis 25 cm
+Schwanz: 15 bis 20 cm
+Gewicht: 200 bis 400 g
+Futter: Nüsse, Samen, Knospen und Pilze
+? Kein Winterschlaf | Es ruht nur und holt sich fast täglich etwas aus seinen Verstecken.
+? Wohnt in mehreren Kobeln | So heißen die runden Nester hoch im Baum.
+
+# 42184 148547129 Reh
++ 61 28 16 | Kleines Geweih | Nur der Bock, mit höchstens drei Enden je Seite.
++ 11 34 16 | Große Ohren | Dazu eine schwarze Nase.
++ 84 58 26 | Kein sichtbarer Schwanz | Am Po ist ein heller Fleck, den man von hinten sieht.
++ 29 50 32 | Rotbraunes Fell | Im Winter ist es graubraun.
+! Damhirsch | Ist größer, hat weiße Punkte und einen langen Schwanz.
+Körper: 107 bis 127 cm
+Schulterhöhe: 65 bis 84 cm
+Gewicht: 17 bis 34 kg
+Futter: Kräuter, Knospen, Triebe und Blätter
+? Nicht die Frau vom Hirsch | Reh und Hirsch sind zwei verschiedene Arten.
+? Bellt wie ein Hund | Bei Gefahr ruft es laut und heiser. Jäger sagen dazu Schrecken.
+
+# 43128 1843520 Feldhase
++ 38 14 22 | Ohren mit schwarzer Spitze | Sehr lang, 10 bis 14 cm.
++ 44 29 14 | Bernsteinfarbenes Auge | Beim Kaninchen ist es dunkel.
++ 38 76 30 | Lange Beine | Die Hinterbeine sind besonders kräftig.
++ 24 50 36 | Gelblich braunes Fell | In der Ackermulde ist er fast unsichtbar.
+! Wildkaninchen | Ist kleiner, mit kurzen Ohren ohne schwarze Spitze.
+Körper: 55 bis 68 cm
+Ohren: 10 bis 14 cm
+Gewicht: 3,5 bis 5 kg
+Futter: Gräser, Kräuter und Knospen
+? Bis zu 70 km/h schnell | Auf der Flucht schlägt er Haken.
+? Schläft mit offenen Augen | In einer flachen Mulde, der Sasse. Einen Bau gräbt er nicht.
+
+# 43042 132296376 Braunbrustigel
++ 32 42 34 | Viele Stacheln | Ein erwachsener Igel hat etwa 6000 bis 8000.
++ 66 72 24 | Spitze Schnauze | Mit feuchter schwarzer Nase, die immer schnuppert.
++ 67 56 32 | Helles Gesicht | Mit dunklem Streif von den Augen zur Nase.
+Körper: 22 bis 30 cm
+Gewicht: 450 bis 1500 g
+Aktiv: nachts
+Futter: Käfer, Raupen, Regenwürmer und Schnecken
+? Schläft den halben Winter | Sein Herz schlägt dann nur noch wenige Male in der Minute.
+? Milch macht ihn krank | Er verträgt sie nicht. Eine Schale Wasser hilft ihm.
+
+# 42069 6568074 Rotfuchs
++ 62 24 42 | Rotes Fell | Oben rötlich, von Rotgelb bis tief Rotbraun.
++ 52 66 30 | Schwarze Beine | Sehen aus wie Stiefel, vorne besonders lang.
++ 41 50 28 | Weiße Kehle | Auch die Seiten der Schnauze und der Bauch sind weiß.
++ 43 20 24 | Ohren hinten schwarz | Groß und spitz, von vorn sieht man den dunklen Rand.
++ 80 50 36 | Buschiger Schwanz | Lang und dick, die Spitze ist oft weiß.
+! Goldschakal | Ist graugelb, mit hellen Beinen und kürzerem Schwanz.
+Körper: 62 bis 75 cm
+Schwanz: 30 bis 45 cm
+Gewicht: 5 bis 8 kg
+Aktiv: abends und nachts
+Futter: Mäuse, Kaninchen, Regenwürmer und fast alles andere
+? Weiter verbreitet als jedes andere Raubtier | Kein anderes wildlebendes Raubtier kommt in so vielen Gegenden der Erde vor.
+? Läuft wie an einer Schnur | Im schnellen Trab tritt die Hinterpfote genau in den Abdruck der Vorderpfote.
+? Bellt im Winter | Von Dezember bis Februar hört man ein heiseres „wow-wow-wow“.
+
+# 43997 349974188 Nutria
++ 45 60 18 | Orange Zähne | Groß und oft gut zu sehen.
++ 56 58 30 | Lange weiße Barthaare | Auch die Schnauze ist weißlich.
++ 65 20 18 | Kleine runde Ohren | Sie schauen beim Schwimmen aus dem Wasser.
+! Europäischer Biber | Hat einen breiten, flachen Schwanz.
+Körper: bis 65 cm
+Schwanz: 30 bis 45 cm
+Gewicht: 8 bis 10 kg
+Futter: Wasserpflanzen, Wurzeln und Gras
+? Kommt aus Südamerika | Sie wurde wegen ihres Fells gezüchtet, einige entkamen.
+? Säugt im Schwimmen | Ihre Zitzen sitzen weit oben an den Seiten.
+
+# 43793 262862372 Europäischer Biber
++ 57 76 32 | Flacher Schwanz | Breit und mit Schuppen, die Kelle.
++ 54 31 16 | Kleine Ohren | Beim Tauchen klappt er sie zu.
++ 72 36 40 | Dichtes braunes Fell | Eines der dichtesten im ganzen Tierreich.
+! Nutria | Hat einen runden, dünnen Schwanz und weiße Barthaare.
+Körper: 80 bis 102 cm
+Schwanz: 30 bis 35 cm
+Gewicht: 23 bis 30 kg
+Futter: Rinde, Zweige, Kräuter und Wasserpflanzen
+? Größtes Nagetier Europas | Mit den Zähnen fällt er ganze Bäume.
+? Baut sich seinen See | Mit Dämmen staut er Bäche, damit der Eingang der Burg unter Wasser liegt.
+
+# 43151 520690657 Wildkaninchen
++ 66 17 24 | Kurze Ohren | Kürzer als der Kopf und ohne schwarze Spitze.
++ 74 38 16 | Große dunkle Augen | Beim Hasen sind sie bernsteinfarben.
++ 16 78 22 | Weißer Schwanz | Auf der Flucht wippt er auffällig.
++ 62 44 20 | Rostbrauner Nacken | Das übrige Fell ist graubraun.
+! Feldhase | Ist größer, mit langen Ohren und schwarzen Ohrspitzen.
+Körper: 35 bis 45 cm
+Schwanz: 4 bis 7 cm
+Futter: Gräser, Kräuter und Rinde
+? Ahne aller Hauskaninchen | Auch das größte Zuchtkaninchen stammt von ihm ab.
+? Klopft Alarm | Bei Gefahr trommelt es mit den Hinterbeinen auf den Boden.
+
+# 46970 79276172 Europäischer Maulwurf
++ 74 78 24 | Hände wie Schaufeln | Breit, mit langen Krallen und nach außen gedreht.
++ 47 73 16 | Rosa Rüssel | Tastet und riecht damit im Dunkeln.
++ 56 36 42 | Samtiges schwarzes Fell | Es hat keinen Strich, so geht es auch rückwärts.
++ 52 57 20 | Kaum sichtbare Augen | Sie sind winzig und im Fell versteckt.
+Körper: 11 bis 16 cm
+Gewicht: 72 bis 128 g
+Futter: Regenwürmer und Insektenlarven
+? Legt Vorräte an | Er lähmt Regenwürmer mit einem Biss und lagert sie in einer Kammer.
+? Steht unter Schutz | Man darf ihn nicht fangen oder töten.
+
+# 41663 290431922 Waschbär
++ 76 39 20 | Schwarze Maske | Mit weißem Rand, das sicherste Zeichen.
++ 30 68 32 | Geringelter Schwanz | Buschig, mit dunklen Ringen.
++ 72 29 24 | Runde helle Ohren | Weiß gesäumt.
+! Marderhund | Hat keinen geringelten Schwanz.
+Körper: 41 bis 71 cm
+Schwanz: 19 bis 41 cm
+Aktiv: nachts
+Futter: Früchte, Nüsse, Insekten, Frösche und Abfälle
+? Kommt aus Nordamerika | 1934 wurden vier Tiere am Edersee in Hessen ausgesetzt.
+? Fühlt mit den Händen | Er tastet im Wasser nach Futter. Das sieht aus wie Waschen.
+
+# 42134 414500081 Wildschwein
++ 27 64 20 | Kräftiger Rüssel | Damit wühlt es den Boden um.
++ 72 48 42 | Borstiges dunkles Fell | Im Sommer kürzer und heller.
++ 56 25 24 | Aufrechte Ohren | Mit langen Haaren.
++ 42 48 32 | Langer keilförmiger Kopf | Keiler haben sichtbare Eckzähne.
+Körper: 130 bis 180 cm
+Aktiv: meist nachts
+Futter: Eicheln, Wurzeln, Würmer, Mais und Aas
+? Frischlinge sind gestreift | Nach einigen Monaten verschwinden die Streifen.
+? Badet im Schlamm | Das kühlt und schützt vor Mücken und Zecken.
+
+# 1431273 13472563 Rötelmaus
++ 38 36 36 | Rotbrauner Rücken | Daran erkennt man sie gut.
++ 54 28 18 | Sichtbare Ohren | Größer als bei der Feldmaus.
++ 66 37 12 | Kleine schwarze Augen | Und eine stumpfe Schnauze.
++ 46 63 26 | Hellgrauer Bauch | Der Schwanz ist etwa halb so lang wie der Körper.
+! Waldmaus | Hat große Augen, große Ohren und einen sehr langen Schwanz.
+Körper: 7 bis 13 cm
+Schwanz: 3 bis 6,5 cm
+Gewicht: 12 bis 35 g
+Futter: Samen, Kräuter, Rinde und Insekten
+? Kann krank machen | Ihr Kot kann Hantaviren enthalten. Besser nicht anfassen.
+? Klettert gut | An Sträuchern nagt sie die Rinde bis in große Höhe ab.
+
+# 44576 1937462 Wanderratte
++ 61 28 18 | Kleine runde Ohren | Nach vorn geklappt reichen sie nicht bis zum Auge.
++ 80 44 20 | Stumpfe Schnauze | Der Kopf wirkt kräftig.
++ 9 80 20 | Dicker kahler Schwanz | Kürzer als Kopf und Körper zusammen.
++ 36 46 42 | Graubraunes Fell | Am Bauch heller.
+! Hausratte | Ist schlanker, mit großen Ohren und längerem Schwanz.
+Körper: 18 bis 26 cm
+Schwanz: 14 bis 21 cm
+Gewicht: 170 bis 350 g
+Futter: Fast alles, besonders Getreide und Abfälle
+? Kitzeln bringt sie zum Lachen | Ratten stoßen dabei sehr hohe Laute aus, die wir nicht hören.
+? Schwimmt ausgezeichnet | Sie taucht auch durch Rohre.
+
+# 855297 172054371 Europäischer Dachs
++ 46 47 24 | Schwarz-weiß gestreiftes Gesicht | Zwei schwarze Streifen laufen über die Augen.
++ 62 40 36 | Graues Fell | Am Bauch und an den Beinen ist er schwarz.
++ 35 37 16 | Kleine Ohren | Mit hellem Rand.
+Körper: 64 bis 88 cm
+Schwanz: 11 bis 18 cm
+Gewicht: 7 bis 14 kg
+Aktiv: nachts
+Futter: Regenwürmer, Insekten, Früchte und Mais
+? Baut über Generationen | Manche Baue sind Jahrzehnte alt und haben viele Ausgänge.
+? Sehr reinlich | Er gräbt sich eigene Toiletten neben dem Bau.
+
+# 41733 200723202 Kegelrobbe
++ 57 36 24 | Langer Kopf | Stirn und Schnauze bilden fast eine gerade Linie.
++ 38 60 40 | Unregelmäßige Flecken | Männchen sind dunkel, Weibchen heller.
++ 50 74 24 | Kurze Vorderflossen | Mit langen Krallen.
+! Seehund | Hat einen runden Kopf mit kurzer Schnauze.
+Länge: 180 bis 230 cm
+Gewicht: 150 bis 220 kg
+Futter: Fische
+? Größtes Raubtier Deutschlands | Ein Männchen wiegt mehr als jeder Wolf.
+? Babys im Winter | Auf Helgoland kommen sie um Weihnachten mit weißem Fell zur Welt.
+
+# 41800 161528563 Steinmarder
++ 43 41 20 | Weißer Fleck an der Kehle | Reicht gegabelt bis auf die Vorderbeine.
++ 41 23 20 | Breite Ohren | Der Kopf ist heller als der Körper.
++ 73 76 30 | Langer buschiger Schwanz | Dunkelbraun.
+! Baummarder | Hat einen gelblichen, runden Kehlfleck.
+Körper: 43 bis 46 cm
+Gewicht: 1,3 bis 1,7 kg
+Aktiv: nachts
+Futter: Mäuse, Vögel, Eier und Früchte
+? Beißt Autokabel durch | Meist riecht er im Motorraum einen Rivalen.
+? Wohnt auf dem Dachboden | Nachts hört man ihn dort poltern.
+
+# 45763 256161131 Bisamratte
++ 83 74 24 | Schmaler Schwanz | Seitlich platt gedrückt, fast ohne Haare.
++ 46 48 26 | Kaum sichtbare Ohren | Der Kopf geht ohne Hals in den Körper über.
++ 56 32 38 | Dichtes braunes Fell | Hält sie im Wasser trocken.
+! Nutria | Ist viel größer und hat weiße Barthaare.
+Körper: etwa 35 cm
+Schwanz: etwa 22 cm
+Gewicht: 0,8 bis 1,6 kg
+Futter: Wasserpflanzen, Schilf und Muscheln
+? Kommt aus Nordamerika | 1905 setzte man sie bei Prag aus, von dort kam sie nach Deutschland.
+? Ist gar keine Ratte | Sie gehört zu den Wühlmäusen.
+
+# 41708 190781322 Seehund
++ 69 23 20 | Runder Kopf | Kurze Schnauze und große dunkle Augen.
++ 70 29 12 | Nasenlöcher wie ein V | Bei der Kegelrobbe stehen sie weiter auseinander.
++ 42 52 42 | Viele kleine Flecken | Dunkel auf hellem Fell.
+! Kegelrobbe | Hat einen langen Kopf mit kräftiger Schnauze.
+Länge: 140 bis 170 cm
+Gewicht: 100 bis 150 kg
+Futter: Fische, Krebse und Muscheln
+? Schläft im Wasser | Zum Atmen taucht er auf, ohne richtig wach zu werden.
+? Abstand halten | Liegt ein Junges allein am Strand, sucht die Mutter oft nur Futter.
+
+# 204113 25186445 Rothirsch
++ 64 20 36 | Großes Geweih | Stangenförmig mit vielen Enden. Im Spätwinter fällt es ab.
++ 62 50 24 | Kräftiger Hals | Im Herbst mit dichter Mähne.
++ 42 52 42 | Rotbraunes Fell | Im Winter graubraun.
+! Damhirsch | Hat ein schaufelförmiges Geweih und oft weiße Punkte.
+Körper: 165 bis 205 cm
+Schulterhöhe: 95 bis 130 cm
+Futter: Gräser, Kräuter, Triebe und Rinde
+? Röhrt im Herbst | In der Brunft hört man die Hirsche kilometerweit.
+? Ein neues Geweih jedes Jahr | Es wächst in wenigen Monaten, oft über einen Zentimeter am Tag.
+
+# 42161 169989920 Damhirsch
++ 21 16 34 | Geweih wie Schaufeln | Breit und flach, nur beim Hirsch.
++ 65 50 34 | Weiße Punkte | Im Sommer deutlich, im Winter fast weg.
++ 81 60 20 | Langer Schwanz | Oben schwarz, der Po ist weiß.
+! Rothirsch | Ist größer, hat ein Stangengeweih und keine Punkte.
+Körper: 120 bis 140 cm
+Schulterhöhe: 80 bis 100 cm
+Gewicht: 35 bis 90 kg
+Futter: Gräser, Kräuter, Eicheln und Triebe
+? Kam mit den Menschen | Nach der Eiszeit lebte er nur noch weiter im Süden, Menschen brachten ihn zurück.
+? Mal weiß, mal schwarz | Es gibt auch ganz helle und ganz dunkle Tiere.
+
+# 55990 388683868 Mauereidechse
++ 50 52 40 | Dunkles Band an der Seite | Oft unterbrochen oder gewellt.
++ 77 40 24 | Flacher spitzer Kopf | Passt in schmale Ritzen.
++ 62 56 22 | Lange dünne Zehen | Damit klettert sie senkrechte Wände hoch.
+! Waldeidechse | Ist plumper, mit kurzen Beinen und dickem Schwanz.
+Länge: bis 25 cm
+Futter: Insekten und Spinnen
+? Fährt Bahn | An Gleisen hat sie sich weit nach Norden verbreitet, oft mit Hilfe von Menschen.
+? Wirft den Schwanz ab | Er zappelt weiter und lenkt den Feind ab.
+
+# 35912 343743366 Zauneidechse
++ 48 45 28 | Grüne Seiten | Beim Männchen im Frühling. Weibchen bleiben braun.
++ 34 40 30 | Brauner Streif am Rücken | Mit hellen, unterbrochenen Linien.
++ 62 36 24 | Kurzer dicker Kopf | Die ganze Echse wirkt kräftig.
+! Waldeidechse | Ist kleiner und nie grün.
+Länge: etwa 24 cm
+Futter: Insekten, Spinnen und Würmer
+? Brütet mit der Sonne | Die Eier liegen vergraben im warmen Sand.
+? Braucht die Sonne | Morgens wärmt sie sich erst auf, vorher ist sie langsam.
+
+# 343021 85497911 Westliche Blindschleiche
++ 58 58 40 | Glatte glänzende Haut | Wie poliert, kupfern bis grau.
++ 27 77 22 | Kleiner Kopf ohne Hals | Sie kann blinzeln, Schlangen nicht.
++ 32 50 36 | Dünner Streif am Rücken | Vor allem bei Weibchen und Jungen.
+! Schlingnatter | Hat dunkle Flecken und einen Streif durchs Auge.
+Länge: 40 bis 45 cm
+Futter: Nacktschnecken und Regenwürmer
+? Ist keine Schlange | Sondern eine Echse, die ihre Beine verloren hat.
+? Ist nicht blind | Trotz ihres Namens sieht sie ganz gut.
+
+# 35453 12407537 Waldeidechse
++ 52 48 40 | Dunkler Streif am Rücken | An den Seiten ein dunkles Band mit hellen Tupfen.
++ 83 43 22 | Kleiner runder Kopf | Mit kurzer Schnauze.
++ 75 47 22 | Kurze Beine | Der Schwanz ist dick und nicht viel länger als der Körper.
+! Zauneidechse | Ist größer, mit kräftigem Kopf und oft grünen Seiten.
+Länge: bis 18 cm
+Futter: Insekten und Spinnen
+? Bringt lebende Junge zur Welt | Deshalb kann sie auch in kalten Gegenden leben.
+? Lebt bis ins Eismeergebiet | Kein anderes Reptil lebt an Land so weit im Norden.
+
+# 966787 771841556 Ringelnatter
++ 38 71 20 | Gelbe Halbmonde | Zwei helle Flecken hinter dem Kopf, schwarz gesäumt.
++ 52 55 44 | Grauer Körper | Mit kleinen dunklen Flecken.
++ 33 72 14 | Runde Pupille | Die giftige Kreuzotter hat eine senkrechte.
+! Kreuzotter | Hat ein Zickzackband und eine senkrechte Pupille.
+Länge: 75 bis 110 cm
+Futter: Frösche, Kröten und Fische
+? Stellt sich tot | Sie dreht sich auf den Rücken und lässt die Zunge heraushängen.
+? Ungiftig | Statt zu beißen, verspritzt sie eine stinkende Flüssigkeit.
+
+# 39782 120834277 Nordamerikanische Buchstaben-Schmuckschildkröte
++ 70 27 20 | Roter Streif am Kopf | Bei der Gelbwangen-Schmuckschildkröte ist er gelb.
++ 72 32 24 | Gelbe Linien am Hals | Auch an den Beinen.
++ 44 52 42 | Flacher dunkler Panzer | Im Alter wird er immer dunkler.
+! Europäische Sumpfschildkröte | Hat gelbe Punkte statt Streifen und ist sehr selten.
+Panzer: 13 bis 25 cm
+Futter: Wasserpflanzen, Schnecken, Insekten und Fische
+? Ausgesetztes Haustier | Sie kommt aus Nordamerika und gehört nicht in unsere Teiche.
+? Wärme entscheidet | Aus warmen Eiern schlüpfen Weibchen, aus kühleren Männchen.
+
+# 26904 34001161 Schlingnatter
++ 50 50 20 | Dunkler Streif durchs Auge | Läuft von der Nase bis zum Hals.
++ 30 74 36 | Glatte Schuppen | Bei der Kreuzotter haben sie in der Mitte einen Kiel.
++ 42 43 36 | Dunkle Flecken am Rücken | In Reihen, aber kein durchgehendes Zickzack.
+! Kreuzotter | Hat ein Zickzackband und eine senkrechte Pupille.
+Länge: 60 bis 75 cm
+Gewicht: 50 bis 80 g
+Futter: Eidechsen, Blindschleichen und Mäuse
+? Umschlingt ihre Beute | Daher der Name. Giftig ist sie nicht.
+? Bringt lebende Junge zur Welt | Die Eihülle reißt schon bei der Geburt.
+
+# 966698 631704706 Kreuzotter
++ 32 60 40 | Zickzackband | Dunkel auf dem Rücken. Es gibt aber auch ganz schwarze Tiere.
++ 63 39 14 | Senkrechte Pupille | Wie bei einer Katze, das Auge ist rötlich.
++ 58 42 24 | Gedrungener Kopf | Oben oft mit einem dunklen X oder V.
+! Schlingnatter | Hat eine runde Pupille und kein Zickzackband.
+Länge: 50 bis 70 cm
+Futter: Mäuse, Eidechsen und Frösche
+? Giftig, aber scheu | Abstand halten. Nach einem Biss sofort den Notruf 112 wählen.
+? Lebt im hohen Norden | Als einzige Schlange kommt sie sogar nördlich des Polarkreises vor.
+
+# 851211 404696767 Barrenringelnatter
++ 76 52 34 | Dunkle Balken an der Seite | Daher der Name Barren.
++ 37 30 18 | Blasse Halbmonde | Weniger gelb als bei der Ringelnatter.
++ 47 26 14 | Runde Pupille | Sie ist ungiftig.
+! Ringelnatter | Hat kräftig gelbe Halbmonde und keine Balken.
+Länge: bis 2 m, meist kürzer
+Futter: Frösche, Kröten und Molche
+? Erst seit 2017 eine eigene Art | Vorher zählte man sie zur Ringelnatter.
+? Lebt im Westen | In Deutschland vor allem rund um den Rhein.
+
+# 35900 393936915 Westliche Smaragdeidechse
++ 25 45 32 | Blaue Kehle | Beim Männchen in der Paarungszeit.
++ 66 52 38 | Leuchtend grün | Mit feinen schwarzen Punkten.
++ 51 49 16 | Große Ohröffnung | Gut zu sehen hinter dem Kopf.
+! Zauneidechse | Ist kleiner und hat einen braunen Rücken.
+Länge: bis 40 cm
+Futter: Große Insekten, Schnecken und Früchte
+? Liebt Weinberge | In Deutschland lebt sie nur an warmen Hängen, etwa am Rhein.
+? Größte Eidechse Deutschlands | Der Schwanz ist etwa doppelt so lang wie der Körper.
+
+# 326296 773057083 Erdkröte
++ 62 50 40 | Viele Warzen | Auf trockener brauner Haut.
++ 25 29 16 | Kupferfarbenes Auge | Mit waagerechter Pupille.
++ 38 36 20 | Wülste hinter den Augen | Das sind Drüsen mit Gift gegen Feinde.
++ 78 74 30 | Kurze Hinterbeine | Sie läuft lieber, als zu springen.
+! Grasfrosch | Hat glatte Haut, lange Beine und einen dunklen Fleck hinter dem Auge.
+Gewicht: 30 bis 50 g (Männchen)
+Futter: Würmer, Schnecken und Insekten
+? Kehrt zum Geburtsteich zurück | Jedes Frühjahr wandert sie dorthin, auch über Straßen.
+? Legt Perlenschnüre | Ihr Laich hängt in Schnüren, der von Fröschen in Klumpen.
+
+# 25591 54599133 Grasfrosch
++ 68 43 20 | Dunkler Fleck hinter dem Auge | Sieht aus wie ein Dreieck.
++ 82 33 20 | Stumpfe Schnauze | Beim Moorfrosch ist sie spitz.
++ 22 60 28 | Gestreifte Hinterbeine | Lang, zum Springen.
++ 46 46 34 | Braun mit dunklen Flecken | Von Gelb bis Rotbraun ist alles möglich.
+! Moorfrosch | Hat eine spitze Schnauze und oft ein helles Band am Rücken.
+Futter: Insekten, Schnecken und Würmer
+? Früh im Jahr | Er laicht oft schon im Februar oder März, manchmal neben Eis.
+? Knurrt leise | Sein Ruf klingt wie ein Schnurren unter Wasser.
+
+# 27726 622150854 Feuersalamander
++ 36 50 32 | Gelbe Flecken | Bei jedem Tier anders, manche haben Streifen.
++ 67 31 18 | Gelbe Drüsen am Kopf | Aus ihnen kommt bei Gefahr Gift.
++ 56 46 36 | Glänzend schwarze Haut | Immer leicht feucht.
+Länge: bis 21 cm
+Gewicht: bis 71 g
+Aktiv: nachts und bei Regen
+Futter: Schnecken, Würmer und Asseln
+? Das Muster ist sein Ausweis | Man kann jedes Tier daran wiedererkennen.
+? Ein Pilz bedroht ihn | Die Salamanderpest. Deshalb bitte nicht anfassen und Schuhe säubern.
+
+# 1725771 778056686 Bergmolch
++ 50 41 28 | Oranger Bauch | Leuchtend und ganz ohne Flecken. Hier sieht man nur den Rand.
++ 48 33 36 | Dunkler blaugrauer Rücken | Das Männchen ist im Frühling kräftig blau.
++ 60 30 24 | Niedriger Kamm | Gelb und schwarz getupft, nur beim Männchen.
+! Teichmolch | Hat Punkte am Bauch.
+Länge: bis 12 cm
+Futter: Kleine Wassertiere, Würmer und Laich
+? Lebt an Land und im Wasser | Im Frühling geht er in den Teich, danach wohnt er unter Steinen und Holz.
+? Wickelt seine Eier ein | Jedes einzeln in ein Blatt einer Wasserpflanze.
+
+# 556656 60293320 Teichmolch
++ 48 40 32 | Runde dunkle Punkte | Beim Männchen groß, auch am Bauch.
++ 25 41 20 | Streifen am Kopf | Einer läuft durch das Auge.
++ 52 28 32 | Gewellter Kamm | Nur beim Männchen im Frühling.
++ 69 45 26 | Schwanz mit Blau und Orange | Unten bunt gesäumt.
+! Bergmolch | Hat einen orangen Bauch ohne Punkte.
+Länge: bis 11 cm
+Eier: 100 bis 300
+Futter: Wasserflöhe, Würmer und Insekten
+? Wedelt um die Liebste | Das Männchen fächelt ihr mit dem Schwanz Duftstoffe zu.
+? Mag Gartenteiche | Am liebsten ohne Fische, denn die fressen seine Larven.
+
+# 556621 401577730 Gelbbauchunke
++ 58 45 22 | Herzförmige Pupille | Das erkennt man nur aus der Nähe.
++ 62 79 30 | Gelb gefleckter Bauch | Warnt Feinde vor ihrem Hautgift.
++ 80 42 32 | Warzige braune Haut | Von oben sieht sie wie Lehm aus.
+! Rotbauchunke | Hat einen schwarzen Bauch mit roten Flecken.
+Länge: 3,5 bis 5 cm
+Futter: Insekten, Spinnen und Würmer
+? Zeigt den Bauch | Bei Gefahr biegt sie sich durch, bis das Gelb zu sehen ist.
+? Wohnt in Pfützen | Wassergefüllte Fahrspuren reichen ihr zum Laichen.
+
+# 65450 55163594 Kreuzkröte
++ 60 42 34 | Heller Strich am Rücken | Schmal und gelblich, mal deutlich, mal schwach.
++ 37 35 16 | Grüngelbes Auge | Bei der Erdkröte ist es kupferfarben.
++ 76 56 26 | Rötliche Warzen | Auf marmorierter Haut.
+! Erdkröte | Ist größer und hat keinen Strich am Rücken.
+Futter: Insekten, Spinnen und Würmer
+? Rennt wie eine Maus | Ihre Hinterbeine sind zu kurz zum Springen.
+? Lauteste Kröte weit und breit | Den Chor hört man nachts kilometerweit.
+
+# 25312 454911173 Knoblauchkröte
++ 35 35 18 | Senkrechte Pupille | Bei Licht wird sie zum schmalen Schlitz.
++ 74 48 32 | Glatte gefleckte Haut | Braune Inseln auf hellem Grund.
++ 67 38 22 | Kleine orange Punkte | An den Seiten.
+! Erdkröte | Hat viele Warzen und kupferfarbene Augen.
+Länge: bis 8 cm
+Aktiv: nachts
+Futter: Käfer, Würmer und Schnecken
+? Gräbt sich ein | Mit Hornschwielen an den Füßen verschwindet sie rückwärts im Sand.
+? Riesige Kaulquappen | Sie werden länger als die fertige Kröte.
+
+# 27718 724196705 Nördlicher Kammmolch
++ 48 36 30 | Dunkle körnige Haut | An den Seiten mit weißen Pünktchen.
++ 30 39 18 | Breiter Kopf | Er ist unser größter Molch.
++ 42 42 26 | Bauch orange und schwarz | Von oben nicht zu sehen. Jedes Tier hat sein eigenes Fleckenmuster.
+! Bergmolch | Ist kleiner und hat einen Bauch ohne Flecken.
+Länge: 10 bis 20 cm
+Futter: Wasserinsekten, Würmer, Schnecken und Kaulquappen
+? Trägt einen Drachenkamm | Im Frühling hat das Männchen hohe Zacken auf dem Rücken.
+? Nur jedes zweite Ei schlüpft | Das liegt an einem Erbfehler, den alle Kammmolche haben.
+
+# 25488 487622645 Moorfrosch
++ 46 39 34 | Helles Band am Rücken | Nicht jeder hat es.
++ 78 40 18 | Spitze Schnauze | Beim Grasfrosch ist sie stumpf.
++ 65 50 20 | Dunkler Fleck hinter dem Auge | Wie bei allen Braunfröschen.
+! Grasfrosch | Hat eine stumpfe Schnauze und ist größer.
+Länge: 5 bis 6 cm
+Futter: Insekten, Spinnen und Schnecken
+? Wird himmelblau | Die Männchen, für wenige Tage zur Paarungszeit im Frühling.
+? Blubbert leise | Der Ruf klingt, als liefe eine Flasche unter Wasser voll.
+
+# 52523 6015089 Gemeine Strandkrabbe
++ 50 47 30 | Panzer breiter als lang | Grün, braun oder rötlich.
++ 62 38 24 | Fünf Zacken neben jedem Auge | Daran erkennt man sie sicher.
++ 36 23 22 | Zwei kräftige Scheren | Eine ist etwas dicker.
+Breite: bis 8,6 cm
+Futter: Muscheln, Würmer, Schnecken und Aas
+? Läuft seitwärts | So kommen sich die Beine nicht in die Quere.
+? Zieht ihren Panzer aus | Beim Wachsen wird er zu eng. Leere Panzer liegen oft am Strand.
+
+# 210230 177541173 Gemeine Herzmuschel
++ 27 36 34 | Kräftige Rippen | Laufen wie ein Fächer über die Schale.
++ 50 41 20 | Wirbel am Schloss | Dort hängen beide Hälften zusammen.
++ 50 50 90 | Von der Seite ein Herz | Wenn beide Schalen geschlossen sind.
+Futter: Kleinste Teilchen aus dem Wasser
+? Kann springen | Mit ihrem kräftigen Fuß schnellt sie vom Boden hoch.
+? Hat Jahresringe | An den dunklen Linien kann man das Alter schätzen.
+
+# 81606 3505851 Gemeine Strandschnecke
++ 14 47 26 | Kurze Spitze | Das Gehäuse ist dick und kegelförmig.
++ 56 48 42 | Feine Linien rundherum | Dunkel auf grauem oder braunem Grund.
++ 84 62 28 | Letzte Windung sehr groß | Sie macht den größten Teil des Hauses aus.
+Größe: 1 bis 2 cm und mehr
+Futter: Algen
+? Macht die Tür zu | Ein Deckel hält bei Ebbe das Wasser im Haus.
+? Mäht den Stein | Mit ihrer Raspelzunge schabt sie Algen ab.
+
+# 48328 492583365 Ohrenqualle
++ 42 58 32 | Vier Ringe in der Mitte | Sie sehen aus wie Ohren. Das sind die Geschlechtsorgane.
++ 62 42 40 | Fast durchsichtig | Oft mit bläulichem Schimmer.
++ 42 21 32 | Kurze Fäden am Rand | Rundherum, sehr fein.
+! Blaue Nesselqualle | Ist blau, hat lange Fäden und brennt.
+Schirm: 25 bis 40 cm
+Futter: Kleinstes Plankton
+? Ungefährlich für Menschen | Ihre Nesselzellen dringen kaum durch unsere Haut.
+? Fast nur Wasser | Zu über 95 Prozent. Am Strand bleibt wenig von ihr übrig.
+
+# 81634 5893102 Sandklaffmuschel
++ 76 25 30 | Schale schließt nicht | An einem Ende bleibt eine Lücke offen. Daher der Name.
++ 55 72 84 | Groß und eiförmig | Weißlich, mit groben Ringen.
+Länge: bis 15 cm
+Futter: Kleinste Teilchen aus dem Wasser
+? Wohnt tief im Watt | Bis über 30 cm tief, nur der lange Sipho reicht nach oben.
+? Spritzt beim Drauftreten | Sie zieht den Sipho ein und drückt dabei Wasser heraus.
+
+# 116340 719652411 Wandermuschel
++ 39 57 24 | Streifen wie im Zickzack | Braun auf hellem Grund, daher auch Zebramuschel.
++ 60 32 40 | Lebt in Klumpen | Viele sitzen dicht auf Steinen, Holz und Booten.
++ 24 57 24 | Dreieckig mit flacher Seite | Damit liegt sie fest auf.
+! Gemeine Miesmuschel | Ist größer, blauschwarz und lebt im Meer.
+Länge: 2,6 bis 4 cm
+Futter: Algen und kleinste Teilchen aus dem Wasser
+? Reiste mit dem Schiff | Aus dem Gebiet um das Schwarze Meer kam sie über Kanäle zu uns.
+? Filtert den See | Eine Muschel reinigt etwa einen Liter Wasser am Tag.
+
+# 117650 340131446 Gemeine Miesmuschel
++ 10 39 32 | Spitzes Ende | Die Schale ist wie ein Tropfen geformt.
++ 50 48 44 | Blauschwarze Farbe | Innen schimmert sie wie Perlmutt.
++ 86 52 32 | Feine Ringe | Sie zeigen, wie die Muschel gewachsen ist.
+! Pazifische Auster | Ist weißlich, rau und wellig.
+Länge: 5 bis 10 cm
+Futter: Algen und kleinste Teilchen aus dem Wasser
+? Hält sich mit Fäden fest | Ihr Kleber wirkt sogar unter Wasser. Forscher ahmen ihn nach.
+? Kein mieser Name | „Mies“ ist ein altes Wort für Moos, wegen der bärtigen Fäden.
+
+# 120138 486710101 Gemeiner Seestern
++ 24 40 32 | Fünf Arme | Rund und zur Spitze hin schmaler.
++ 66 56 28 | Reihen weißer Stacheln | Kurz und stumpf, in der Mitte jedes Arms eine Linie.
++ 51 45 28 | Orange bis braun | Manche sind auch violett.
+Größe: bis 30 cm
+Futter: Vor allem Muscheln
+? Arme wachsen nach | Das dauert aber viele Monate.
+? Stülpt den Magen aus | Er zieht Muscheln auf und verdaut sie in der eigenen Schale.
+
+# 605992 50908026 Pazifische Auster
++ 55 36 42 | Gewellter scharfer Rand | Vorsicht, daran schneidet man sich leicht.
++ 45 62 40 | Raue Schichten | Weißlich, oft mit violetten Streifen.
++ 50 50 90 | Jede sieht anders aus | Sie passt sich dem Untergrund an.
+! Gemeine Miesmuschel | Ist glatt und blauschwarz.
+Länge: 8 bis 30 cm
+Futter: Algen und kleinste Teilchen aus dem Wasser
+? Kam als Zuchttier | Aus Japan. Inzwischen bildet sie im Wattenmeer ganze Riffe.
+? Wechselt das Geschlecht | Viele sind erst Männchen und werden später Weibchen.
+
+# 203759 13295646 Baltische Plattmuschel
++ 27 52 52 | Rosa Schale | Auch weiß, gelb oder rot, innen und außen.
++ 74 45 56 | Rundlich bis dreieckig | Klein, dünn und ziemlich flach.
+Länge: bis 3 cm
+Futter: Algen vom Boden und aus dem Wasser
+? Heißt auch Rote Bohne | Wegen der Farbe der Schalen am Strand.
+? Saugt den Boden ab | Mit einem langen Rüssel, wie mit einem Staubsauger.

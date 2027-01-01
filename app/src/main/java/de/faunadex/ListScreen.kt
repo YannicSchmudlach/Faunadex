@@ -34,7 +34,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.ScaleFactor
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalFocusManager
@@ -48,9 +51,13 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
 import kotlinx.coroutines.delay
 import java.text.NumberFormat
 import java.util.Locale
@@ -201,18 +208,18 @@ fun FilterButton(active: Int, open: () -> Unit) {
     }
 }
 
-/** One of a few choices side by side; long words shrink to fit. */
+/** One of a few choices side by side; long words shrink to fit. [green] for the head of the animal page. */
 @Composable
-fun <T> Segments(options: Map<T, String>, chosen: T, choose: (T) -> Unit) {
-    Row(Modifier.fillMaxWidth().background(Segment, RoundedCornerShape(12.dp)).padding(3.dp)) {
+fun <T> Segments(options: Map<T, String>, chosen: T, green: Boolean = false, choose: (T) -> Unit) {
+    Row(Modifier.fillMaxWidth().background(if (green) TabsGreen else Segment, RoundedCornerShape(12.dp)).padding(3.dp)) {
         options.forEach { (key, label) ->
             val on = key == chosen
             Box(
                 Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(10.dp))
-                    .background(if (on) Color.White else Color.Transparent)
-                    .selectable(on) { choose(key) }.padding(horizontal = 4.dp),
+                    .background(if (!on) Color.Transparent else if (green) Green else Color.White)
+                    .selectable(on, role = Role.Tab) { choose(key) }.padding(horizontal = 4.dp),
                 Alignment.Center,
-            ) { Text(label, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, autoSize = shrinking(16)) }
+            ) { Text(label, color = if (on && green) Color.White else Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, autoSize = shrinking(16)) }
         }
     }
 }
@@ -251,9 +258,30 @@ fun SearchField(label: String, initial: String, change: (String) -> Unit, modifi
     )
 }
 
-/** A photo, or the paw when there is none or it cannot be loaded. Unseen animals are grey and pale. */
+/** Shows the part of a photo that [mark] describes. */
+private data class CloseUp(val mark: Mark) : ContentScale, Alignment {
+    override fun computeScaleFactor(srcSize: Size, dstSize: Size) =
+        closeUpScale(mark.width, srcSize.width, srcSize.height, dstSize.width, dstSize.height).let { ScaleFactor(it, it) }
+
+    override fun align(size: IntSize, space: IntSize, layoutDirection: LayoutDirection) =
+        IntOffset(closeUpStart(mark.x, size.width, space.width), closeUpStart(mark.y, size.height, space.height))
+}
+
+/**
+ * A photo, or the paw when there is none or it cannot be loaded. Unseen animals are grey and pale.
+ * With [mark] only the part it describes, or the whole photo uncropped when it has no close-up.
+ */
 @Composable
-fun Photo(url: String?, seen: Boolean, modifier: Modifier, description: String? = null, fallback: String? = null) {
+fun Photo(
+    url: String?, seen: Boolean, modifier: Modifier, description: String? = null, fallback: String? = null, mark: Mark? = null,
+) {
+    val context = LocalContext.current
+    val closeUp = mark?.takeIf { it.width > 0 }?.let(::CloseUp)
+    val scale = closeUp ?: if (mark != null) ContentScale.Fit else ContentScale.Crop
+    val alignment = closeUp ?: Alignment.Center
+    // enlarged, a photo loaded at the size of its frame would be blurred
+    fun source(photo: String): Any =
+        if (closeUp == null) photo else ImageRequest.Builder(context).data(photo).size(coil3.size.Size.ORIGINAL).build()
     val paw = painterResource(R.drawable.ic_paw)
     val gray = if (seen) null else ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
     val alpha = if (seen) 1f else 0.55f
@@ -264,7 +292,7 @@ fun Photo(url: String?, seen: Boolean, modifier: Modifier, description: String? 
         // the small picture stands in while the large one is missing, e.g. without Wi-Fi
         if (fallback != null && !loaded) {
             AsyncImage(
-                fallback, description, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
+                source(fallback), description, Modifier.fillMaxSize(), contentScale = scale, alignment = alignment,
                 onSuccess = { loadedSmall = true }, alpha = alpha, colorFilter = gray,
             )
         }
@@ -281,7 +309,7 @@ fun Photo(url: String?, seen: Boolean, modifier: Modifier, description: String? 
             }
             key(attempt) {
                 AsyncImage(
-                    url, description, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
+                    source(url), description, Modifier.fillMaxSize(), contentScale = scale, alignment = alignment,
                     onSuccess = { loaded = true },
                     onError = { failed = true },
                     alpha = alpha,

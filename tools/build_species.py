@@ -291,6 +291,57 @@ def add_traits(path):
         print("no traits, the filter will not find them:", missing, flush=True)
 
 
+def add_profiles(path):
+    """Writes profiles_de.txt into species.db: one text per species, in the line format the file explains."""
+    db = sqlite3.connect(path)
+    db.execute("DROP TABLE IF EXISTS profile")
+    db.execute("CREATE TABLE profile (species_id INTEGER PRIMARY KEY, text TEXT NOT NULL)")
+    german = dict(db.execute("SELECT name, id FROM species JOIN region ON species_id = id WHERE region = 'DE'"))
+    with open(os.path.join(HERE, "profiles_de.txt"), encoding="utf-8") as f:
+        entries = re.split(r"^# ", f.read(), flags=re.M)[1:]
+    for entry in entries:
+        head, *lines = entry.strip().split("\n")
+        species, photo, name = head.split(" ", 2)
+        url, credit = db.execute("SELECT photo_url, photo_credit FROM species WHERE id = ?", (species,)).fetchone()
+        same = url and "/photos/%s/" % photo in url
+        if not same:
+            print("new photo, find the marks again:", name, flush=True)
+        for i, line in enumerate(lines):
+            if line.startswith("! "):  # the app opens that species, so it needs the id
+                other, text = line[2:].split(" | ")
+                lines[i] = "! %d | %s" % (german[other], text)
+            elif line.startswith("+ ") and (not same or "-ND" in credit):  # width 0: whole photo; ND forbids cut-outs
+                lines[i] = "+ 50 50 0 | " + line.split(" | ", 1)[1]
+        db.execute("INSERT INTO profile VALUES (?, ?)", (species, "\n".join(lines)))
+    db.commit()
+    db.close()
+
+
+def add_months(cache, path):
+    """Writes how often each species was reported in Germany in each month, as twelve numbers."""
+    counts = {}
+    for month in range(12):
+        page = 1
+        while True:
+            data = get(cache, "de_month%d_p%d" % (month + 1, page), "observations/species_counts?" + urllib.parse.urlencode(
+                {"quality_grade": "research", "captive": "false", "per_page": 500, "page": page, "month": month + 1,
+                 "taxon_id": ",".join(GROUPS.values()), **REGIONS["de"]}))
+            for r in data["results"]:
+                counts.setdefault(r["taxon"]["id"], [0] * 12)[month] = r["count"]
+            if page * 500 >= data["total_results"]:
+                break
+            page += 1
+        print("month", month + 1, len(counts), flush=True)
+    db = sqlite3.connect(path)
+    db.execute("DROP TABLE IF EXISTS months")
+    db.execute("CREATE TABLE months (species_id INTEGER PRIMARY KEY, counts TEXT NOT NULL)")
+    known = {i for i, in db.execute("SELECT id FROM species")}
+    db.executemany("INSERT INTO months VALUES (?, ?)",
+                   [(i, " ".join(map(str, c))) for i, c in sorted(counts.items()) if i in known])
+    db.commit()
+    db.close()
+
+
 def check(path):
     db = sqlite3.connect(path)
     one = lambda sql, *args: db.execute(sql, args).fetchone()
@@ -325,6 +376,8 @@ def check(path):
         "SELECT region FROM region JOIN species ON id = species_id WHERE sci = ?", (sci,))}
     assert {"DE", "ES", "eu", "world"} <= where("Vulpes vulpes")
     assert "KE" in where("Loxodonta africana") and "DE" not in where("Loxodonta africana")
+    assert one("SELECT COUNT(*) FROM profile")[0] >= 120
+    assert one("SELECT COUNT(*) FROM months JOIN region USING (species_id) WHERE region = 'DE'")[0] >= 0.95 * de
     db.close()
 
 
@@ -337,6 +390,8 @@ if __name__ == "__main__":
     tmp = os.path.join(HERE, "species.db.tmp")  # outside assets, so a failed run ships nothing
     write(tmp, *collect(cache))
     add_traits(tmp)
+    add_profiles(tmp)
+    add_months(cache, tmp)
     check(tmp)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     os.replace(tmp, OUT)

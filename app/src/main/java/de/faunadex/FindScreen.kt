@@ -104,12 +104,12 @@ fun FindScreen(model: Model) {
 fun LookScreen(model: Model, species: Species, actions: Actions) {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            Hero(species, true, 272, model::back, "Zurück zu den Bildern")
+            Hero(species, model::back)
             Column(
                 Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 30.dp).navigationBarsPadding(),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Head(model, species, "War es dieses Tier?")
+                Head(model, species)
                 Spacer(Modifier.height(2.dp))
                 BigButton(
                     if (species.id in model.seen()) "Ja, wieder gesehen" else "Ja, als gesehen markieren",
